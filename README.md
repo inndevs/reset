@@ -1,0 +1,33 @@
+# RESET
+
+RESET is a native Android app for tracking abstinence across substances and habits. It works offline and stores trackers, sessions, and journal entries on the device.
+
+[**Download the signed APK**](https://github.com/schneidermayer/reset/releases/latest) · Android 8.0+ · English and German
+
+Open the APK on your Android device and follow the system installation prompts. Later GitHub releases signed with the same key can update this installation in place.
+
+## Using RESET
+
+- Add independent trackers for predefined categories or custom habits. Set a start date and time, an optional goal, and your own milestones.
+- View all active trackers on the dashboard. Press and hold a tracker’s handle to reorder it. Compact view, seconds, and estimates are available in Settings.
+- Start a new session from a tracker’s details. The previous session and any note remain in the history. Archived trackers can be restored from Settings.
+- Add a compact, progress, or overview widget from the Android launcher. Widget timers run in the launcher. Android schedules updates for progress indicators.
+- Export or restore a JSON backup in Settings, or download session history as CSV. An import replaces the local tracker data. Exported files may contain sensitive information. Keep them somewhere private.
+
+The app does not request Internet access. There is no account, advertising, or subscription. The first release includes an alcohol withdrawal safety notice with a source link.
+
+## Build and verify
+
+Use JDK 17 and the Android SDK with platform 36 and Build Tools 35.0.0.
+
+```sh
+./gradlew :app:assembleDebug :domain:test :data:testDebugUnitTest :app:lintDebug
+```
+
+With an emulator or device attached, run the Android repository tests with `./gradlew :data:connectedDebugAndroidTest`. The build output is in `app/build/outputs/apk/`.
+
+- `app` contains the Compose features, navigation, preferences, and Glance widgets.
+- `domain` contains tracker and session models and the time, milestone, and statistics calculations.
+- `data` contains the Room repository, schema, and backup and CSV implementation.
+
+For a signed release build, set `RESET_RELEASE_STORE` to the PKCS#12 keystore path and `RESET_RELEASE_PASSWORD` to its password. The signing alias is `reset`. Build with `./gradlew :app:assembleRelease`.

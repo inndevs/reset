@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_compact_name">RESET · Kompakt</string>
+    <string name="widget_progress_name">RESET · Fortschritt</string>
+    <string name="widget_overview_name">RESET · Übersicht</string>
+    <string name="widget_compact_description">Laufende Abstinenzzeit für einen Tracker.</string>
+    <string name="widget_progress_description">Laufende Abstinenzzeit und Fortschritt zum nächsten Meilenstein.</string>
+    <string name="widget_overview_description">Laufende Abstinenzzeiten deiner aktiven Tracker.</string>
+    <string name="widget_empty">Keine aktiven Tracker</string>
+    <string name="widget_choose">Tracker auswählen</string>
+    <string name="widget_config_heading">Tracker auswählen</string>
+    <string name="widget_config_automatic">Erster aktiver Tracker</string>
+    <string name="widget_config_save">Übernehmen</string>
+    <string name="widget_config_cancel">Abbrechen</string>
+    <string name="widget_config_failed">Widget konnte nicht aktualisiert werden. Versuche es erneut.</string>
+    <string name="widget_next">Als Nächstes · %1$s</string>
+    <string name="widget_milestones_complete">Alle Meilensteine erreicht</string>
+    <string name="widget_no_milestones">Keine Meilensteine festgelegt</string>
+    <string name="widget_days">%1$d T</string>
+    <string name="widget_hours">%1$d Std.</string>
+    <string name="widget_minutes">%1$d Min.</string>
+    <string name="widget_seconds">%1$d Sek.</string>
+    <string name="widget_preview_tracker">Koffein</string>
+    <string name="widget_preview_elapsed">6 T 02:18:43</string>
+    <string name="widget_preview_next">Als Nächstes · 7 Tage</string>
+    <string name="widget_preview_second_tracker">Social Media</string>
+    <string name="widget_preview_second_elapsed">2 T 10:51:28</string>
+    <plurals name="widget_elapsed_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
+    <plurals name="widget_more">
+        <item quantity="one">+%1$d weiterer Tracker</item>
+        <item quantity="other">+%1$d weitere Tracker</item>
+    </plurals>
+</resources>

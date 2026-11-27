@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_compact_name">RESET · Compact</string>
+    <string name="widget_progress_name">RESET · Progress</string>
+    <string name="widget_overview_name">RESET · Overview</string>
+    <string name="widget_compact_description">Live elapsed time for one tracker.</string>
+    <string name="widget_progress_description">Live elapsed time and progress toward the next milestone.</string>
+    <string name="widget_overview_description">Live elapsed times for your active trackers.</string>
+    <string name="widget_empty">No active trackers</string>
+    <string name="widget_choose">Choose a tracker</string>
+    <string name="widget_config_heading">Choose a tracker</string>
+    <string name="widget_config_automatic">First active tracker</string>
+    <string name="widget_config_save">Apply</string>
+    <string name="widget_config_cancel">Cancel</string>
+    <string name="widget_config_failed">Could not update the widget. Try again.</string>
+    <string name="widget_next">Next · %1$s</string>
+    <string name="widget_milestones_complete">All milestones reached</string>
+    <string name="widget_no_milestones">No milestones set</string>
+    <string name="widget_days">%1$d d</string>
+    <string name="widget_hours">%1$d h</string>
+    <string name="widget_minutes">%1$d min</string>
+    <string name="widget_seconds">%1$d sec</string>
+    <string name="widget_preview_tracker">Caffeine</string>
+    <string name="widget_preview_elapsed">6 d 02:18:43</string>
+    <string name="widget_preview_next">Next · 7 days</string>
+    <string name="widget_preview_second_tracker">Social media</string>
+    <string name="widget_preview_second_elapsed">2 d 10:51:28</string>
+    <plurals name="widget_elapsed_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="widget_more">
+        <item quantity="one">+%1$d more tracker</item>
+        <item quantity="other">+%1$d more trackers</item>
+    </plurals>
+</resources>

@@ -1,0 +1,335 @@
+package com.schneidermayer.reset
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FabPosition
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.schneidermayer.reset.dashboard.Dashboard
+import com.schneidermayer.reset.insights.StatisticsScreen
+import com.schneidermayer.reset.insights.TimelineScreen
+import com.schneidermayer.reset.settings.SettingsScreen
+import com.schneidermayer.reset.tracker.TrackerDetail
+import com.schneidermayer.reset.tracker.TrackerEditor
+import com.schneidermayer.reset.ui.ResetTheme
+import com.schneidermayer.reset.ui.resetDarkTheme
+import com.schneidermayer.reset.widget.WidgetUpdates
+import dagger.hilt.android.AndroidEntryPoint
+import java.time.Instant
+import java.util.UUID
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+
+@AndroidEntryPoint
+class MainActivity : ComponentActivity() {
+    private val model: ResetViewModel by viewModels()
+    private val widgetTracker = MutableStateFlow<UUID?>(null)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        if (savedInstanceState == null) acceptWidgetIntent(intent)
+        WidgetUpdates.schedule(applicationContext)
+        setContent {
+            val preferences by model.settings.collectAsStateWithLifecycle()
+            val dark = resetDarkTheme(preferences.theme)
+            LaunchedEffect(dark) {
+                val transparent = android.graphics.Color.TRANSPARENT
+                val style = if (dark) SystemBarStyle.dark(transparent) else SystemBarStyle.light(transparent, transparent)
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
+            ResetTheme(dark) {
+                val openTracker by widgetTracker.collectAsStateWithLifecycle()
+                ResetApp(model, preferences, openTracker) { widgetTracker.value = null }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        acceptWidgetIntent(intent)
+    }
+
+    private fun acceptWidgetIntent(intent: Intent) {
+        widgetTracker.value = parseId(intent.getStringExtra(WidgetUpdates.EXTRA_TRACKER_ID))
+    }
+}
+
+private enum class Tab(val route: String, val label: Int, val icon: ImageVector?) {
+    Dashboard("dashboard", R.string.tab_dashboard, Icons.Default.Home),
+    Statistics("statistics", R.string.tab_statistics, null),
+    Timeline("timeline", R.string.tab_timeline, Icons.Default.DateRange),
+    Settings("settings", R.string.tab_settings, Icons.Default.Settings),
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ResetApp(
+    model: ResetViewModel,
+    preferences: DisplaySettings,
+    widgetTracker: UUID?,
+    onWidgetOpened: () -> Unit,
+) {
+    val nav = rememberNavController()
+    val backStack by nav.currentBackStackEntryAsState()
+    val current = Tab.entries.firstOrNull { it.route == backStack?.destination?.route }
+    val records by model.records.collectAsStateWithLifecycle()
+    val busy by model.busy.collectAsStateWithLifecycle()
+    val message by model.message.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val snackbar = remember { SnackbarHostState() }
+    val now by liveInstant()
+
+    fun open(id: UUID) = nav.navigate("tracker/$id") { launchSingleTop = true }
+
+    LaunchedEffect(widgetTracker, backStack == null, records == null) {
+        if (widgetTracker != null && backStack != null && records != null) {
+            if (records.orEmpty().any { it.tracker.id == widgetTracker }) open(widgetTracker)
+            onWidgetOpened()
+        }
+    }
+    LaunchedEffect(message) {
+        val text = message?.let(context::getString) ?: return@LaunchedEffect
+        snackbar.showSnackbar(text)
+        model.clearMessage()
+    }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onBackground,
+        topBar = {
+            if (current != null) {
+                val home = current == Tab.Dashboard
+                CenterAlignedTopAppBar(
+                    title = {
+                        Text(
+                            stringResource(if (home) R.string.app_name else current.label),
+                            modifier = Modifier.semantics { heading() },
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = if (home) FontWeight.Black else FontWeight.SemiBold,
+                            letterSpacing = if (home) 3.sp else 0.sp,
+                        )
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                    ),
+                )
+            }
+        },
+        bottomBar = {
+            if (current != null) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                    Tab.entries.forEach { tab ->
+                        NavigationBarItem(
+                            selected = current == tab,
+                            onClick = {
+                                if (current != tab) nav.navigate(tab.route) {
+                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            icon = { TabIcon(tab) },
+                            label = { Text(stringResource(tab.label), maxLines = 1) },
+                        )
+                    }
+                }
+            }
+        },
+        floatingActionButton = {
+            if (current != null && records != null) {
+                val addLabel = stringResource(R.string.add_tracker)
+                ExtendedFloatingActionButton(
+                    onClick = { if (!busy) nav.navigate("new") { launchSingleTop = true } },
+                    text = { Text(addLabel) },
+                    modifier = Modifier.semantics { contentDescription = addLabel },
+                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                    shape = RoundedCornerShape(19.dp),
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                )
+            }
+        },
+        floatingActionButtonPosition = FabPosition.Center,
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { padding ->
+        val all = records.orEmpty()
+        val active = all.filter { it.tracker.archivedAt == null }
+        NavHost(
+            navController = nav,
+            startDestination = Tab.Dashboard.route,
+            modifier = Modifier.padding(padding).fillMaxSize(),
+            enterTransition = { EnterTransition.None },
+            exitTransition = { ExitTransition.None },
+            popEnterTransition = { EnterTransition.None },
+            popExitTransition = { ExitTransition.None },
+        ) {
+            composable(Tab.Dashboard.route) {
+                if (records == null) CenteredLoading()
+                else Dashboard(active, now, preferences, ::open, { ids -> model.change { reorder(ids) } })
+            }
+            composable(Tab.Statistics.route) { StatisticsScreen(all, now, ::open) }
+            composable(Tab.Timeline.route) {
+                TimelineScreen(
+                    all, now, ::open,
+                    onAddJournal = { id, note -> model.change(R.string.journal_saved) { addJournalEntry(id, note) } },
+                    onDeleteJournal = { id -> model.change { deleteJournalEntry(id) } },
+                )
+            }
+            composable(Tab.Settings.route) {
+                SettingsScreen(
+                    settings = preferences,
+                    archived = all.filter { it.tracker.archivedAt != null },
+                    busy = busy,
+                    onTheme = model::setTheme,
+                    onCompact = model::setCompact,
+                    onSeconds = model::setSeconds,
+                    onEstimates = model::setEstimates,
+                    onOpen = ::open,
+                    onExport = model::backup,
+                    onImport = model::restore,
+                    onDelete = { model.deleteLocalData() },
+                )
+            }
+            composable("new") {
+                TrackerEditor(
+                    existing = null,
+                    onSave = { draft -> model.change(R.string.tracker_added, onComplete = { nav.popBackStack() }) { create(draft) } },
+                    onBack = { nav.popBackStack() },
+                )
+            }
+            composable("tracker/{id}") { entry ->
+                val id = parseId(entry.arguments?.getString("id"))
+                val selected = all.firstOrNull { it.tracker.id == id }
+                when {
+                    records == null -> CenteredLoading()
+                    selected == null -> LaunchedEffect(Unit) { nav.popBackStack() }
+                    else -> TrackerDetail(
+                        details = selected,
+                        now = now,
+                        onEdit = { nav.navigate("edit/$id") { launchSingleTop = true } },
+                        onReset = { time, note ->
+                            model.change(R.string.session_restarted) { reset(selected.tracker.id, time, note) }
+                        },
+                        onArchive = {
+                            val archived = selected.tracker.archivedAt == null
+                            model.change(onComplete = { nav.popBackStack() }) { setArchived(selected.tracker.id, archived) }
+                        },
+                        onBack = { nav.popBackStack() },
+                        showSeconds = preferences.seconds,
+                    )
+                }
+            }
+            composable("edit/{id}") { entry ->
+                val id = parseId(entry.arguments?.getString("id"))
+                val selected = all.firstOrNull { it.tracker.id == id }
+                when {
+                    records == null -> CenteredLoading()
+                    selected == null -> LaunchedEffect(Unit) { nav.popBackStack() }
+                    else -> TrackerEditor(
+                        existing = selected,
+                        onSave = { draft ->
+                            model.change(R.string.edit_completed, onComplete = { nav.popBackStack() }) { update(selected.tracker.id, draft) }
+                        },
+                        onBack = { nav.popBackStack() },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CenteredLoading() {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+}
+
+@Composable
+private fun TabIcon(tab: Tab) {
+    val icon = tab.icon
+    if (icon != null) {
+        Icon(icon, contentDescription = null)
+    } else {
+        val tint = androidx.compose.material3.LocalContentColor.current
+        Canvas(Modifier.size(24.dp)) {
+            listOf(0.36f, 0.62f, 0.86f).forEachIndexed { index, height ->
+                val x = size.width * (index + 1) / 4
+                drawLine(tint, Offset(x, size.height * 0.87f), Offset(x, size.height * (1.03f - height)),
+                    strokeWidth = 2.45.dp.toPx(), cap = StrokeCap.Round)
+            }
+        }
+    }
+}
+
+@Composable
+private fun liveInstant(): androidx.compose.runtime.State<Instant> {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    return produceState(Instant.now(), lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                val millis = System.currentTimeMillis()
+                value = Instant.ofEpochMilli(millis)
+                delay(1_000 - Math.floorMod(millis, 1_000L))
+            }
+        }
+    }
+}
+
+private fun parseId(value: String?): UUID? = value?.let { runCatching { UUID.fromString(it) }.getOrNull() }

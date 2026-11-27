@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Reset" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowBackground">#101413</item>
+        <item name="android:colorAccent">#91D7BE</item>
+    </style>
+</resources>

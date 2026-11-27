@@ -1,0 +1,135 @@
+package com.schneidermayer.reset.domain
+
+import java.math.BigDecimal
+import java.math.MathContext
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+
+data class TrackerProgress(
+    val elapsedSeconds: Long,
+    val nextMilestone: Milestone?,
+    val milestoneFraction: Float,
+    val targetFraction: Float?,
+    val savedMoney: BigDecimal?,
+    val avoidedConsumption: Double?,
+)
+
+enum class StatisticsPeriod {
+    WEEK,
+    MONTH,
+    QUARTER,
+    YEAR,
+    ALL,
+}
+
+data class TrackerStatistics(
+    val currentSeconds: Long,
+    val longestSeconds: Long,
+    val totalSeconds: Long,
+    val abstinenceFraction: Double?,
+    val resetCount: Int,
+    val savedMoney: BigDecimal?,
+    val avoidedConsumption: Double?,
+)
+
+fun TrackerRecord.progress(now: Instant): TrackerProgress {
+    val start = activeSession?.startedAt
+    val elapsed = start?.let { elapsedBetween(it, now) } ?: Duration.ZERO
+    var next: Milestone? = null
+    var previous = 0L
+    for (milestone in milestones) {
+        val duration = milestone.durationSeconds
+        if (duration <= elapsed.seconds) {
+            previous = maxOf(previous, duration)
+        } else if (next == null || duration < next.durationSeconds) {
+            next = milestone
+        }
+    }
+    val milestoneFraction = when {
+        next != null -> ((elapsed.exactSeconds - previous) / (next.durationSeconds - previous)).fraction()
+        milestones.isEmpty() -> 0f
+        else -> 1f
+    }
+    val target = tracker.targetAt
+    val targetFraction = if (start != null && target != null && target > start) {
+        (elapsed.exactSeconds / Duration.between(start, target).exactSeconds).fraction()
+    } else {
+        null
+    }
+    return TrackerProgress(
+        elapsedSeconds = elapsed.seconds,
+        nextMilestone = next,
+        milestoneFraction = milestoneFraction,
+        targetFraction = targetFraction,
+        savedMoney = tracker.savedMoney(elapsed),
+        avoidedConsumption = tracker.avoidedConsumption(elapsed),
+    )
+}
+
+/**
+ * Period statistics clip phases to a trailing local calendar window. The rate uses
+ * time since the first recorded phase, so earlier undocumented time never counts
+ * and any gaps between recorded phases remain visible. The current streak remains
+ * the full duration of the open phase regardless of the selected reporting period.
+ */
+fun TrackerRecord.statistics(
+    now: Instant,
+    period: StatisticsPeriod = StatisticsPeriod.ALL,
+    zone: ZoneId = ZoneId.systemDefault(),
+): TrackerStatistics {
+    val current = activeSession?.startedAt?.let { elapsedBetween(it, now) } ?: Duration.ZERO
+    val first = sessions.minOfOrNull { it.startedAt }
+    val cutoff = period.cutoff(now, zone)
+    val from = first?.let { if (cutoff != null) maxOf(cutoff, it) else it } ?: now
+    var total = Duration.ZERO
+    var longest = Duration.ZERO
+    var resets = 0
+    for (session in sessions) {
+        val end = session.endedAt?.let { minOf(it, now) } ?: now
+        val elapsed = elapsedBetween(maxOf(session.startedAt, from), end)
+        total = total.plus(elapsed)
+        longest = maxOf(longest, elapsed)
+        if (session.endedAt != null && session.endedAt >= from && session.endedAt <= now) {
+            resets++
+        }
+    }
+    val documented = elapsedBetween(from, now)
+    return TrackerStatistics(
+        currentSeconds = current.seconds,
+        longestSeconds = longest.seconds,
+        totalSeconds = total.seconds,
+        abstinenceFraction = if (documented.isZero) null else
+            (total.exactSeconds / documented.exactSeconds).coerceIn(0.0, 1.0),
+        resetCount = resets,
+        savedMoney = tracker.savedMoney(total),
+        avoidedConsumption = tracker.avoidedConsumption(total),
+    )
+}
+
+private fun StatisticsPeriod.cutoff(now: Instant, zone: ZoneId): Instant? {
+    val local = now.atZone(zone)
+    return when (this) {
+        StatisticsPeriod.WEEK -> local.minusWeeks(1)
+        StatisticsPeriod.MONTH -> local.minusMonths(1)
+        StatisticsPeriod.QUARTER -> local.minusMonths(3)
+        StatisticsPeriod.YEAR -> local.minusYears(1)
+        StatisticsPeriod.ALL -> null
+    }?.toInstant()
+}
+
+private fun elapsedBetween(start: Instant, end: Instant): Duration =
+    if (end.isAfter(start)) Duration.between(start, end) else Duration.ZERO
+
+private val Duration.exactSeconds: Double
+    get() = seconds + nano / 1_000_000_000.0
+
+private fun Double.fraction(): Float = coerceIn(0.0, 1.0).toFloat()
+
+private fun Tracker.savedMoney(elapsed: Duration): BigDecimal? = dailyCost?.let {
+    val elapsedSeconds = BigDecimal.valueOf(elapsed.seconds).add(BigDecimal.valueOf(elapsed.nano.toLong(), 9))
+    it.multiply(elapsedSeconds).divide(BigDecimal.valueOf(SECONDS_PER_DAY), MathContext.DECIMAL128)
+}
+
+private fun Tracker.avoidedConsumption(elapsed: Duration): Double? =
+    dailyConsumption?.let { it * (elapsed.exactSeconds / SECONDS_PER_DAY) }

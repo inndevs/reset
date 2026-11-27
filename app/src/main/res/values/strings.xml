@@ -1,0 +1,102 @@
+<resources>
+    <string name="app_name" translatable="false">RESET</string>
+    <string name="tab_dashboard">Dashboard</string>
+    <string name="tab_statistics">Statistics</string>
+    <string name="tab_timeline">Timeline</string>
+    <string name="tab_settings">Settings</string>
+    <string name="add_tracker">Add tracker</string>
+    <string name="dashboard_heading">Your progress</string>
+    <string name="dashboard_first_steps">Track the changes that matter to you.</string>
+    <string name="your_trackers">Your trackers</string>
+    <string name="no_trackers">Start with one tracker</string>
+    <string name="no_trackers_description">Choose a habit and when you started. You can add more trackers anytime.</string>
+    <string name="all_milestones_done">All milestones reached</string>
+    <string name="next_milestone_short">Next · %1$s</string>
+    <string name="goal_progress">Goal · %1$s</string>
+    <string name="money_saved_short">%1$s saved</string>
+    <string name="consumption_avoided_short">%1$s %2$s avoided</string>
+    <string name="elapsed_compact">%1$d d %2$02d h %3$02d m</string>
+    <string name="elapsed_with_seconds">%1$s %2$02d s</string>
+    <string name="reorder_trackers">Reorder tracker. Touch and hold to drag.</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="display_settings">Display</string>
+    <string name="appearance">Appearance</string>
+    <string name="system_theme">System</string>
+    <string name="light_theme">Light</string>
+    <string name="dark_theme">Dark</string>
+    <string name="compact_dashboard">Compact dashboard</string>
+    <string name="show_seconds">Show seconds</string>
+    <string name="show_estimates">Show estimates on dashboard</string>
+    <string name="data_and_privacy">Data and privacy</string>
+    <string name="local_data_description">RESET stores your data on this device. Backups and CSV files can contain private tracker information.</string>
+    <string name="export_json">Export JSON backup</string>
+    <string name="import_json">Import JSON backup</string>
+    <string name="export_csv">Export history as CSV</string>
+    <string name="archived_trackers">Archived trackers</string>
+    <string name="no_archived_trackers">No archived trackers.</string>
+    <string name="restore_backup">Restore backup?</string>
+    <string name="restore_backup_description">The selected backup will replace the trackers, history and notes currently on this device.</string>
+    <string name="restore">Restore</string>
+    <string name="delete_local_data">Delete local data</string>
+    <string name="delete_description">All trackers, sessions, notes and settings on this device will be removed. Exported files stay in the location where you saved them.</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="note">Note</string>
+    <string name="stats_empty">Add a tracker to see your statistics.</string>
+    <string name="period_week">Week</string>
+    <string name="period_month">Month</string>
+    <string name="period_quarter">Quarter</string>
+    <string name="period_year">Year</string>
+    <string name="period_all">All time</string>
+    <string name="stats_current">Current session</string>
+    <string name="stats_longest">Longest session</string>
+    <string name="stats_total">Documented abstinent time</string>
+    <string name="stats_resets">Restarts</string>
+    <string name="stats_fraction">Documented abstinence rate</string>
+    <string name="stats_money">Estimated savings</string>
+    <string name="stats_consumption">Estimated consumption avoided</string>
+    <string name="all_trackers">All trackers</string>
+    <string name="timeline_empty">Sessions, milestones and notes will appear here.</string>
+    <string name="event_start">First session started</string>
+    <string name="event_restart">New session started</string>
+    <string name="event_milestone">Reached %1$s</string>
+    <string name="journal_entry">Journal entry</string>
+    <string name="add_journal">Add journal entry</string>
+    <string name="delete_journal">Delete journal entry</string>
+    <string name="journal_saved">Journal entry saved.</string>
+    <string name="tracker_added">Tracker added.</string>
+    <string name="edit_completed">Tracker saved.</string>
+    <string name="session_restarted">New session started. Your history is saved.</string>
+    <string name="data_deleted">Local data deleted.</string>
+    <string name="data_error">Couldn’t save or load your data. Please try again.</string>
+    <string name="export_error">Couldn’t write the export file.</string>
+    <string name="import_error">Couldn’t restore this backup. Check that it is a valid RESET JSON backup.</string>
+    <string name="export_completed">Export saved.</string>
+    <string name="import_completed">Backup restored.</string>
+    <plurals name="active_tracker_count">
+        <item quantity="one">%d active tracker</item>
+        <item quantity="other">%d active trackers</item>
+    </plurals>
+    <plurals name="reached_milestone_count">
+        <item quantity="one">%d milestone reached</item>
+        <item quantity="other">%d milestones reached</item>
+    </plurals>
+    <plurals name="time_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="time_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="time_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="time_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+</resources>

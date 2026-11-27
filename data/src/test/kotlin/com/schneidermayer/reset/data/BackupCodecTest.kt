@@ -1,0 +1,99 @@
+package com.schneidermayer.reset.data
+
+import com.schneidermayer.reset.domain.AbstinenceSession
+import com.schneidermayer.reset.domain.Category
+import com.schneidermayer.reset.domain.JournalEntry
+import com.schneidermayer.reset.domain.Milestone
+import com.schneidermayer.reset.domain.Tracker
+import com.schneidermayer.reset.domain.TrackerRecord
+import java.math.BigDecimal
+import java.time.Instant
+import java.util.UUID
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class BackupCodecTest {
+    private val start = Instant.parse("2026-10-25T00:30:00.123Z")
+    private val boundary = Instant.parse("2026-10-25T01:30:00.123Z")
+    private val tracker = Tracker(
+        id = UUID.randomUUID(),
+        name = "=Zucker, \"Kaffee\"",
+        category = Category.CUSTOM,
+        icon = "sun",
+        color = "#886EFA",
+        createdAt = boundary,
+        targetAt = start,
+        dailyConsumption = 2.5,
+        consumptionUnit = "Stück",
+        dailyCost = BigDecimal("1.20"),
+        currency = "EUR",
+        sortOrder = 0,
+        archivedAt = boundary,
+    )
+    private val record = TrackerRecord(
+        tracker,
+        listOf(
+            AbstinenceSession(UUID.randomUUID(), tracker.id, start, boundary, "Erste Zeile\nZweite Zeile"),
+            AbstinenceSession(UUID.randomUUID(), tracker.id, boundary),
+        ),
+        listOf(Milestone(UUID.randomUUID(), tracker.id, 3_600, "")),
+        listOf(JournalEntry(UUID.randomUUID(), tracker.id, boundary, "Eintrag")),
+    )
+
+    @Test
+    fun backupRoundTripsEveryFieldIncludingMillisecondPrecision() {
+        assertEquals(listOf(record), BackupCodec.decode(BackupCodec.encode(listOf(record))))
+    }
+
+    @Test
+    fun unknownBackupVersionIsRejected() {
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.decode("""{"version":2,"trackers":[]}""")
+        }
+    }
+
+    @Test
+    fun overlappingSessionsAreRejected() {
+        val overlapping = record.copy(sessions = record.sessions.dropLast(1) +
+            record.sessions.last().copy(startedAt = boundary.minusMillis(1)))
+
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.decode(BackupCodec.encode(listOf(overlapping)))
+        }
+    }
+
+    @Test
+    fun duplicateOrForeignRowsAreRejected() {
+        val foreign = record.copy(milestones = listOf(record.milestones.single().copy(trackerId = UUID.randomUUID())))
+
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.decode(BackupCodec.encode(listOf(foreign)))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.decode(BackupCodec.encode(listOf(record, record)))
+        }
+    }
+
+    @Test
+    fun backupsRejectDatesAndMilestonesBeyondTheEditorRange() {
+        val extremeDates = record.copy(tracker = tracker.copy(createdAt = Instant.MAX))
+        val extremeMilestone = record.copy(milestones = listOf(record.milestones.single().copy(durationSeconds = Long.MAX_VALUE)))
+
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.decode(BackupCodec.encode(listOf(extremeDates)))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.decode(BackupCodec.encode(listOf(extremeMilestone)))
+        }
+    }
+
+    @Test
+    fun csvPreservesQuotesAndNewlinesAndEscapesFormulaLikeText() {
+        val csv = encodeSessionCsv(listOf(record))
+
+        assertTrue(csv.contains("\"'=Zucker, \"\"Kaffee\"\"\",\"CUSTOM\""))
+        assertTrue(csv.contains("\"Erste Zeile\nZweite Zeile\""))
+    }
+}
