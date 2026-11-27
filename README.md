@@ -1,8 +1,10 @@
 # RESET
 
+<img src="brand/reset-wordmark.svg" alt="RESET wordmark" width="218" height="64">
+
 RESET is a native Android app for tracking abstinence across substances and habits. It works offline and stores trackers, sessions, and journal entries on the device.
 
-[**Download the signed APK**](https://github.com/schneidermayer/reset/releases/latest) · Android 8.0+ · English and German
+[**Download the signed APK**](https://github.com/inndevs/reset/releases/latest) · [Product website](https://inndevs.com/reset/) · Android 8.0+ · English and German
 
 Open the APK on your Android device and follow the system installation prompts. Later GitHub releases signed with the same key can update this installation in place.
 
