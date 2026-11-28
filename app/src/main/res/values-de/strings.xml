@@ -29,6 +29,8 @@
     <string name="show_estimates">Schätzwerte in der Übersicht anzeigen</string>
     <string name="data_and_privacy">Daten und Datenschutz</string>
     <string name="local_data_description">RESET speichert deine Daten auf diesem Gerät. Sicherungen und CSV-Dateien können persönliche Tracker-Daten enthalten.</string>
+    <string name="privacy_policy">Datenschutzerklärung</string>
+    <string name="privacy_policy_url">https://inndevs.com/de/reset/#privacy</string>
     <string name="export_json">JSON-Sicherung exportieren</string>
     <string name="import_json">JSON-Sicherung importieren</string>
     <string name="export_csv">Verlauf als CSV exportieren</string>

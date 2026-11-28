@@ -4,7 +4,7 @@
 
 RESET is a native Android app for tracking abstinence across substances and habits. It works offline and stores trackers, sessions, and journal entries on the device.
 
-[**Download the signed APK**](https://github.com/inndevs/reset/releases/latest) · [Product website](https://inndevs.com/reset/) · Android 8.0+ · English and German
+[**Download the signed APK**](https://github.com/inndevs/reset/releases/latest) · [Product website](https://inndevs.com/reset/) · Android 8.0+ · 20 languages
 
 Open the APK on your Android device and follow the system installation prompts. Later GitHub releases signed with the same key can update this installation in place.
 
@@ -16,7 +16,9 @@ Open the APK on your Android device and follow the system installation prompts. 
 - Add a compact, progress, or overview widget from the Android launcher. Widget timers run in the launcher. Android schedules updates for progress indicators.
 - Export or restore a JSON backup in Settings, or download session history as CSV. An import replaces the local tracker data. Exported files may contain sensitive information. Keep them somewhere private.
 
-The app does not request Internet access. There is no account, advertising, or subscription. The first release includes an alcohol withdrawal safety notice with a source link.
+The app does not request Internet access. There is no account, advertising, or subscription. RESET includes an alcohol withdrawal safety notice with a source link. You can find the [privacy policy](https://inndevs.com/reset/#privacy) under Settings → Data and privacy.
+
+RESET supports Arabic, Bengali, Dutch, English, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Simplified Chinese, Spanish, Thai, Turkish, Ukrainian, and Vietnamese. On Android 13 and later, you can choose RESET’s language in Android’s app language settings.
 
 ## Build and verify
 
@@ -33,3 +35,5 @@ With an emulator or device attached, run the Android repository tests with `./gr
 - `data` contains the Room repository, schema, and backup and CSV implementation.
 
 For a signed release build, set `RESET_RELEASE_STORE` to the PKCS#12 keystore path and `RESET_RELEASE_PASSWORD` to its password. The signing alias is `reset`. Build with `./gradlew :app:assembleRelease`.
+
+For Google Play, set those variables to the Play upload keystore and its password, then run `./gradlew :app:bundleRelease`. Use the original app-signing keystore for standalone APKs. The [Play listing assets](store/google-play/) include the localized descriptions, release notes, and graphics.

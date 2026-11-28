@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_compact_name">RESET · কমপ্যাক্ট</string>
+    <string name="widget_progress_name">RESET · অগ্রগতি</string>
+    <string name="widget_overview_name">RESET · একনজরে</string>
+    <string name="widget_compact_description">একটি ট্র্যাকারের কেটে যাওয়া সময় লাইভ দেখুন।</string>
+    <string name="widget_progress_description">কেটে যাওয়া সময় ও পরের মাইলফলকের অগ্রগতি লাইভ দেখুন।</string>
+    <string name="widget_overview_description">সক্রিয় ট্র্যাকারগুলোর কেটে যাওয়া সময় লাইভ দেখুন।</string>
+    <string name="widget_empty">কোনো সক্রিয় ট্র্যাকার নেই</string>
+    <string name="widget_choose">ট্র্যাকার বেছে নিন</string>
+    <string name="widget_config_heading">ট্র্যাকার বেছে নিন</string>
+    <string name="widget_config_automatic">প্রথম সক্রিয় ট্র্যাকার</string>
+    <string name="widget_config_save">প্রয়োগ করুন</string>
+    <string name="widget_config_cancel">বাতিল করুন</string>
+    <string name="widget_config_failed">উইজেট আপডেট করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="widget_next">পরবর্তী · %1$s</string>
+    <string name="widget_milestones_complete">সব মাইলফলক পূরণ হয়েছে</string>
+    <string name="widget_no_milestones">কোনো মাইলফলক ঠিক করা হয়নি</string>
+    <string name="widget_days">%1$d দি</string>
+    <string name="widget_hours">%1$d ঘ</string>
+    <string name="widget_minutes">%1$d মি</string>
+    <string name="widget_seconds">%1$d সে</string>
+    <string name="widget_preview_tracker">ক্যাফেইন</string>
+    <string name="widget_preview_elapsed">৬ দি ০২:১৮:৪৩</string>
+    <string name="widget_preview_next">পরবর্তী · ৭ দিন</string>
+    <string name="widget_preview_second_tracker">সামাজিক যোগাযোগমাধ্যম</string>
+    <string name="widget_preview_second_elapsed">২ দি ১০:৫১:২৮</string>
+    <plurals name="widget_elapsed_days">
+        <item quantity="one">%1$d দিন</item>
+        <item quantity="other">%1$d দিন</item>
+    </plurals>
+    <plurals name="widget_more">
+        <item quantity="one">+%1$dটি আরও ট্র্যাকার</item>
+        <item quantity="other">+%1$dটি আরও ট্র্যাকার</item>
+    </plurals>
+</resources>

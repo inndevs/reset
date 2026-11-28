@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_dashboard">ภาพรวม</string>
+    <string name="tab_statistics">สถิติ</string>
+    <string name="tab_timeline">ไทม์ไลน์</string>
+    <string name="tab_settings">การตั้งค่า</string>
+    <string name="add_tracker">เพิ่มตัวติดตาม</string>
+    <string name="dashboard_heading">ความคืบหน้าของคุณ</string>
+    <string name="dashboard_first_steps">ติดตามการเปลี่ยนแปลงที่สำคัญกับคุณ</string>
+    <string name="your_trackers">ตัวติดตามของคุณ</string>
+    <string name="no_trackers">เริ่มด้วยตัวติดตามหนึ่งรายการ</string>
+    <string name="no_trackers_description">เลือกพฤติกรรมและเวลาเริ่มต้น คุณเพิ่มตัวติดตามได้ทุกเมื่อ</string>
+    <string name="all_milestones_done">ถึงทุกหมุดหมายแล้ว</string>
+    <string name="next_milestone_short">ถัดไป · %1$s</string>
+    <string name="goal_progress">เป้าหมาย · %1$s</string>
+    <string name="money_saved_short">ประหยัด %1$s</string>
+    <string name="consumption_avoided_short">งดได้ %1$s %2$s</string>
+    <string name="elapsed_compact">%1$d ว. %2$02d ชม. %3$02d น.</string>
+    <string name="elapsed_with_seconds">%1$s %2$02d วิ.</string>
+    <string name="reorder_trackers">แตะค้างแล้วลากเพื่อจัดลำดับตัวติดตาม</string>
+    <string name="move_up">เลื่อนขึ้น</string>
+    <string name="move_down">เลื่อนลง</string>
+    <string name="display_settings">การแสดงผล</string>
+    <string name="appearance">รูปแบบ</string>
+    <string name="system_theme">ตามระบบ</string>
+    <string name="light_theme">สว่าง</string>
+    <string name="dark_theme">มืด</string>
+    <string name="compact_dashboard">ภาพรวมแบบกะทัดรัด</string>
+    <string name="show_seconds">แสดงวินาที</string>
+    <string name="show_estimates">แสดงค่าประมาณในหน้าภาพรวม</string>
+    <string name="data_and_privacy">ข้อมูลและความเป็นส่วนตัว</string>
+    <string name="local_data_description">RESET เก็บข้อมูลไว้ในอุปกรณ์นี้ ไฟล์สำรองและไฟล์ CSV อาจมีข้อมูลส่วนตัวจากตัวติดตาม</string>
+    <string name="privacy_policy">นโยบายความเป็นส่วนตัว</string>
+    <string name="privacy_policy_url">https://inndevs.com/th/reset/#privacy</string>
+    <string name="export_json">ส่งออกไฟล์สำรอง JSON</string>
+    <string name="import_json">นำเข้าไฟล์สำรอง JSON</string>
+    <string name="export_csv">ส่งออกประวัติเป็น CSV</string>
+    <string name="archived_trackers">ตัวติดตามที่เก็บถาวร</string>
+    <string name="no_archived_trackers">ไม่มีตัวติดตามที่เก็บถาวร</string>
+    <string name="restore_backup">กู้คืนข้อมูลสำรองไหม</string>
+    <string name="restore_backup_description">ข้อมูลสำรองที่เลือกจะแทนที่ตัวติดตาม ประวัติ และบันทึกที่อยู่ในอุปกรณ์นี้</string>
+    <string name="restore">กู้คืน</string>
+    <string name="delete_local_data">ลบข้อมูลในอุปกรณ์</string>
+    <string name="delete_description">ตัวติดตาม ช่วงเวลา บันทึก และการตั้งค่าทั้งหมดในอุปกรณ์นี้จะถูกลบ ไฟล์ที่ส่งออกจะยังอยู่ในตำแหน่งที่บันทึกไว้</string>
+    <string name="delete">ลบ</string>
+    <string name="cancel">ยกเลิก</string>
+    <string name="save">บันทึก</string>
+    <string name="note">บันทึก</string>
+    <string name="stats_empty">เพิ่มตัวติดตามเพื่อดูสถิติของคุณ</string>
+    <string name="period_week">สัปดาห์</string>
+    <string name="period_month">เดือน</string>
+    <string name="period_quarter">ไตรมาส</string>
+    <string name="period_year">ปี</string>
+    <string name="period_all">ตลอดเวลา</string>
+    <string name="stats_current">ช่วงปัจจุบัน</string>
+    <string name="stats_longest">ช่วงที่นานที่สุด</string>
+    <string name="stats_total">เวลาที่งดตามที่บันทึก</string>
+    <string name="stats_resets">จำนวนครั้งที่เริ่มใหม่</string>
+    <string name="stats_fraction">สัดส่วนเวลาที่งดตามบันทึก</string>
+    <string name="stats_money">เงินที่ประหยัดได้โดยประมาณ</string>
+    <string name="stats_consumption">ปริมาณที่งดได้โดยประมาณ</string>
+    <string name="all_trackers">ตัวติดตามทั้งหมด</string>
+    <string name="timeline_empty">ช่วงเวลา หมุดหมาย และบันทึกจะปรากฏที่นี่</string>
+    <string name="event_start">เริ่มช่วงแรกแล้ว</string>
+    <string name="event_restart">เริ่มช่วงใหม่แล้ว</string>
+    <string name="event_milestone">ถึง %1$s แล้ว</string>
+    <string name="journal_entry">รายการบันทึก</string>
+    <string name="add_journal">เพิ่มรายการบันทึก</string>
+    <string name="delete_journal">ลบรายการบันทึก</string>
+    <string name="journal_saved">บันทึกรายการแล้ว</string>
+    <string name="tracker_added">เพิ่มตัวติดตามแล้ว</string>
+    <string name="edit_completed">บันทึกตัวติดตามแล้ว</string>
+    <string name="session_restarted">เริ่มช่วงใหม่แล้ว ประวัติของคุณได้รับการบันทึกแล้ว</string>
+    <string name="data_deleted">ลบข้อมูลในอุปกรณ์แล้ว</string>
+    <string name="data_error">บันทึกหรือโหลดข้อมูลไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="export_error">เขียนไฟล์ส่งออกไม่ได้</string>
+    <string name="import_error">กู้คืนข้อมูลสำรองนี้ไม่ได้ โปรดตรวจสอบว่าเป็นไฟล์สำรอง JSON ของ RESET ที่ถูกต้อง</string>
+    <string name="export_completed">บันทึกไฟล์ส่งออกแล้ว</string>
+    <string name="import_completed">กู้คืนข้อมูลสำรองแล้ว</string>
+    <plurals name="active_tracker_count">
+        <item quantity="other">ตัวติดตามที่ใช้งาน %d รายการ</item>
+    </plurals>
+    <plurals name="reached_milestone_count">
+        <item quantity="other">ถึง %d หมุดหมายแล้ว</item>
+    </plurals>
+    <plurals name="time_days">
+        <item quantity="other">%d วัน</item>
+    </plurals>
+    <plurals name="time_hours">
+        <item quantity="other">%d ชั่วโมง</item>
+    </plurals>
+    <plurals name="time_minutes">
+        <item quantity="other">%d นาที</item>
+    </plurals>
+    <plurals name="time_seconds">
+        <item quantity="other">%d วินาที</item>
+    </plurals>
+</resources>

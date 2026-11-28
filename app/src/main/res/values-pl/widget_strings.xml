@@ -1,0 +1,39 @@
+<resources>
+    <string name="widget_compact_name">RESET · Kompaktowy</string>
+    <string name="widget_progress_name">RESET · Postęp</string>
+    <string name="widget_overview_name">RESET · Przegląd</string>
+    <string name="widget_compact_description">Bieżący czas jednego licznika.</string>
+    <string name="widget_progress_description">Bieżący czas i postęp do następnego celu pośredniego.</string>
+    <string name="widget_overview_description">Bieżący czas na aktywnych licznikach.</string>
+    <string name="widget_empty">Brak aktywnych liczników</string>
+    <string name="widget_choose">Wybierz licznik</string>
+    <string name="widget_config_heading">Wybierz licznik</string>
+    <string name="widget_config_automatic">Pierwszy aktywny licznik</string>
+    <string name="widget_config_save">Zastosuj</string>
+    <string name="widget_config_cancel">Anuluj</string>
+    <string name="widget_config_failed">Nie udało się zaktualizować widżetu. Spróbuj ponownie.</string>
+    <string name="widget_next">Następny · %1$s</string>
+    <string name="widget_milestones_complete">Wszystkie cele pośrednie osiągnięte</string>
+    <string name="widget_no_milestones">Brak celów pośrednich</string>
+    <string name="widget_days">%1$d d</string>
+    <string name="widget_hours">%1$d godz.</string>
+    <string name="widget_minutes">%1$d min</string>
+    <string name="widget_seconds">%1$d s</string>
+    <string name="widget_preview_tracker">Kofeina</string>
+    <string name="widget_preview_elapsed">6 d 02:18:43</string>
+    <string name="widget_preview_next">Następny · 7 dni</string>
+    <string name="widget_preview_second_tracker">Media społecznościowe</string>
+    <string name="widget_preview_second_elapsed">2 d 10:51:28</string>
+    <plurals name="widget_elapsed_days">
+        <item quantity="one">%1$d dzień</item>
+        <item quantity="few">%1$d dni</item>
+        <item quantity="many">%1$d dni</item>
+        <item quantity="other">%1$d dnia</item>
+    </plurals>
+    <plurals name="widget_more">
+        <item quantity="one">+%1$d licznik</item>
+        <item quantity="few">+%1$d liczniki</item>
+        <item quantity="many">+%1$d liczników</item>
+        <item quantity="other">+%1$d licznika</item>
+    </plurals>
+</resources>

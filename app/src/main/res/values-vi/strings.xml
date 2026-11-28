@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_dashboard">Tổng quan</string>
+    <string name="tab_statistics">Thống kê</string>
+    <string name="tab_timeline">Dòng thời gian</string>
+    <string name="tab_settings">Cài đặt</string>
+    <string name="add_tracker">Thêm bộ theo dõi</string>
+    <string name="dashboard_heading">Tiến độ của bạn</string>
+    <string name="dashboard_first_steps">Theo dõi những thay đổi có ý nghĩa với bạn.</string>
+    <string name="your_trackers">Bộ theo dõi của bạn</string>
+    <string name="no_trackers">Hãy bắt đầu với một bộ theo dõi</string>
+    <string name="no_trackers_description">Chọn thói quen và thời điểm bắt đầu. Bạn có thể thêm bộ theo dõi bất cứ lúc nào.</string>
+    <string name="all_milestones_done">Đã đạt tất cả cột mốc</string>
+    <string name="next_milestone_short">Tiếp theo · %1$s</string>
+    <string name="goal_progress">Mục tiêu · %1$s</string>
+    <string name="money_saved_short">Đã tiết kiệm %1$s</string>
+    <string name="consumption_avoided_short">Đã tránh dùng %1$s %2$s</string>
+    <string name="elapsed_compact">%1$d ng %2$02d g %3$02d ph</string>
+    <string name="elapsed_with_seconds">%1$s %2$02d gi</string>
+    <string name="reorder_trackers">Chạm giữ rồi kéo để đổi thứ tự bộ theo dõi.</string>
+    <string name="move_up">Chuyển lên</string>
+    <string name="move_down">Chuyển xuống</string>
+    <string name="display_settings">Hiển thị</string>
+    <string name="appearance">Giao diện</string>
+    <string name="system_theme">Theo hệ thống</string>
+    <string name="light_theme">Sáng</string>
+    <string name="dark_theme">Tối</string>
+    <string name="compact_dashboard">Tổng quan thu gọn</string>
+    <string name="show_seconds">Hiện giây</string>
+    <string name="show_estimates">Hiện số liệu ước tính trong tổng quan</string>
+    <string name="data_and_privacy">Dữ liệu và quyền riêng tư</string>
+    <string name="local_data_description">RESET lưu dữ liệu trên thiết bị này. Bản sao lưu và tệp CSV có thể chứa thông tin riêng tư của bộ theo dõi.</string>
+    <string name="privacy_policy">Chính sách quyền riêng tư</string>
+    <string name="privacy_policy_url">https://inndevs.com/vi/reset/#privacy</string>
+    <string name="export_json">Xuất bản sao lưu JSON</string>
+    <string name="import_json">Nhập bản sao lưu JSON</string>
+    <string name="export_csv">Xuất lịch sử dưới dạng CSV</string>
+    <string name="archived_trackers">Bộ theo dõi đã lưu trữ</string>
+    <string name="no_archived_trackers">Chưa có bộ theo dõi nào được lưu trữ.</string>
+    <string name="restore_backup">Khôi phục bản sao lưu?</string>
+    <string name="restore_backup_description">Bản sao lưu đã chọn sẽ thay thế các bộ theo dõi, lịch sử và ghi chú trên thiết bị này.</string>
+    <string name="restore">Khôi phục</string>
+    <string name="delete_local_data">Xóa dữ liệu trên thiết bị</string>
+    <string name="delete_description">Tất cả bộ theo dõi, các đợt, ghi chú và cài đặt trên thiết bị này sẽ bị xóa. Tệp đã xuất vẫn ở nơi bạn lưu.</string>
+    <string name="delete">Xóa</string>
+    <string name="cancel">Hủy</string>
+    <string name="save">Lưu</string>
+    <string name="note">Ghi chú</string>
+    <string name="stats_empty">Thêm bộ theo dõi để xem số liệu thống kê.</string>
+    <string name="period_week">Tuần</string>
+    <string name="period_month">Tháng</string>
+    <string name="period_quarter">Quý</string>
+    <string name="period_year">Năm</string>
+    <string name="period_all">Tất cả thời gian</string>
+    <string name="stats_current">Đợt hiện tại</string>
+    <string name="stats_longest">Đợt dài nhất</string>
+    <string name="stats_total">Thời gian kiêng đã ghi nhận</string>
+    <string name="stats_resets">Số lần bắt đầu lại</string>
+    <string name="stats_fraction">Tỷ lệ thời gian kiêng đã ghi nhận</string>
+    <string name="stats_money">Tiền tiết kiệm ước tính</string>
+    <string name="stats_consumption">Lượng tránh dùng ước tính</string>
+    <string name="all_trackers">Tất cả bộ theo dõi</string>
+    <string name="timeline_empty">Các đợt, cột mốc và ghi chú sẽ hiện ở đây.</string>
+    <string name="event_start">Đã bắt đầu đợt đầu tiên</string>
+    <string name="event_restart">Đã bắt đầu đợt mới</string>
+    <string name="event_milestone">Đã đạt %1$s</string>
+    <string name="journal_entry">Mục nhật ký</string>
+    <string name="add_journal">Thêm mục nhật ký</string>
+    <string name="delete_journal">Xóa mục nhật ký</string>
+    <string name="journal_saved">Đã lưu mục nhật ký.</string>
+    <string name="tracker_added">Đã thêm bộ theo dõi.</string>
+    <string name="edit_completed">Đã lưu bộ theo dõi.</string>
+    <string name="session_restarted">Đã bắt đầu đợt mới. Lịch sử của bạn đã được lưu.</string>
+    <string name="data_deleted">Đã xóa dữ liệu trên thiết bị.</string>
+    <string name="data_error">Không thể lưu hoặc tải dữ liệu. Vui lòng thử lại.</string>
+    <string name="export_error">Không thể ghi tệp xuất.</string>
+    <string name="import_error">Không thể khôi phục bản sao lưu này. Hãy kiểm tra xem đây có phải bản sao lưu JSON hợp lệ của RESET không.</string>
+    <string name="export_completed">Đã lưu tệp xuất.</string>
+    <string name="import_completed">Đã khôi phục bản sao lưu.</string>
+    <plurals name="active_tracker_count">
+        <item quantity="other">%d bộ theo dõi đang chạy</item>
+    </plurals>
+    <plurals name="reached_milestone_count">
+        <item quantity="other">Đã đạt %d cột mốc</item>
+    </plurals>
+    <plurals name="time_days">
+        <item quantity="other">%d ngày</item>
+    </plurals>
+    <plurals name="time_hours">
+        <item quantity="other">%d giờ</item>
+    </plurals>
+    <plurals name="time_minutes">
+        <item quantity="other">%d phút</item>
+    </plurals>
+    <plurals name="time_seconds">
+        <item quantity="other">%d giây</item>
+    </plurals>
+</resources>

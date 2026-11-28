@@ -1,0 +1,39 @@
+<resources>
+    <string name="widget_compact_name">RESET · Компактний</string>
+    <string name="widget_progress_name">RESET · Прогрес</string>
+    <string name="widget_overview_name">RESET · Огляд</string>
+    <string name="widget_compact_description">Поточний час одного лічильника.</string>
+    <string name="widget_progress_description">Поточний час і прогрес до наступного етапу.</string>
+    <string name="widget_overview_description">Поточний час активних лічильників.</string>
+    <string name="widget_empty">Немає активних лічильників</string>
+    <string name="widget_choose">Виберіть лічильник</string>
+    <string name="widget_config_heading">Виберіть лічильник</string>
+    <string name="widget_config_automatic">Перший активний лічильник</string>
+    <string name="widget_config_save">Застосувати</string>
+    <string name="widget_config_cancel">Скасувати</string>
+    <string name="widget_config_failed">Не вдалося оновити віджет. Спробуйте ще раз.</string>
+    <string name="widget_next">Далі · %1$s</string>
+    <string name="widget_milestones_complete">Усі етапи пройдено</string>
+    <string name="widget_no_milestones">Етапів не задано</string>
+    <string name="widget_days">%1$d д</string>
+    <string name="widget_hours">%1$d год</string>
+    <string name="widget_minutes">%1$d хв</string>
+    <string name="widget_seconds">%1$d с</string>
+    <string name="widget_preview_tracker">Кофеїн</string>
+    <string name="widget_preview_elapsed">6 д 02:18:43</string>
+    <string name="widget_preview_next">Далі · 7 днів</string>
+    <string name="widget_preview_second_tracker">Соціальні мережі</string>
+    <string name="widget_preview_second_elapsed">2 д 10:51:28</string>
+    <plurals name="widget_elapsed_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дні</item>
+        <item quantity="many">%1$d днів</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
+    <plurals name="widget_more">
+        <item quantity="one">Ще %1$d лічильник</item>
+        <item quantity="few">Ще %1$d лічильники</item>
+        <item quantity="many">Ще %1$d лічильників</item>
+        <item quantity="other">Ще %1$d лічильника</item>
+    </plurals>
+</resources>

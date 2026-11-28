@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_compact_name">RESET · กะทัดรัด</string>
+    <string name="widget_progress_name">RESET · ความคืบหน้า</string>
+    <string name="widget_overview_name">RESET · ภาพรวม</string>
+    <string name="widget_compact_description">แสดงเวลาที่ผ่านไปของตัวติดตามหนึ่งรายการแบบสด</string>
+    <string name="widget_progress_description">แสดงเวลาที่ผ่านไปแบบสดและความคืบหน้าสู่หมุดหมายถัดไป</string>
+    <string name="widget_overview_description">แสดงเวลาที่ผ่านไปของตัวติดตามที่ใช้งานแบบสด</string>
+    <string name="widget_empty">ไม่มีตัวติดตามที่ใช้งาน</string>
+    <string name="widget_choose">เลือกตัวติดตาม</string>
+    <string name="widget_config_heading">เลือกตัวติดตาม</string>
+    <string name="widget_config_automatic">ตัวติดตามที่ใช้งานรายการแรก</string>
+    <string name="widget_config_save">ใช้</string>
+    <string name="widget_config_cancel">ยกเลิก</string>
+    <string name="widget_config_failed">อัปเดตวิดเจ็ตไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="widget_next">ถัดไป · %1$s</string>
+    <string name="widget_milestones_complete">ถึงทุกหมุดหมายแล้ว</string>
+    <string name="widget_no_milestones">ยังไม่ได้ตั้งหมุดหมาย</string>
+    <string name="widget_days">%1$d ว.</string>
+    <string name="widget_hours">%1$d ชม.</string>
+    <string name="widget_minutes">%1$d น.</string>
+    <string name="widget_seconds">%1$d วิ.</string>
+    <string name="widget_preview_tracker">คาเฟอีน</string>
+    <string name="widget_preview_elapsed">6 ว. 02:18:43</string>
+    <string name="widget_preview_next">ถัดไป · 7 วัน</string>
+    <string name="widget_preview_second_tracker">โซเชียลมีเดีย</string>
+    <string name="widget_preview_second_elapsed">2 ว. 10:51:28</string>
+    <plurals name="widget_elapsed_days">
+        <item quantity="other">%1$d วัน</item>
+    </plurals>
+    <plurals name="widget_more">
+        <item quantity="other">อีก %1$d รายการ</item>
+    </plurals>
+</resources>

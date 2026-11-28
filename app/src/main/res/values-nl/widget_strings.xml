@@ -1,0 +1,35 @@
+<resources>
+    <string name="widget_compact_name">RESET · Compact</string>
+    <string name="widget_progress_name">RESET · Voortgang</string>
+    <string name="widget_overview_name">RESET · Overzicht</string>
+    <string name="widget_compact_description">Actuele verstreken tijd van één teller.</string>
+    <string name="widget_progress_description">Actuele verstreken tijd en voortgang naar de volgende mijlpaal.</string>
+    <string name="widget_overview_description">Actuele verstreken tijd van je actieve tellers.</string>
+    <string name="widget_empty">Geen actieve tellers</string>
+    <string name="widget_choose">Kies een teller</string>
+    <string name="widget_config_heading">Kies een teller</string>
+    <string name="widget_config_automatic">Eerste actieve teller</string>
+    <string name="widget_config_save">Toepassen</string>
+    <string name="widget_config_cancel">Annuleren</string>
+    <string name="widget_config_failed">De widget kon niet worden bijgewerkt. Probeer het opnieuw.</string>
+    <string name="widget_next">Volgende · %1$s</string>
+    <string name="widget_milestones_complete">Alle mijlpalen bereikt</string>
+    <string name="widget_no_milestones">Geen mijlpalen ingesteld</string>
+    <string name="widget_days">%1$d d</string>
+    <string name="widget_hours">%1$d u</string>
+    <string name="widget_minutes">%1$d min</string>
+    <string name="widget_seconds">%1$d s</string>
+    <string name="widget_preview_tracker">Cafeïne</string>
+    <string name="widget_preview_elapsed">6 d 02:18:43</string>
+    <string name="widget_preview_next">Volgende · 7 dagen</string>
+    <string name="widget_preview_second_tracker">Sociale media</string>
+    <string name="widget_preview_second_elapsed">2 d 10:51:28</string>
+    <plurals name="widget_elapsed_days">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dagen</item>
+    </plurals>
+    <plurals name="widget_more">
+        <item quantity="one">+%1$d andere teller</item>
+        <item quantity="other">+%1$d andere tellers</item>
+    </plurals>
+</resources>

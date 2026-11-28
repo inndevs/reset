@@ -30,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -59,6 +60,8 @@ fun SettingsScreen(
 ) {
     var pendingImport by rememberSaveable { mutableStateOf<Uri?>(null) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    val uriHandler = LocalUriHandler.current
+    val privacyPolicyUrl = stringResource(R.string.privacy_policy_url)
     val saveJson = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) {
         it?.let { uri -> onExport(uri, false) }
     }
@@ -95,6 +98,9 @@ fun SettingsScreen(
             }
             item {
                 SettingsCard(R.string.data_and_privacy, R.string.local_data_description) {
+                    TextButton(onClick = { runCatching { uriHandler.openUri(privacyPolicyUrl) } }) {
+                        Text(stringResource(R.string.privacy_policy))
+                    }
                     TextButton(
                         onClick = { saveJson.launch("reset-backup.json") },
                         enabled = !busy,

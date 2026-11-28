@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_compact_name">RESET · 精简</string>
+    <string name="widget_progress_name">RESET · 进度</string>
+    <string name="widget_overview_name">RESET · 总览</string>
+    <string name="widget_compact_description">实时显示一个计时器的经过时间。</string>
+    <string name="widget_progress_description">实时显示经过时间和下一里程碑的进度。</string>
+    <string name="widget_overview_description">实时显示正在运行的计时器的经过时间。</string>
+    <string name="widget_empty">没有正在运行的计时器</string>
+    <string name="widget_choose">选择计时器</string>
+    <string name="widget_config_heading">选择计时器</string>
+    <string name="widget_config_automatic">首个正在运行的计时器</string>
+    <string name="widget_config_save">应用</string>
+    <string name="widget_config_cancel">取消</string>
+    <string name="widget_config_failed">无法更新小组件。请重试。</string>
+    <string name="widget_next">下一项 · %1$s</string>
+    <string name="widget_milestones_complete">已达成所有里程碑</string>
+    <string name="widget_no_milestones">尚未设置里程碑</string>
+    <string name="widget_days">%1$d天</string>
+    <string name="widget_hours">%1$d时</string>
+    <string name="widget_minutes">%1$d分</string>
+    <string name="widget_seconds">%1$d秒</string>
+    <string name="widget_preview_tracker">咖啡因</string>
+    <string name="widget_preview_elapsed">6天 02:18:43</string>
+    <string name="widget_preview_next">下一项 · 7天</string>
+    <string name="widget_preview_second_tracker">社交媒体</string>
+    <string name="widget_preview_second_elapsed">2天 10:51:28</string>
+    <plurals name="widget_elapsed_days">
+        <item quantity="other">%1$d天</item>
+    </plurals>
+    <plurals name="widget_more">
+        <item quantity="other">另有 %1$d 个计时器</item>
+    </plurals>
+</resources>

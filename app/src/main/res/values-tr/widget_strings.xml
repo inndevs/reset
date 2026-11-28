@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_compact_name">RESET · Kompakt</string>
+    <string name="widget_progress_name">RESET · İlerleme</string>
+    <string name="widget_overview_name">RESET · Genel bakış</string>
+    <string name="widget_compact_description">Bir sayaç için anlık geçen süre.</string>
+    <string name="widget_progress_description">Anlık geçen süre ve sıradaki dönüm noktasına doğru ilerleme.</string>
+    <string name="widget_overview_description">Etkin sayaçların anlık geçen süreleri.</string>
+    <string name="widget_empty">Etkin sayaç yok</string>
+    <string name="widget_choose">Bir sayaç seç</string>
+    <string name="widget_config_heading">Bir sayaç seç</string>
+    <string name="widget_config_automatic">İlk etkin sayaç</string>
+    <string name="widget_config_save">Uygula</string>
+    <string name="widget_config_cancel">İptal</string>
+    <string name="widget_config_failed">Widget güncellenemedi. Tekrar dene.</string>
+    <string name="widget_next">Sıradaki · %1$s</string>
+    <string name="widget_milestones_complete">Tüm dönüm noktalarına ulaşıldı</string>
+    <string name="widget_no_milestones">Dönüm noktası belirlenmedi</string>
+    <string name="widget_days">%1$d g</string>
+    <string name="widget_hours">%1$d sa</string>
+    <string name="widget_minutes">%1$d dk</string>
+    <string name="widget_seconds">%1$d sn</string>
+    <string name="widget_preview_tracker">Kafein</string>
+    <string name="widget_preview_elapsed">6 g 02:18:43</string>
+    <string name="widget_preview_next">Sıradaki · 7 gün</string>
+    <string name="widget_preview_second_tracker">Sosyal medya</string>
+    <string name="widget_preview_second_elapsed">2 g 10:51:28</string>
+    <plurals name="widget_elapsed_days">
+        <item quantity="one">%1$d gün</item>
+        <item quantity="other">%1$d gün</item>
+    </plurals>
+    <plurals name="widget_more">
+        <item quantity="one">+%1$d sayaç daha</item>
+        <item quantity="other">+%1$d sayaç daha</item>
+    </plurals>
+</resources>

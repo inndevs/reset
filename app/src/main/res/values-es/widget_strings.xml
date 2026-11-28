@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="widget_compact_name">RESET · Compacto</string>
+    <string name="widget_progress_name">RESET · Progreso</string>
+    <string name="widget_overview_name">RESET · Resumen</string>
+    <string name="widget_compact_description">Tiempo transcurrido en directo para un seguimiento.</string>
+    <string name="widget_progress_description">Tiempo transcurrido en directo y progreso hacia el próximo hito.</string>
+    <string name="widget_overview_description">Tiempo transcurrido en directo para tus seguimientos activos.</string>
+    <string name="widget_empty">No hay seguimientos activos</string>
+    <string name="widget_choose">Elige un seguimiento</string>
+    <string name="widget_config_heading">Elige un seguimiento</string>
+    <string name="widget_config_automatic">Primer seguimiento activo</string>
+    <string name="widget_config_save">Aplicar</string>
+    <string name="widget_config_cancel">Cancelar</string>
+    <string name="widget_config_failed">No se pudo actualizar el widget. Inténtalo de nuevo.</string>
+    <string name="widget_next">Sig. · %1$s</string>
+    <string name="widget_milestones_complete">Todos los hitos alcanzados</string>
+    <string name="widget_no_milestones">No hay hitos configurados</string>
+    <string name="widget_days">%1$d d</string>
+    <string name="widget_hours">%1$d h</string>
+    <string name="widget_minutes">%1$d min</string>
+    <string name="widget_seconds">%1$d s</string>
+    <string name="widget_preview_tracker">Cafeína</string>
+    <string name="widget_preview_elapsed">6 d 02:18:43</string>
+    <string name="widget_preview_next">Sig. · 7 días</string>
+    <string name="widget_preview_second_tracker">Redes sociales</string>
+    <string name="widget_preview_second_elapsed">2 d 10:51:28</string>
+    <plurals name="widget_elapsed_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d de días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+    <plurals name="widget_more">
+        <item quantity="one">+%1$d seguimiento</item>
+        <item quantity="many">+%1$d de seguimientos</item>
+        <item quantity="other">+%1$d seguimientos</item>
+    </plurals>
+</resources>

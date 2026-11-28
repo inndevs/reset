@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="widget_compact_name">RESET · Compact</string>
+    <string name="widget_progress_name">RESET · Progression</string>
+    <string name="widget_overview_name">RESET · Vue d’ensemble</string>
+    <string name="widget_compact_description">Temps écoulé en direct pour un suivi.</string>
+    <string name="widget_progress_description">Temps écoulé en direct et progression vers le prochain jalon.</string>
+    <string name="widget_overview_description">Temps écoulé en direct pour vos suivis actifs.</string>
+    <string name="widget_empty">Aucun suivi actif</string>
+    <string name="widget_choose">Choisir un suivi</string>
+    <string name="widget_config_heading">Choisir un suivi</string>
+    <string name="widget_config_automatic">Premier suivi actif</string>
+    <string name="widget_config_save">Appliquer</string>
+    <string name="widget_config_cancel">Annuler</string>
+    <string name="widget_config_failed">Impossible de mettre à jour le widget. Réessayez.</string>
+    <string name="widget_next">Suivant · %1$s</string>
+    <string name="widget_milestones_complete">Tous les jalons atteints</string>
+    <string name="widget_no_milestones">Aucun jalon défini</string>
+    <string name="widget_days">%1$d j</string>
+    <string name="widget_hours">%1$d h</string>
+    <string name="widget_minutes">%1$d min</string>
+    <string name="widget_seconds">%1$d s</string>
+    <string name="widget_preview_tracker">Caféine</string>
+    <string name="widget_preview_elapsed">6 j 02:18:43</string>
+    <string name="widget_preview_next">Suivant · 7 jours</string>
+    <string name="widget_preview_second_tracker">Réseaux sociaux</string>
+    <string name="widget_preview_second_elapsed">2 j 10:51:28</string>
+    <plurals name="widget_elapsed_days">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d de jours</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <plurals name="widget_more">
+        <item quantity="one">+%1$d suivi</item>
+        <item quantity="many">+%1$d de suivis</item>
+        <item quantity="other">+%1$d suivis</item>
+    </plurals>
+</resources>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_dashboard">대시보드</string>
+    <string name="tab_statistics">통계</string>
+    <string name="tab_timeline">타임라인</string>
+    <string name="tab_settings">설정</string>
+    <string name="add_tracker">트래커 추가</string>
+    <string name="dashboard_heading">나의 진행 상황</string>
+    <string name="dashboard_first_steps">나에게 의미 있는 변화를 기록하세요.</string>
+    <string name="your_trackers">내 트래커</string>
+    <string name="no_trackers">트래커 하나로 시작하세요</string>
+    <string name="no_trackers_description">습관과 시작 시간을 선택하세요. 언제든 트래커를 추가할 수 있어요.</string>
+    <string name="all_milestones_done">모든 중간 목표 달성</string>
+    <string name="next_milestone_short">다음 · %1$s</string>
+    <string name="goal_progress">목표 · %1$s</string>
+    <string name="money_saved_short">%1$s 절약</string>
+    <string name="consumption_avoided_short">%1$s%2$s 줄임</string>
+    <string name="elapsed_compact">%1$d일 %2$02d시간 %3$02d분</string>
+    <string name="elapsed_with_seconds">%1$s %2$02d초</string>
+    <string name="reorder_trackers">길게 눌러 드래그하면 순서를 바꿀 수 있어요.</string>
+    <string name="move_up">위로 이동</string>
+    <string name="move_down">아래로 이동</string>
+    <string name="display_settings">화면 표시</string>
+    <string name="appearance">테마</string>
+    <string name="system_theme">시스템 설정</string>
+    <string name="light_theme">라이트</string>
+    <string name="dark_theme">다크</string>
+    <string name="compact_dashboard">간단한 대시보드</string>
+    <string name="show_seconds">초 표시</string>
+    <string name="show_estimates">대시보드에 추정치 표시</string>
+    <string name="data_and_privacy">데이터 및 개인정보</string>
+    <string name="local_data_description">RESET은 데이터를 이 기기에 저장합니다. 백업과 CSV 파일에는 트래커의 개인 정보가 담길 수 있어요.</string>
+    <string name="privacy_policy">개인정보처리방침</string>
+    <string name="privacy_policy_url">https://inndevs.com/ko/reset/#privacy</string>
+    <string name="export_json">JSON 백업 내보내기</string>
+    <string name="import_json">JSON 백업 가져오기</string>
+    <string name="export_csv">기록을 CSV로 내보내기</string>
+    <string name="archived_trackers">보관한 트래커</string>
+    <string name="no_archived_trackers">보관한 트래커가 없어요.</string>
+    <string name="restore_backup">백업을 복원할까요?</string>
+    <string name="restore_backup_description">선택한 백업으로 이 기기의 트래커, 기록, 메모를 덮어씁니다.</string>
+    <string name="restore">복원</string>
+    <string name="delete_local_data">기기 데이터 삭제</string>
+    <string name="delete_description">이 기기의 모든 트래커, 기간, 메모, 설정이 삭제됩니다. 내보낸 파일은 저장한 위치에 그대로 남아요.</string>
+    <string name="delete">삭제</string>
+    <string name="cancel">취소</string>
+    <string name="save">저장</string>
+    <string name="note">메모</string>
+    <string name="stats_empty">트래커를 추가하면 통계를 볼 수 있어요.</string>
+    <string name="period_week">주</string>
+    <string name="period_month">월</string>
+    <string name="period_quarter">분기</string>
+    <string name="period_year">년</string>
+    <string name="period_all">전체 기간</string>
+    <string name="stats_current">현재 기간</string>
+    <string name="stats_longest">최장 기간</string>
+    <string name="stats_total">기록된 절제 시간</string>
+    <string name="stats_resets">다시 시작한 횟수</string>
+    <string name="stats_fraction">기록된 절제율</string>
+    <string name="stats_money">예상 절약 금액</string>
+    <string name="stats_consumption">예상 절감량</string>
+    <string name="all_trackers">모든 트래커</string>
+    <string name="timeline_empty">기간, 중간 목표, 메모가 여기에 표시돼요.</string>
+    <string name="event_start">첫 기간 시작</string>
+    <string name="event_restart">새 기간 시작</string>
+    <string name="event_milestone">%1$s 달성</string>
+    <string name="journal_entry">일지 항목</string>
+    <string name="add_journal">일지 추가</string>
+    <string name="delete_journal">일지 삭제</string>
+    <string name="journal_saved">일지를 저장했어요.</string>
+    <string name="tracker_added">트래커를 추가했어요.</string>
+    <string name="edit_completed">트래커를 저장했어요.</string>
+    <string name="session_restarted">새 기간을 시작했어요. 이전 기록은 그대로 저장돼요.</string>
+    <string name="data_deleted">기기 데이터를 삭제했어요.</string>
+    <string name="data_error">데이터를 저장하거나 불러오지 못했어요. 다시 시도하세요.</string>
+    <string name="export_error">내보낼 파일을 쓰지 못했어요.</string>
+    <string name="import_error">이 백업을 복원하지 못했어요. 유효한 RESET JSON 백업인지 확인하세요.</string>
+    <string name="export_completed">내보낸 파일을 저장했어요.</string>
+    <string name="import_completed">백업을 복원했어요.</string>
+    <plurals name="active_tracker_count">
+        <item quantity="other">활성 트래커 %d개</item>
+    </plurals>
+    <plurals name="reached_milestone_count">
+        <item quantity="other">중간 목표 %d개 달성</item>
+    </plurals>
+    <plurals name="time_days">
+        <item quantity="other">%d일</item>
+    </plurals>
+    <plurals name="time_hours">
+        <item quantity="other">%d시간</item>
+    </plurals>
+    <plurals name="time_minutes">
+        <item quantity="other">%d분</item>
+    </plurals>
+    <plurals name="time_seconds">
+        <item quantity="other">%d초</item>
+    </plurals>
+</resources>

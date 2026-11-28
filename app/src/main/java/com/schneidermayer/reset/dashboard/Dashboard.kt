@@ -235,7 +235,7 @@ private fun DashboardSummary(active: Int, reached: Int, fractions: List<Float>) 
                 Text(
                     stringResource(R.string.dashboard_heading),
                     style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.semantics { heading() },
+                    modifier = Modifier.fillMaxWidth().semantics { heading() },
                 )
                 Text(
                     if (active == 0) stringResource(R.string.dashboard_first_steps)

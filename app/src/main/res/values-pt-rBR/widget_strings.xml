@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="widget_compact_name">RESET · Compacto</string>
+    <string name="widget_progress_name">RESET · Progresso</string>
+    <string name="widget_overview_name">RESET · Visão geral</string>
+    <string name="widget_compact_description">Tempo decorrido em tempo real em um acompanhamento.</string>
+    <string name="widget_progress_description">Tempo decorrido em tempo real e progresso até o próximo marco.</string>
+    <string name="widget_overview_description">Tempo decorrido em tempo real nos seus acompanhamentos ativos.</string>
+    <string name="widget_empty">Nenhum acompanhamento ativo</string>
+    <string name="widget_choose">Escolha um acompanhamento</string>
+    <string name="widget_config_heading">Escolha um acompanhamento</string>
+    <string name="widget_config_automatic">Primeiro acompanhamento ativo</string>
+    <string name="widget_config_save">Aplicar</string>
+    <string name="widget_config_cancel">Cancelar</string>
+    <string name="widget_config_failed">Não foi possível atualizar o widget. Tente novamente.</string>
+    <string name="widget_next">Próx. · %1$s</string>
+    <string name="widget_milestones_complete">Todos os marcos atingidos</string>
+    <string name="widget_no_milestones">Nenhum marco definido</string>
+    <string name="widget_days">%1$d d</string>
+    <string name="widget_hours">%1$d h</string>
+    <string name="widget_minutes">%1$d min</string>
+    <string name="widget_seconds">%1$d s</string>
+    <string name="widget_preview_tracker">Cafeína</string>
+    <string name="widget_preview_elapsed">6 d 02:18:43</string>
+    <string name="widget_preview_next">Próx. · 7 dias</string>
+    <string name="widget_preview_second_tracker">Redes sociais</string>
+    <string name="widget_preview_second_elapsed">2 d 10:51:28</string>
+    <plurals name="widget_elapsed_days">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="many">%1$d de dias</item>
+        <item quantity="other">%1$d dias</item>
+    </plurals>
+    <plurals name="widget_more">
+        <item quantity="one">+%1$d acompanhamento</item>
+        <item quantity="many">+%1$d de acompanhamentos</item>
+        <item quantity="other">+%1$d acompanhamentos</item>
+    </plurals>
+</resources>

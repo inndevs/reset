@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_dashboard">总览</string>
+    <string name="tab_statistics">统计</string>
+    <string name="tab_timeline">时间线</string>
+    <string name="tab_settings">设置</string>
+    <string name="add_tracker">添加计时器</string>
+    <string name="dashboard_heading">你的进度</string>
+    <string name="dashboard_first_steps">记录对你重要的改变。</string>
+    <string name="your_trackers">你的计时器</string>
+    <string name="no_trackers">先添加一个计时器</string>
+    <string name="no_trackers_description">选择要记录的习惯和开始时间。你随时可以添加更多计时器。</string>
+    <string name="all_milestones_done">已达成所有里程碑</string>
+    <string name="next_milestone_short">下一项 · %1$s</string>
+    <string name="goal_progress">目标 · %1$s</string>
+    <string name="money_saved_short">已节省 %1$s</string>
+    <string name="consumption_avoided_short">已少用 %1$s %2$s</string>
+    <string name="elapsed_compact">%1$d天 %2$02d小时 %3$02d分</string>
+    <string name="elapsed_with_seconds">%1$s %2$02d秒</string>
+    <string name="reorder_trackers">长按并拖动可调整计时器顺序。</string>
+    <string name="move_up">上移</string>
+    <string name="move_down">下移</string>
+    <string name="display_settings">显示</string>
+    <string name="appearance">外观</string>
+    <string name="system_theme">跟随系统</string>
+    <string name="light_theme">浅色</string>
+    <string name="dark_theme">深色</string>
+    <string name="compact_dashboard">精简总览</string>
+    <string name="show_seconds">显示秒数</string>
+    <string name="show_estimates">在总览中显示估算值</string>
+    <string name="data_and_privacy">数据和隐私</string>
+    <string name="local_data_description">RESET 将数据保存在此设备上。备份和 CSV 文件可能含有私密的计时记录。</string>
+    <string name="privacy_policy">隐私政策</string>
+    <string name="privacy_policy_url">https://inndevs.com/zh-hans/reset/#privacy</string>
+    <string name="export_json">导出 JSON 备份</string>
+    <string name="import_json">导入 JSON 备份</string>
+    <string name="export_csv">将历史记录导出为 CSV</string>
+    <string name="archived_trackers">已归档的计时器</string>
+    <string name="no_archived_trackers">没有已归档的计时器。</string>
+    <string name="restore_backup">要恢复备份吗？</string>
+    <string name="restore_backup_description">所选备份将替换此设备上目前的计时器、历史记录和备注。</string>
+    <string name="restore">恢复</string>
+    <string name="delete_local_data">删除本地数据</string>
+    <string name="delete_description">此设备上的所有计时器、记录、备注和设置都会被删除。已导出的文件会留在原保存位置。</string>
+    <string name="delete">删除</string>
+    <string name="cancel">取消</string>
+    <string name="save">保存</string>
+    <string name="note">备注</string>
+    <string name="stats_empty">添加计时器后即可查看统计。</string>
+    <string name="period_week">周</string>
+    <string name="period_month">月</string>
+    <string name="period_quarter">季度</string>
+    <string name="period_year">年</string>
+    <string name="period_all">全部时间</string>
+    <string name="stats_current">当前记录</string>
+    <string name="stats_longest">最长记录</string>
+    <string name="stats_total">已记录的克制时间</string>
+    <string name="stats_resets">重新开始次数</string>
+    <string name="stats_fraction">已记录的克制比例</string>
+    <string name="stats_money">估算节省金额</string>
+    <string name="stats_consumption">估算减少用量</string>
+    <string name="all_trackers">所有计时器</string>
+    <string name="timeline_empty">计时记录、里程碑和备注将显示在这里。</string>
+    <string name="event_start">首段记录已开始</string>
+    <string name="event_restart">新一段记录已开始</string>
+    <string name="event_milestone">已达成 %1$s</string>
+    <string name="journal_entry">日记条目</string>
+    <string name="add_journal">添加日记</string>
+    <string name="delete_journal">删除日记</string>
+    <string name="journal_saved">已保存日记。</string>
+    <string name="tracker_added">已添加计时器。</string>
+    <string name="edit_completed">已保存计时器。</string>
+    <string name="session_restarted">已开始新一段记录，历史记录已保留。</string>
+    <string name="data_deleted">已删除本地数据。</string>
+    <string name="data_error">无法保存或加载数据。请重试。</string>
+    <string name="export_error">无法写入导出文件。</string>
+    <string name="import_error">无法恢复此备份。请检查它是否为有效的 RESET JSON 备份。</string>
+    <string name="export_completed">已保存导出文件。</string>
+    <string name="import_completed">已恢复备份。</string>
+    <plurals name="active_tracker_count">
+        <item quantity="other">%d 个计时器正在运行</item>
+    </plurals>
+    <plurals name="reached_milestone_count">
+        <item quantity="other">已达成 %d 个里程碑</item>
+    </plurals>
+    <plurals name="time_days">
+        <item quantity="other">%d 天</item>
+    </plurals>
+    <plurals name="time_hours">
+        <item quantity="other">%d 小时</item>
+    </plurals>
+    <plurals name="time_minutes">
+        <item quantity="other">%d 分钟</item>
+    </plurals>
+    <plurals name="time_seconds">
+        <item quantity="other">%d 秒</item>
+    </plurals>
+</resources>

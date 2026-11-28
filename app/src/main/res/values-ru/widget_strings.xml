@@ -1,0 +1,39 @@
+<resources>
+    <string name="widget_compact_name">RESET · Компактный</string>
+    <string name="widget_progress_name">RESET · Прогресс</string>
+    <string name="widget_overview_name">RESET · Обзор</string>
+    <string name="widget_compact_description">Прошедшее время для одного счётчика.</string>
+    <string name="widget_progress_description">Прошедшее время и прогресс к следующему этапу.</string>
+    <string name="widget_overview_description">Прошедшее время для активных счётчиков.</string>
+    <string name="widget_empty">Нет активных счётчиков</string>
+    <string name="widget_choose">Выберите счётчик</string>
+    <string name="widget_config_heading">Выберите счётчик</string>
+    <string name="widget_config_automatic">Первый активный счётчик</string>
+    <string name="widget_config_save">Применить</string>
+    <string name="widget_config_cancel">Отмена</string>
+    <string name="widget_config_failed">Не удалось обновить виджет. Попробуйте ещё раз.</string>
+    <string name="widget_next">Далее · %1$s</string>
+    <string name="widget_milestones_complete">Все этапы пройдены</string>
+    <string name="widget_no_milestones">Этапы не заданы</string>
+    <string name="widget_days">%1$d д</string>
+    <string name="widget_hours">%1$d ч</string>
+    <string name="widget_minutes">%1$d мин</string>
+    <string name="widget_seconds">%1$d с</string>
+    <string name="widget_preview_tracker">Кофеин</string>
+    <string name="widget_preview_elapsed">6 д 02:18:43</string>
+    <string name="widget_preview_next">Далее · 7 дней</string>
+    <string name="widget_preview_second_tracker">Социальные сети</string>
+    <string name="widget_preview_second_elapsed">2 д 10:51:28</string>
+    <plurals name="widget_elapsed_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дня</item>
+        <item quantity="many">%1$d дней</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
+    <plurals name="widget_more">
+        <item quantity="one">Ещё %1$d счётчик</item>
+        <item quantity="few">Ещё %1$d счётчика</item>
+        <item quantity="many">Ещё %1$d счётчиков</item>
+        <item quantity="other">Ещё %1$d счётчика</item>
+    </plurals>
+</resources>

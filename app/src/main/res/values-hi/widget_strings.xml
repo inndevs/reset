@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_compact_name">RESET · छोटा</string>
+    <string name="widget_progress_name">RESET · प्रगति</string>
+    <string name="widget_overview_name">RESET · झलक</string>
+    <string name="widget_compact_description">एक ट्रैकर का बीता समय लाइव देखें।</string>
+    <string name="widget_progress_description">बीता समय और अगले पड़ाव तक की प्रगति लाइव देखें।</string>
+    <string name="widget_overview_description">सक्रिय ट्रैकरों का बीता समय लाइव देखें।</string>
+    <string name="widget_empty">कोई सक्रिय ट्रैकर नहीं है</string>
+    <string name="widget_choose">ट्रैकर चुनें</string>
+    <string name="widget_config_heading">ट्रैकर चुनें</string>
+    <string name="widget_config_automatic">पहला सक्रिय ट्रैकर</string>
+    <string name="widget_config_save">लागू करें</string>
+    <string name="widget_config_cancel">रद्द करें</string>
+    <string name="widget_config_failed">विजेट अपडेट नहीं हो सका। फिर कोशिश करें।</string>
+    <string name="widget_next">अगला · %1$s</string>
+    <string name="widget_milestones_complete">सभी पड़ाव पूरे हुए</string>
+    <string name="widget_no_milestones">कोई पड़ाव तय नहीं है</string>
+    <string name="widget_days">%1$d दिन</string>
+    <string name="widget_hours">%1$d घं</string>
+    <string name="widget_minutes">%1$d मि</string>
+    <string name="widget_seconds">%1$d से</string>
+    <string name="widget_preview_tracker">कैफ़ीन</string>
+    <string name="widget_preview_elapsed">6 दिन 02:18:43</string>
+    <string name="widget_preview_next">अगला · 7 दिन</string>
+    <string name="widget_preview_second_tracker">सोशल मीडिया</string>
+    <string name="widget_preview_second_elapsed">2 दिन 10:51:28</string>
+    <plurals name="widget_elapsed_days">
+        <item quantity="one">%1$d दिन</item>
+        <item quantity="other">%1$d दिन</item>
+    </plurals>
+    <plurals name="widget_more">
+        <item quantity="one">+%1$d और ट्रैकर</item>
+        <item quantity="other">+%1$d और ट्रैकर</item>
+    </plurals>
+</resources>

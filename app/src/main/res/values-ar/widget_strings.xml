@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_compact_name">RESET · مختصر</string>
+    <string name="widget_progress_name">RESET · التقدّم</string>
+    <string name="widget_overview_name">RESET · نظرة عامة</string>
+    <string name="widget_compact_description">الوقت المنقضي لمتتبّع واحد، يُعرض لحظة بلحظة.</string>
+    <string name="widget_progress_description">الوقت المنقضي والتقدّم نحو المحطة التالية، لحظة بلحظة.</string>
+    <string name="widget_overview_description">الوقت المنقضي للمتتبّعات النشطة، لحظة بلحظة.</string>
+    <string name="widget_empty">لا توجد متتبّعات نشطة</string>
+    <string name="widget_choose">اختر متتبّعًا</string>
+    <string name="widget_config_heading">اختر متتبّعًا</string>
+    <string name="widget_config_automatic">أول متتبّع نشط</string>
+    <string name="widget_config_save">تطبيق</string>
+    <string name="widget_config_cancel">إلغاء</string>
+    <string name="widget_config_failed">تعذّر تحديث الأداة. حاول مرة أخرى.</string>
+    <string name="widget_next">التالي · %1$s</string>
+    <string name="widget_milestones_complete">تحقّقت كل المحطات</string>
+    <string name="widget_no_milestones">لم تُحدَّد أي محطات</string>
+    <string name="widget_days">%1$d ي</string>
+    <string name="widget_hours">%1$d س</string>
+    <string name="widget_minutes">%1$d د</string>
+    <string name="widget_seconds">%1$d ث</string>
+    <string name="widget_preview_tracker">الكافيين</string>
+    <string name="widget_preview_elapsed">٦ ي ٠٢:١٨:٤٣</string>
+    <string name="widget_preview_next">التالي · ٧ أيام</string>
+    <string name="widget_preview_second_tracker">وسائل التواصل</string>
+    <string name="widget_preview_second_elapsed">٢ ي ١٠:٥١:٢٨</string>
+    <plurals name="widget_elapsed_days">
+        <item quantity="zero">%1$d يوم</item>
+        <item quantity="one">%1$d يوم</item>
+        <item quantity="two">%1$d يومان</item>
+        <item quantity="few">%1$d أيام</item>
+        <item quantity="many">%1$d يومًا</item>
+        <item quantity="other">%1$d يوم</item>
+    </plurals>
+    <plurals name="widget_more">
+        <item quantity="zero">+%1$d متتبّع</item>
+        <item quantity="one">+%1$d متتبّع</item>
+        <item quantity="two">+%1$d متتبّعان</item>
+        <item quantity="few">+%1$d متتبّعات</item>
+        <item quantity="many">+%1$d متتبّعًا</item>
+        <item quantity="other">+%1$d متتبّع</item>
+    </plurals>
+</resources>

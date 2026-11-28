@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108" role="img" aria-label="RESET mark">
-  <path fill="#172523" d="M25 0h58c13.8 0 25 11.2 25 25v58c0 13.8-11.2 25-25 25H25C11.2 108 0 96.8 0 83V25C0 11.2 11.2 0 25 0Z"/>
-  <circle cx="54" cy="54" r="26" fill="none" stroke="#39534E" stroke-width="6"/>
-  <path fill="none" stroke="#A6E6CE" stroke-width="6" stroke-linecap="round" d="M54 28a26 26 0 1 1-26 26"/>
-  <path fill="none" stroke="#A6E6CE" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="m45 54 6 6 13-14"/>
+  <rect width="108" height="108" rx="25" fill="#122323"/>
+  <g fill="none" stroke="#A2E8D0" stroke-linecap="round">
+    <path d="M46 24.7C48.6 23.9 51.4 23.4 54 23.4 70 23.4 83 37 83 53.7 83 70.4 70 83.9 54 83.9 38 83.9 24.7 70.4 24.7 53.7 24.7 52.7 24.8 51.7 24.9 50.7M28.6 37C30 34.9 31.5 33.1 33.3 31.5" stroke-width="9"/>
+    <path d="M42.8 53.7 50.3 61.3 66.1 45.2" stroke-width="8.2" stroke-linejoin="round"/>
+  </g>
 </svg>

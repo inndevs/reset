@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_compact_name">RESET · 간단형</string>
+    <string name="widget_progress_name">RESET · 진행률</string>
+    <string name="widget_overview_name">RESET · 요약</string>
+    <string name="widget_compact_description">트래커 한 개의 경과 시간을 실시간으로 표시해요.</string>
+    <string name="widget_progress_description">경과 시간과 다음 중간 목표까지의 진행 상황을 실시간으로 표시해요.</string>
+    <string name="widget_overview_description">활성 트래커의 경과 시간을 실시간으로 표시해요.</string>
+    <string name="widget_empty">활성 트래커 없음</string>
+    <string name="widget_choose">트래커 선택</string>
+    <string name="widget_config_heading">트래커 선택</string>
+    <string name="widget_config_automatic">첫 번째 활성 트래커</string>
+    <string name="widget_config_save">적용</string>
+    <string name="widget_config_cancel">취소</string>
+    <string name="widget_config_failed">위젯을 업데이트하지 못했어요. 다시 시도하세요.</string>
+    <string name="widget_next">다음 · %1$s</string>
+    <string name="widget_milestones_complete">모든 중간 목표 달성</string>
+    <string name="widget_no_milestones">설정된 중간 목표 없음</string>
+    <string name="widget_days">%1$d일</string>
+    <string name="widget_hours">%1$d시간</string>
+    <string name="widget_minutes">%1$d분</string>
+    <string name="widget_seconds">%1$d초</string>
+    <string name="widget_preview_tracker">카페인</string>
+    <string name="widget_preview_elapsed">6일 02:18:43</string>
+    <string name="widget_preview_next">다음 · 7일</string>
+    <string name="widget_preview_second_tracker">소셜 미디어</string>
+    <string name="widget_preview_second_elapsed">2일 10:51:28</string>
+    <plurals name="widget_elapsed_days">
+        <item quantity="other">%1$d일</item>
+    </plurals>
+    <plurals name="widget_more">
+        <item quantity="other">외 %1$d개</item>
+    </plurals>
+</resources>
