@@ -20,12 +20,12 @@ The app does not request Internet access. There is no account, advertising, or s
 
 RESET supports Arabic, Bengali, Dutch, English, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Simplified Chinese, Spanish, Thai, Turkish, Ukrainian, and Vietnamese. On Android 13 and later, you can choose RESET’s language in Android’s app language settings.
 
-## Build and verify
+## Build and verify locally
 
 Use JDK 17 and the Android SDK with platform 36 and Build Tools 35.0.0.
 
 ```sh
-./gradlew :app:assembleDebug :domain:test :data:testDebugUnitTest :app:lintDebug
+./gradlew :app:assembleDebug :domain:test :data:testDebugUnitTest :app:lintDebug :data:lintDebug
 ```
 
 With an emulator or device attached, run the Android repository tests with `./gradlew :data:connectedDebugAndroidTest`. The build output is in `app/build/outputs/apk/`.
