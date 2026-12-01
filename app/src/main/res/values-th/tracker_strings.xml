@@ -55,10 +55,12 @@
     <string name="tracker_estimates">ประมาณการการใช้</string>
     <string name="tracker_estimates_help">ป้อนค่าเฉลี่ยต่อวันเพื่อประมาณเงินที่ประหยัดและปริมาณที่งดได้ (ไม่บังคับ)</string>
     <string name="tracker_daily_cost">ค่าใช้จ่ายต่อวัน</string>
+    <string name="tracker_daily_lost_time">เวลาที่เสียไปต่อวัน (นาที)</string>
     <string name="tracker_currency">รหัสสกุลเงิน (เช่น EUR)</string>
     <string name="tracker_daily_use">ปริมาณต่อวัน</string>
     <string name="tracker_use_unit">หน่วย (เช่น แก้ว)</string>
     <string name="tracker_bad_number">ป้อนตัวเลขที่ถูกต้องตั้งแต่ 0 ขึ้นไป</string>
+    <string name="tracker_bad_lost_time">ป้อนเวลาต่อวันตั้งแต่ 0 ถึง 1,440 นาที</string>
     <string name="tracker_bad_currency">ป้อนรหัสสกุลเงินที่ถูกต้อง 3 ตัวอักษร</string>
     <string name="tracker_bad_unit">ป้อนหน่วยสำหรับปริมาณต่อวัน</string>
     <string name="tracker_detail_edit">แก้ไข</string>
@@ -82,6 +84,8 @@
     <string name="tracker_longest">ช่วงที่นานที่สุด</string>
     <string name="tracker_total">เวลาที่งดทั้งหมดตามบันทึก</string>
     <string name="tracker_saved">เงินที่ประหยัดได้โดยประมาณ</string>
+    <string name="tracker_saved_time">เวลาที่ประหยัดได้โดยประมาณ</string>
+    <string name="time_saved_short">ประหยัดเวลาได้ %1$s</string>
     <string name="tracker_avoided">ปริมาณที่งดได้โดยประมาณ</string>
     <string name="tracker_milestone_reached">ถึงแล้ว</string>
     <string name="tracker_milestone_upcoming">กำลังจะถึง</string>

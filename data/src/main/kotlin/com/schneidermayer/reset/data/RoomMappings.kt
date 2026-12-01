@@ -6,6 +6,7 @@ import com.schneidermayer.reset.domain.JournalEntry
 import com.schneidermayer.reset.domain.Milestone
 import com.schneidermayer.reset.domain.Tracker
 import com.schneidermayer.reset.domain.TrackerRecord
+import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 
@@ -30,6 +31,7 @@ private fun TrackerEntity.toDomain() = Tracker(
     currency = currency,
     sortOrder = sortOrder,
     archivedAt = archivedAt?.let(Instant::ofEpochMilli),
+    dailyLostTime = dailyLostTimeNanos?.let(Duration::ofNanos),
 )
 
 private fun SessionEntity.toDomain() = AbstinenceSession(
@@ -68,6 +70,7 @@ internal fun Tracker.toEntity() = TrackerEntity(
     currency = currency,
     sortOrder = sortOrder,
     archivedAt = archivedAt?.toEpochMilli(),
+    dailyLostTimeNanos = dailyLostTime?.toNanos(),
 )
 
 internal fun AbstinenceSession.toEntity() = SessionEntity(

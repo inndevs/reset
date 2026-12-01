@@ -4,6 +4,7 @@ import com.schneidermayer.reset.domain.MilestoneDraft
 import com.schneidermayer.reset.domain.SECONDS_PER_DAY
 import com.schneidermayer.reset.domain.Tracker
 import com.schneidermayer.reset.domain.TrackerDraft
+import java.time.Duration
 import java.time.Instant
 import java.util.Currency
 import java.util.Locale
@@ -12,6 +13,7 @@ import java.util.UUID
 private val colorPattern = Regex("#[0-9a-fA-F]{6}")
 private const val MAX_DAILY_CONSUMPTION = 1_000_000_000_000.0
 private const val MAX_MILESTONE_DURATION = 100 * 365 * SECONDS_PER_DAY
+private val maxDailyLostTime = Duration.ofDays(1)
 private val supportedCalendar = Instant.parse("0001-01-01T00:00:00Z")..Instant.parse("9999-12-31T23:59:59.999Z")
 
 internal fun TrackerDraft.toTracker(
@@ -33,6 +35,7 @@ internal fun TrackerDraft.toTracker(
     currency = currency?.trim()?.uppercase(Locale.ROOT)?.takeIf(String::isNotEmpty),
     sortOrder = sortOrder,
     archivedAt = archivedAt,
+    dailyLostTime = dailyLostTime,
 ).also(Tracker::validate)
 
 internal fun Tracker.validate() {
@@ -53,6 +56,7 @@ internal fun Tracker.validate() {
         require(it.signum() >= 0 && it.precision() <= 32 && it.scale() in -8..12)
         require(currency != null)
     }
+    dailyLostTime?.let { require(it in Duration.ZERO..maxDailyLostTime) }
 }
 
 internal fun List<MilestoneDraft>.validateMilestones() {

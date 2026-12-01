@@ -54,10 +54,12 @@
     <string name="tracker_estimates">इस्तेमाल का अनुमान</string>
     <string name="tracker_estimates_help">बचत और टाले गए इस्तेमाल का अनुमान लगाने के लिए रोज़ का औसत दे सकते हैं।</string>
     <string name="tracker_daily_cost">रोज़ का खर्च</string>
+    <string name="tracker_daily_lost_time">रोज़ गँवाया गया समय (मिनट)</string>
     <string name="tracker_currency">मुद्रा कोड (जैसे EUR)</string>
     <string name="tracker_daily_use">रोज़ की इकाइयाँ</string>
     <string name="tracker_use_unit">इकाई (जैसे कप)</string>
     <string name="tracker_bad_number">शून्य या उससे बड़ी कोई मान्य संख्या दर्ज करें।</string>
+    <string name="tracker_bad_lost_time">रोज़ की अवधि 0 से 1,440 मिनट के बीच दर्ज करें।</string>
     <string name="tracker_bad_currency">तीन अक्षरों वाला मान्य मुद्रा कोड दर्ज करें।</string>
     <string name="tracker_bad_unit">रोज़ की मात्रा की इकाई दर्ज करें।</string>
     <string name="tracker_detail_edit">संपादित करें</string>
@@ -81,6 +83,8 @@
     <string name="tracker_longest">सबसे लंबी अवधि</string>
     <string name="tracker_total">ट्रैक किए गए परहेज़ की कुल अवधि</string>
     <string name="tracker_saved">अनुमानित बचत</string>
+    <string name="tracker_saved_time">समय की अनुमानित बचत</string>
+    <string name="time_saved_short">%1$s समय बचाया</string>
     <string name="tracker_avoided">टाले गए इस्तेमाल का अनुमान</string>
     <string name="tracker_milestone_reached">पूरा हुआ</string>
     <string name="tracker_milestone_upcoming">आने वाला</string>

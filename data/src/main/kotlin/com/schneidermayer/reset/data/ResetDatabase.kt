@@ -1,6 +1,7 @@
 package com.schneidermayer.reset.data
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Embedded
@@ -33,6 +34,7 @@ internal data class TrackerEntity(
     val currency: String?,
     val sortOrder: Int,
     val archivedAt: Long?,
+    val dailyLostTimeNanos: Long?,
 )
 
 @Entity(
@@ -162,7 +164,8 @@ internal interface ResetDao {
 
 @Database(
     entities = [TrackerEntity::class, SessionEntity::class, MilestoneEntity::class, JournalEntity::class],
-    version = 1,
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 abstract class ResetDatabase : RoomDatabase() {
     internal abstract fun dao(): ResetDao

@@ -55,10 +55,12 @@
     <string name="tracker_estimates">Estimations de consommation</string>
     <string name="tracker_estimates_help">Moyennes quotidiennes facultatives, pour estimer les économies et la consommation évitée.</string>
     <string name="tracker_daily_cost">Coût par jour</string>
+    <string name="tracker_daily_lost_time">Temps perdu par jour (minutes)</string>
     <string name="tracker_currency">Code de la devise (p. ex. EUR)</string>
     <string name="tracker_daily_use">Unités par jour</string>
     <string name="tracker_use_unit">Unité (p. ex. tasses)</string>
     <string name="tracker_bad_number">Saisissez un nombre valide supérieur ou égal à zéro.</string>
+    <string name="tracker_bad_lost_time">Saisissez une durée quotidienne comprise entre 0 et 1 440 minutes.</string>
     <string name="tracker_bad_currency">Saisissez un code de devise valide à trois lettres.</string>
     <string name="tracker_bad_unit">Saisissez une unité pour la quantité quotidienne.</string>
     <string name="tracker_detail_edit">Modifier</string>
@@ -82,6 +84,8 @@
     <string name="tracker_longest">Période la plus longue</string>
     <string name="tracker_total">Durée totale d’abstinence enregistrée</string>
     <string name="tracker_saved">Économies estimées</string>
+    <string name="tracker_saved_time">Gain de temps estimé</string>
+    <string name="time_saved_short">%1$s de temps gagné</string>
     <string name="tracker_avoided">Consommation évitée estimée</string>
     <string name="tracker_milestone_reached">Atteint</string>
     <string name="tracker_milestone_upcoming">À venir</string>

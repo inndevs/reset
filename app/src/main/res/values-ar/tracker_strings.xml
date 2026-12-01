@@ -54,10 +54,12 @@
     <string name="tracker_estimates">تقديرات الاستخدام</string>
     <string name="tracker_estimates_help">متوسطات يومية اختيارية لتقدير المدّخرات والاستخدام المتجنّب.</string>
     <string name="tracker_daily_cost">التكلفة اليومية</string>
+    <string name="tracker_daily_lost_time">الوقت الضائع يوميًا (بالدقائق)</string>
     <string name="tracker_currency">رمز العملة (مثل EUR)</string>
     <string name="tracker_daily_use">الوحدات يوميًا</string>
     <string name="tracker_use_unit">الوحدة (مثل أكواب)</string>
     <string name="tracker_bad_number">أدخل رقمًا صالحًا لا يقلّ عن الصفر.</string>
+    <string name="tracker_bad_lost_time">أدخل مدة يومية بين ٠ و١٤٤٠ دقيقة.</string>
     <string name="tracker_bad_currency">أدخل رمز عملة صالحًا من ثلاثة أحرف.</string>
     <string name="tracker_bad_unit">أدخل وحدة للكمية اليومية.</string>
     <string name="tracker_detail_edit">تعديل</string>
@@ -81,6 +83,8 @@
     <string name="tracker_longest">أطول فترة</string>
     <string name="tracker_total">إجمالي مدة الامتناع المتتبَّعة</string>
     <string name="tracker_saved">المدّخرات التقديرية</string>
+    <string name="tracker_saved_time">الوقت الذي وفّرته (تقديريًا)</string>
+    <string name="time_saved_short">وفّرت %1$s من وقتك</string>
     <string name="tracker_avoided">الاستخدام المتجنَّب تقديريًا</string>
     <string name="tracker_milestone_reached">تحقّقت</string>
     <string name="tracker_milestone_upcoming">قادمة</string>

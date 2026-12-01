@@ -55,10 +55,12 @@
     <string name="tracker_estimates">使用量の推定</string>
     <string name="tracker_estimates_help">1 日あたりの平均を入力すると、節約額と控えた量を推定できます（任意）。</string>
     <string name="tracker_daily_cost">1 日あたりの費用</string>
+    <string name="tracker_daily_lost_time">1 日あたりに費やしていた時間（分）</string>
     <string name="tracker_currency">通貨コード（例：EUR）</string>
     <string name="tracker_daily_use">1 日あたりの量</string>
     <string name="tracker_use_unit">単位（例：杯）</string>
     <string name="tracker_bad_number">0 以上の有効な数値を入力してください。</string>
+    <string name="tracker_bad_lost_time">1 日あたりの時間を 0～1,440 分の範囲で入力してください。</string>
     <string name="tracker_bad_currency">有効な 3 文字の通貨コードを入力してください。</string>
     <string name="tracker_bad_unit">1 日あたりの量の単位を入力してください。</string>
     <string name="tracker_detail_edit">編集</string>
@@ -82,6 +84,8 @@
     <string name="tracker_longest">最長の期間</string>
     <string name="tracker_total">記録した節制時間の合計</string>
     <string name="tracker_saved">推定節約額</string>
+    <string name="tracker_saved_time">節約できた時間の目安</string>
+    <string name="time_saved_short">%1$s の時間を節約</string>
     <string name="tracker_avoided">控えた量（推定）</string>
     <string name="tracker_milestone_reached">達成済み</string>
     <string name="tracker_milestone_upcoming">達成前</string>

@@ -7,6 +7,7 @@ import com.schneidermayer.reset.domain.Milestone
 import com.schneidermayer.reset.domain.Tracker
 import com.schneidermayer.reset.domain.TrackerRecord
 import java.math.BigDecimal
+import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 import org.junit.Assert.assertEquals
@@ -31,6 +32,7 @@ class BackupCodecTest {
         currency = "EUR",
         sortOrder = 0,
         archivedAt = boundary,
+        dailyLostTime = Duration.ofMinutes(45).plusMillis(500),
     )
     private val record = TrackerRecord(
         tracker,
@@ -45,6 +47,25 @@ class BackupCodecTest {
     @Test
     fun backupRoundTripsEveryFieldIncludingMillisecondPrecision() {
         assertEquals(listOf(record), BackupCodec.decode(BackupCodec.encode(listOf(record))))
+    }
+
+    @Test
+    fun existingBackupsWithoutDailyLostTimeStillImport() {
+        val legacy = record.copy(tracker = tracker.copy(dailyLostTime = null))
+        val backup = BackupCodec.encode(listOf(legacy))
+
+        assertTrue("dailyLostTime" !in backup)
+        assertEquals(listOf(legacy), BackupCodec.decode(backup))
+    }
+
+    @Test
+    fun backupsRejectDailyLostTimeOutsideAWholeDay() {
+        for (invalid in listOf(Duration.ofNanos(-1), Duration.ofDays(1).plusNanos(1))) {
+            val snapshot = record.copy(tracker = tracker.copy(dailyLostTime = invalid))
+            assertThrows(IllegalArgumentException::class.java) {
+                BackupCodec.decode(BackupCodec.encode(listOf(snapshot)))
+            }
+        }
     }
 
     @Test

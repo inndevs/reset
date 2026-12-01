@@ -54,10 +54,12 @@
     <string name="tracker_estimates">Konsumschätzungen</string>
     <string name="tracker_estimates_help">Optionale Tagesdurchschnitte zur Schätzung von Einsparungen und vermiedenem Konsum.</string>
     <string name="tracker_daily_cost">Kosten pro Tag</string>
+    <string name="tracker_daily_lost_time">Zeitverlust pro Tag (Minuten)</string>
     <string name="tracker_currency">Währungscode (z. B. EUR)</string>
     <string name="tracker_daily_use">Einheiten pro Tag</string>
     <string name="tracker_use_unit">Einheit (z. B. Tassen)</string>
     <string name="tracker_bad_number">Gib eine gültige Zahl ab null ein.</string>
+    <string name="tracker_bad_lost_time">Gib einen Wert zwischen 0 und 1440 Minuten pro Tag ein.</string>
     <string name="tracker_bad_currency">Gib einen gültigen dreistelligen Währungscode ein.</string>
     <string name="tracker_bad_unit">Gib eine Einheit für die Tagesmenge ein.</string>
     <string name="tracker_detail_edit">Bearbeiten</string>
@@ -81,6 +83,8 @@
     <string name="tracker_longest">Längste Phase</string>
     <string name="tracker_total">Dokumentierte Abstinenz</string>
     <string name="tracker_saved">Geschätzte Einsparung</string>
+    <string name="tracker_saved_time">Geschätzte Zeitersparnis</string>
+    <string name="time_saved_short">%1$s Zeit gespart</string>
     <string name="tracker_avoided">Geschätzter vermiedener Konsum</string>
     <string name="tracker_milestone_reached">Erreicht</string>
     <string name="tracker_milestone_upcoming">Bevorstehend</string>

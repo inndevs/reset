@@ -54,11 +54,13 @@
     <string name="tracker_estimates">Usage estimates</string>
     <string name="tracker_estimates_help">Optional daily averages for estimating savings and avoided use.</string>
     <string name="tracker_daily_cost">Cost per day</string>
+    <string name="tracker_daily_lost_time">Time lost per day (minutes)</string>
     <string name="tracker_currency">Currency code (e.g. EUR)</string>
     <string name="tracker_daily_use">Units per day</string>
     <string name="tracker_use_unit">Unit (e.g. cups)</string>
     <string name="tracker_bad_number">Enter a valid non-negative number.</string>
     <string name="tracker_bad_currency">Enter a valid three-letter currency code.</string>
+    <string name="tracker_bad_lost_time">Enter a daily time between 0 and 1,440 minutes.</string>
     <string name="tracker_bad_unit">Enter a unit for the daily amount.</string>
     <string name="tracker_detail_edit">Edit</string>
     <string name="tracker_current_period">Current period</string>
@@ -81,6 +83,8 @@
     <string name="tracker_longest">Longest period</string>
     <string name="tracker_total">Total tracked abstinence</string>
     <string name="tracker_saved">Estimated savings</string>
+    <string name="tracker_saved_time">Estimated time saved</string>
+    <string name="time_saved_short">%1$s saved</string>
     <string name="tracker_avoided">Estimated avoided use</string>
     <string name="tracker_milestone_reached">Reached</string>
     <string name="tracker_milestone_upcoming">Upcoming</string>

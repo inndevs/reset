@@ -54,10 +54,12 @@
     <string name="tracker_estimates">Оцінки споживання</string>
     <string name="tracker_estimates_help">Необов’язкові середні показники за день для оцінки економії та скорочення споживання.</string>
     <string name="tracker_daily_cost">Витрати за день</string>
+    <string name="tracker_daily_lost_time">Втрачений час за день (хвилини)</string>
     <string name="tracker_currency">Код валюти (наприклад, EUR)</string>
     <string name="tracker_daily_use">Одиниць за день</string>
     <string name="tracker_use_unit">Одиниця виміру (наприклад, чашки)</string>
     <string name="tracker_bad_number">Введіть коректне невід’ємне число.</string>
+    <string name="tracker_bad_lost_time">Введіть тривалість від 0 до 1 440 хвилин на день.</string>
     <string name="tracker_bad_currency">Введіть чинний трибуквений код валюти.</string>
     <string name="tracker_bad_unit">Укажіть одиницю виміру для щоденної кількості.</string>
     <string name="tracker_detail_edit">Редагувати</string>
@@ -81,6 +83,8 @@
     <string name="tracker_longest">Найдовший період</string>
     <string name="tracker_total">Загальний час утримання</string>
     <string name="tracker_saved">Приблизна економія</string>
+    <string name="tracker_saved_time">Орієнтовна економія часу</string>
+    <string name="time_saved_short">%1$s заощадженого часу</string>
     <string name="tracker_avoided">Приблизне скорочення споживання</string>
     <string name="tracker_milestone_reached">Пройдено</string>
     <string name="tracker_milestone_upcoming">Попереду</string>

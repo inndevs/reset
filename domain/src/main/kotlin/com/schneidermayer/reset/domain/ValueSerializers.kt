@@ -1,6 +1,7 @@
 package com.schneidermayer.reset.domain
 
 import java.math.BigDecimal
+import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 import kotlinx.serialization.KSerializer
@@ -36,4 +37,12 @@ internal object DecimalSerializer : KSerializer<BigDecimal> {
     override fun serialize(encoder: Encoder, value: BigDecimal) = encoder.encodeString(value.toString())
 
     override fun deserialize(decoder: Decoder): BigDecimal = decoder.decodeString().toBigDecimal()
+}
+
+internal object DurationSerializer : KSerializer<Duration> {
+    override val descriptor = PrimitiveSerialDescriptor("Duration", PrimitiveKind.STRING)
+
+    override fun serialize(encoder: Encoder, value: Duration) = encoder.encodeString(value.toString())
+
+    override fun deserialize(decoder: Decoder): Duration = Duration.parse(decoder.decodeString())
 }

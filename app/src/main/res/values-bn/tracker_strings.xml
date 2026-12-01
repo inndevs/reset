@@ -54,10 +54,12 @@
     <string name="tracker_estimates">ব্যবহারের আনুমানিক হিসাব</string>
     <string name="tracker_estimates_help">সাশ্রয় ও এড়ানো ব্যবহারের হিসাব করতে দৈনিক গড় দিতে পারেন।</string>
     <string name="tracker_daily_cost">দৈনিক খরচ</string>
+    <string name="tracker_daily_lost_time">প্রতিদিন নষ্ট হওয়া সময় (মিনিট)</string>
     <string name="tracker_currency">মুদ্রার কোড (যেমন EUR)</string>
     <string name="tracker_daily_use">প্রতিদিনের একক</string>
     <string name="tracker_use_unit">একক (যেমন কাপ)</string>
     <string name="tracker_bad_number">শূন্য বা তার চেয়ে বড় একটি বৈধ সংখ্যা লিখুন।</string>
+    <string name="tracker_bad_lost_time">দৈনিক সময় ০ থেকে ১,৪৪০ মিনিটের মধ্যে লিখুন।</string>
     <string name="tracker_bad_currency">তিন অক্ষরের বৈধ মুদ্রা কোড লিখুন।</string>
     <string name="tracker_bad_unit">দৈনিক পরিমাণের একক লিখুন।</string>
     <string name="tracker_detail_edit">সম্পাদনা করুন</string>
@@ -81,6 +83,8 @@
     <string name="tracker_longest">দীর্ঘতম পর্ব</string>
     <string name="tracker_total">ট্র্যাক করা বিরতির মোট সময়</string>
     <string name="tracker_saved">আনুমানিক সাশ্রয়</string>
+    <string name="tracker_saved_time">আনুমানিক সময় সাশ্রয়</string>
+    <string name="time_saved_short">%1$s সময় সাশ্রয়</string>
     <string name="tracker_avoided">এড়ানো ব্যবহারের আনুমানিক পরিমাণ</string>
     <string name="tracker_milestone_reached">পূরণ হয়েছে</string>
     <string name="tracker_milestone_upcoming">আসন্ন</string>

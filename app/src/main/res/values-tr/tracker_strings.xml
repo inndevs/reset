@@ -54,10 +54,12 @@
     <string name="tracker_estimates">Kullanım tahminleri</string>
     <string name="tracker_estimates_help">Tasarrufu ve kaçınılan kullanımı hesaplamak için isteğe bağlı günlük ortalamalar.</string>
     <string name="tracker_daily_cost">Günlük maliyet</string>
+    <string name="tracker_daily_lost_time">Günde kaybedilen süre (dakika)</string>
     <string name="tracker_currency">Para birimi kodu (ör. EUR)</string>
     <string name="tracker_daily_use">Günlük birim</string>
     <string name="tracker_use_unit">Birim (ör. fincan)</string>
     <string name="tracker_bad_number">Geçerli ve negatif olmayan bir sayı gir.</string>
+    <string name="tracker_bad_lost_time">0 ile 1.440 dakika arasında bir günlük süre gir.</string>
     <string name="tracker_bad_currency">Geçerli üç harfli bir para birimi kodu gir.</string>
     <string name="tracker_bad_unit">Günlük miktar için bir birim gir.</string>
     <string name="tracker_detail_edit">Düzenle</string>
@@ -81,6 +83,8 @@
     <string name="tracker_longest">En uzun dönem</string>
     <string name="tracker_total">Takip edilen toplam uzak kalma süresi</string>
     <string name="tracker_saved">Tahmini tasarruf</string>
+    <string name="tracker_saved_time">Tahminî zaman tasarrufu</string>
+    <string name="time_saved_short">%1$s zaman tasarrufu</string>
     <string name="tracker_avoided">Tahmini kaçınılan kullanım</string>
     <string name="tracker_milestone_reached">Ulaşıldı</string>
     <string name="tracker_milestone_upcoming">Yaklaşan</string>

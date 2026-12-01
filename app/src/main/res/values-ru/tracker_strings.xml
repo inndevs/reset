@@ -54,10 +54,12 @@
     <string name="tracker_estimates">Оценки потребления</string>
     <string name="tracker_estimates_help">Необязательные средние значения за день для расчёта экономии и сокращения потребления.</string>
     <string name="tracker_daily_cost">Расходы за день</string>
+    <string name="tracker_daily_lost_time">Потерянное время в день (минуты)</string>
     <string name="tracker_currency">Код валюты (например, EUR)</string>
     <string name="tracker_daily_use">Единиц за день</string>
     <string name="tracker_use_unit">Единица измерения (например, чашки)</string>
     <string name="tracker_bad_number">Введите число не меньше нуля.</string>
+    <string name="tracker_bad_lost_time">Укажите время от 0 до 1 440 минут в день.</string>
     <string name="tracker_bad_currency">Введите действительный трёхбуквенный код валюты.</string>
     <string name="tracker_bad_unit">Укажите единицу измерения для дневного количества.</string>
     <string name="tracker_detail_edit">Изменить</string>
@@ -81,6 +83,8 @@
     <string name="tracker_longest">Самый долгий период</string>
     <string name="tracker_total">Общее время воздержания</string>
     <string name="tracker_saved">Примерная экономия</string>
+    <string name="tracker_saved_time">Примерная экономия времени</string>
+    <string name="time_saved_short">%1$s сэкономленного времени</string>
     <string name="tracker_avoided">Примерное сокращение потребления</string>
     <string name="tracker_milestone_reached">Пройден</string>
     <string name="tracker_milestone_upcoming">Впереди</string>

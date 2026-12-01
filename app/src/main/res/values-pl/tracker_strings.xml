@@ -54,10 +54,12 @@
     <string name="tracker_estimates">Szacunki zużycia</string>
     <string name="tracker_estimates_help">Opcjonalne średnie dzienne do oszacowania oszczędności i unikniętego zużycia.</string>
     <string name="tracker_daily_cost">Koszt dzienny</string>
+    <string name="tracker_daily_lost_time">Czas tracony dziennie (minuty)</string>
     <string name="tracker_currency">Kod waluty (np. EUR)</string>
     <string name="tracker_daily_use">Liczba jednostek dziennie</string>
     <string name="tracker_use_unit">Jednostka (np. filiżanki)</string>
     <string name="tracker_bad_number">Podaj prawidłową liczbę nieujemną.</string>
+    <string name="tracker_bad_lost_time">Wpisz czas od 0 do 1440 minut dziennie.</string>
     <string name="tracker_bad_currency">Podaj prawidłowy trzyliterowy kod waluty.</string>
     <string name="tracker_bad_unit">Podaj jednostkę dziennej ilości.</string>
     <string name="tracker_detail_edit">Edytuj</string>
@@ -81,6 +83,8 @@
     <string name="tracker_longest">Najdłuższy okres</string>
     <string name="tracker_total">Łączny czas abstynencji</string>
     <string name="tracker_saved">Szacowane oszczędności</string>
+    <string name="tracker_saved_time">Szacowany zaoszczędzony czas</string>
+    <string name="time_saved_short">%1$s oszczędności czasu</string>
     <string name="tracker_avoided">Szacowana ilość, której udało się uniknąć</string>
     <string name="tracker_milestone_reached">Osiągnięty</string>
     <string name="tracker_milestone_upcoming">Nadchodzący</string>

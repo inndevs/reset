@@ -55,10 +55,12 @@
     <string name="tracker_estimates">사용량 추정</string>
     <string name="tracker_estimates_help">선택 사항으로 일일 평균을 입력하면 절약 금액과 절감량을 추정할 수 있어요.</string>
     <string name="tracker_daily_cost">하루 비용</string>
+    <string name="tracker_daily_lost_time">하루에 잃는 시간(분)</string>
     <string name="tracker_currency">통화 코드(예: EUR)</string>
     <string name="tracker_daily_use">하루 사용량</string>
     <string name="tracker_use_unit">단위(예: 잔)</string>
     <string name="tracker_bad_number">0 이상의 유효한 숫자를 입력하세요.</string>
+    <string name="tracker_bad_lost_time">하루 시간을 0~1,440분 사이로 입력하세요.</string>
     <string name="tracker_bad_currency">유효한 세 글자 통화 코드를 입력하세요.</string>
     <string name="tracker_bad_unit">하루 사용량의 단위를 입력하세요.</string>
     <string name="tracker_detail_edit">편집</string>
@@ -82,6 +84,8 @@
     <string name="tracker_longest">최장 기간</string>
     <string name="tracker_total">기록된 총 절제 시간</string>
     <string name="tracker_saved">예상 절약 금액</string>
+    <string name="tracker_saved_time">절약한 시간 추정치</string>
+    <string name="time_saved_short">시간 %1$s 절약</string>
     <string name="tracker_avoided">예상 절감량</string>
     <string name="tracker_milestone_reached">달성</string>
     <string name="tracker_milestone_upcoming">예정</string>

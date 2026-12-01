@@ -10,29 +10,34 @@ import androidx.activity.viewModels
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material.icons.outlined.DateRange
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FabPosition
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,11 +47,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -113,10 +119,10 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class Tab(val route: String, val label: Int, val icon: ImageVector?) {
-    Dashboard("dashboard", R.string.tab_dashboard, Icons.Default.Home),
+    Dashboard("dashboard", R.string.tab_dashboard, Icons.Outlined.Home),
     Statistics("statistics", R.string.tab_statistics, null),
-    Timeline("timeline", R.string.tab_timeline, Icons.Default.DateRange),
-    Settings("settings", R.string.tab_settings, Icons.Default.Settings),
+    Timeline("timeline", R.string.tab_timeline, Icons.Outlined.DateRange),
+    Settings("settings", R.string.tab_settings, Icons.Outlined.Settings),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -137,7 +143,12 @@ private fun ResetApp(
     val snackbar = remember { SnackbarHostState() }
     val now by liveInstant()
 
+    val all = records.orEmpty()
+    val active = all.filter { it.tracker.archivedAt == null }
     fun open(id: UUID) = nav.navigate("tracker/$id") { launchSingleTop = true }
+    fun addTracker() {
+        if (!busy) nav.navigate("new") { launchSingleTop = true }
+    }
 
     LaunchedEffect(widgetTracker, backStack == null, records == null) {
         if (widgetTracker != null && backStack != null && records != null) {
@@ -157,61 +168,72 @@ private fun ResetApp(
         topBar = {
             if (current != null) {
                 val home = current == Tab.Dashboard
-                CenterAlignedTopAppBar(
+                TopAppBar(
                     title = {
-                        Text(
-                            stringResource(if (home) R.string.app_name else current.label),
-                            modifier = Modifier.semantics { heading() },
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = if (home) FontWeight.Black else FontWeight.SemiBold,
-                            letterSpacing = if (home) 3.sp else 0.sp,
-                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (home) {
+                                Image(painterResource(R.drawable.reset_icon), null, Modifier.size(34.dp))
+                            }
+                            Text(
+                                stringResource(if (home) R.string.app_name else current.label),
+                                modifier = Modifier.semantics { heading() },
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = if (home) 2.7.sp else (-0.3).sp,
+                            )
+                        }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.background,
-                    ),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 )
             }
         },
         bottomBar = {
             if (current != null) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                    Tab.entries.forEach { tab ->
-                        NavigationBarItem(
-                            selected = current == tab,
-                            onClick = {
-                                if (current != tab) nav.navigate(tab.route) {
-                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { TabIcon(tab) },
-                            label = { Text(stringResource(tab.label), maxLines = 1) },
-                        )
+                Column {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+                        Tab.entries.forEach { tab ->
+                            NavigationBarItem(
+                                selected = current == tab,
+                                onClick = {
+                                    if (current != tab) nav.navigate(tab.route) {
+                                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                },
+                                icon = { TabIcon(tab) },
+                                label = { Text(stringResource(tab.label), maxLines = 2) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                ),
+                            )
+                        }
                     }
                 }
             }
         },
         floatingActionButton = {
-            if (current != null && records != null) {
+            if (current == Tab.Dashboard && active.isNotEmpty()) {
                 val addLabel = stringResource(R.string.add_tracker)
                 ExtendedFloatingActionButton(
-                    onClick = { if (!busy) nav.navigate("new") { launchSingleTop = true } },
+                    onClick = ::addTracker,
                     text = { Text(addLabel) },
-                    modifier = Modifier.semantics { contentDescription = addLabel },
                     icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    shape = RoundedCornerShape(19.dp),
+                    shape = MaterialTheme.shapes.large,
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 )
             }
         },
-        floatingActionButtonPosition = FabPosition.Center,
+        floatingActionButtonPosition = FabPosition.End,
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        val all = records.orEmpty()
-        val active = all.filter { it.tracker.archivedAt == null }
         NavHost(
             navController = nav,
             startDestination = Tab.Dashboard.route,
@@ -223,7 +245,7 @@ private fun ResetApp(
         ) {
             composable(Tab.Dashboard.route) {
                 if (records == null) CenteredLoading()
-                else Dashboard(active, now, preferences, ::open, { ids -> model.change { reorder(ids) } })
+                else Dashboard(active, now, preferences, ::open, { ids -> model.change { reorder(ids) } }, ::addTracker)
             }
             composable(Tab.Statistics.route) { StatisticsScreen(all, now, ::open) }
             composable(Tab.Timeline.route) {

@@ -1,6 +1,7 @@
 package com.schneidermayer.reset.domain
 
 import java.math.BigDecimal
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -24,6 +25,7 @@ class ProgressTest {
         dailyCost = BigDecimal("2.30"),
         currency = "EUR",
         sortOrder = 0,
+        dailyLostTime = Duration.ofMinutes(90),
     )
 
     @Test
@@ -53,6 +55,16 @@ class ProgressTest {
         assertEquals(0.25f, progress.targetFraction!!, 0f)
         assertEquals(0, BigDecimal("2.30").compareTo(progress.savedMoney))
         assertEquals(4.0, progress.avoidedConsumption!!, 0.0)
+        assertEquals(Duration.ofMinutes(90), progress.savedTime)
+    }
+
+    @Test
+    fun timeSavedScalesByTheFractionOfAnAbstinentDay() {
+        val snapshot = TrackerRecord(tracker, listOf(session(start)), emptyList())
+
+        assertEquals(Duration.ofMinutes(45), snapshot.progress(start.plusSeconds(SECONDS_PER_DAY / 2)).savedTime)
+        assertEquals(Duration.ofMillis(125), snapshot.progress(start.plusSeconds(2)).savedTime)
+        assertNull(snapshot.copy(tracker = tracker.copy(dailyLostTime = null)).progress(start).savedTime)
     }
 
     @Test
@@ -83,12 +95,14 @@ class ProgressTest {
         assertEquals(9 * SECONDS_PER_DAY, all.totalSeconds)
         assertEquals(0.9, all.abstinenceFraction!!, 0.0)
         assertEquals(1, all.resetCount)
+        assertEquals(Duration.ofMinutes(810), all.savedTime)
 
         val week = snapshot.statistics(now, StatisticsPeriod.WEEK, ZoneId.of("UTC"))
         assertEquals(4 * SECONDS_PER_DAY, week.longestSeconds)
         assertEquals(6 * SECONDS_PER_DAY, week.totalSeconds)
         assertEquals(6.0 / 7.0, week.abstinenceFraction!!, 0.0)
         assertEquals(1, week.resetCount)
+        assertEquals(Duration.ofHours(9), week.savedTime)
     }
 
     @Test
@@ -97,6 +111,7 @@ class ProgressTest {
         val now = start.minusSeconds(1)
 
         assertEquals(0, snapshot.progress(now).elapsedSeconds)
+        assertEquals(Duration.ZERO, snapshot.progress(now).savedTime)
         assertNull(snapshot.statistics(now).abstinenceFraction)
     }
 

@@ -55,10 +55,12 @@
     <string name="tracker_estimates">用量估算</string>
     <string name="tracker_estimates_help">可填写每日平均开销和用量，以估算节省金额及减少用量。</string>
     <string name="tracker_daily_cost">每日开销</string>
+    <string name="tracker_daily_lost_time">每天耗费的时间（分钟）</string>
     <string name="tracker_currency">货币代码（例如 EUR）</string>
     <string name="tracker_daily_use">每日用量</string>
     <string name="tracker_use_unit">单位（例如杯）</string>
     <string name="tracker_bad_number">请输入有效的非负数值。</string>
+    <string name="tracker_bad_lost_time">请输入 0 至 1440 分钟之间的每日时长。</string>
     <string name="tracker_bad_currency">请输入有效的三字母货币代码。</string>
     <string name="tracker_bad_unit">请输入每日用量的单位。</string>
     <string name="tracker_detail_edit">编辑</string>
@@ -82,6 +84,8 @@
     <string name="tracker_longest">最长记录</string>
     <string name="tracker_total">已记录的克制总时长</string>
     <string name="tracker_saved">估算节省金额</string>
+    <string name="tracker_saved_time">估计节省的时间</string>
+    <string name="time_saved_short">节省了 %1$s</string>
     <string name="tracker_avoided">估算减少用量</string>
     <string name="tracker_milestone_reached">已达成</string>
     <string name="tracker_milestone_upcoming">待达成</string>

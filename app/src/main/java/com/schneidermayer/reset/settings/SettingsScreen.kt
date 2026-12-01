@@ -3,6 +3,9 @@ package com.schneidermayer.reset.settings
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,13 +14,20 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -30,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -40,7 +51,9 @@ import com.schneidermayer.reset.DisplaySettings
 import com.schneidermayer.reset.R
 import com.schneidermayer.reset.ThemeMode
 import com.schneidermayer.reset.domain.TrackerRecord
+import com.schneidermayer.reset.tracker.TrackerGlyph
 import com.schneidermayer.reset.tracker.categoryLabel
+import com.schneidermayer.reset.tracker.trackerAccent
 import java.util.UUID
 
 @Composable
@@ -73,11 +86,11 @@ fun SettingsScreen(
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             Modifier.widthIn(max = 740.dp).fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 100.dp),
+            contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                SettingsCard(R.string.display_settings) {
+                SettingsCard(R.string.display_settings, Icons.Default.Settings) {
                     Text(stringResource(R.string.appearance), style = MaterialTheme.typography.titleSmall)
                     androidx.compose.foundation.layout.FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(7.dp),
@@ -92,31 +105,25 @@ fun SettingsScreen(
                         }
                     }
                     SettingToggle(R.string.compact_dashboard, settings.compact, onCompact)
+                    SettingsDivider()
                     SettingToggle(R.string.show_seconds, settings.seconds, onSeconds)
+                    SettingsDivider()
                     SettingToggle(R.string.show_estimates, settings.estimates, onEstimates)
                 }
             }
             item {
-                SettingsCard(R.string.data_and_privacy, R.string.local_data_description) {
-                    TextButton(onClick = { runCatching { uriHandler.openUri(privacyPolicyUrl) } }) {
-                        Text(stringResource(R.string.privacy_policy))
+                SettingsCard(R.string.data_and_privacy, Icons.Default.Info, R.string.local_data_description) {
+                    SettingsAction(R.string.privacy_policy) { runCatching { uriHandler.openUri(privacyPolicyUrl) } }
+                    SettingsDivider()
+                    SettingsAction(R.string.export_json, enabled = !busy) { saveJson.launch("reset-backup.json") }
+                    SettingsDivider()
+                    SettingsAction(R.string.import_json, enabled = !busy) {
+                        openJson.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
                     }
-                    TextButton(
-                        onClick = { saveJson.launch("reset-backup.json") },
-                        enabled = !busy,
-                    ) { Text(stringResource(R.string.export_json)) }
-                    TextButton(
-                        onClick = { openJson.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
-                        enabled = !busy,
-                    ) { Text(stringResource(R.string.import_json)) }
-                    TextButton(
-                        onClick = { saveCsv.launch("reset-history.csv") },
-                        enabled = !busy,
-                    ) { Text(stringResource(R.string.export_csv)) }
-                    TextButton(
-                        onClick = { confirmDelete = true },
-                        enabled = !busy,
-                    ) { Text(stringResource(R.string.delete_local_data), color = MaterialTheme.colorScheme.error) }
+                    SettingsDivider()
+                    SettingsAction(R.string.export_csv, enabled = !busy) { saveCsv.launch("reset-history.csv") }
+                    SettingsDivider()
+                    SettingsAction(R.string.delete_local_data, enabled = !busy, destructive = true) { confirmDelete = true }
                 }
             }
             item {
@@ -134,15 +141,31 @@ fun SettingsScreen(
                 )
             }
             items(archived, key = { it.tracker.id }) { record ->
+                val tracker = record.tracker
+                val category = categoryLabel(tracker.category)
+                val accent = trackerAccent(tracker.color)
                 Surface(
-                    onClick = { onOpen(record.tracker.id) },
+                    onClick = { onOpen(tracker.id) },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(21.dp),
+                    shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
-                    Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(record.tracker.name, style = MaterialTheme.typography.titleMedium)
-                        Text(categoryLabel(record.tracker.category), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(
+                        Modifier.padding(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            Modifier.size(40.dp).background(accent.copy(alpha = 0.12f), MaterialTheme.shapes.small),
+                            contentAlignment = Alignment.Center,
+                        ) { TrackerGlyph(tracker.icon, tracker.category, tint = accent) }
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(tracker.name, style = MaterialTheme.typography.titleMedium)
+                            if (tracker.name != category) {
+                                Text(category, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
                     }
                 }
             }
@@ -178,29 +201,61 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SettingsCard(title: Int, description: Int? = null, content: @Composable () -> Unit) {
+private fun SettingsCard(title: Int, icon: ImageVector, description: Int? = null, content: @Composable () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                stringResource(title),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(bottom = 5.dp).semantics { heading() },
-            )
+        Column(Modifier.padding(16.dp)) {
+            Row(
+                Modifier.padding(bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(11.dp),
+            ) {
+                Box(
+                    Modifier.size(40.dp).background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.small),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(icon, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                }
+                Text(stringResource(title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+            }
             if (description != null) {
                 Text(
                     stringResource(description),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(bottom = 6.dp),
+                    modifier = Modifier.padding(bottom = 8.dp),
                 )
             }
             content()
         }
     }
+}
+
+@Composable
+private fun SettingsAction(label: Int, enabled: Boolean = true, destructive: Boolean = false, onClick: () -> Unit) {
+    val color = when {
+        !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        destructive -> MaterialTheme.colorScheme.error
+        else -> MaterialTheme.colorScheme.onSurface
+    }
+    Row(
+        Modifier.fillMaxWidth().clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp).padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(stringResource(label), Modifier.weight(1f), color = color, style = MaterialTheme.typography.bodyMedium)
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp), tint = color)
+    }
+}
+
+@Composable
+private fun SettingsDivider() {
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 @Composable

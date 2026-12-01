@@ -1,8 +1,14 @@
-@file:UseSerializers(UuidSerializer::class, InstantSerializer::class, DecimalSerializer::class)
+@file:UseSerializers(
+    UuidSerializer::class,
+    InstantSerializer::class,
+    DecimalSerializer::class,
+    DurationSerializer::class,
+)
 
 package com.schneidermayer.reset.domain
 
 import java.math.BigDecimal
+import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 import kotlinx.serialization.Serializable
@@ -35,6 +41,7 @@ data class Tracker(
     val currency: String? = null,
     val sortOrder: Int,
     val archivedAt: Instant? = null,
+    val dailyLostTime: Duration? = null,
 )
 
 @Serializable
@@ -85,6 +92,7 @@ data class TrackerDraft(
     val dailyCost: BigDecimal? = null,
     val currency: String? = null,
     val milestones: List<MilestoneDraft> = defaultMilestones,
+    val dailyLostTime: Duration? = null,
 )
 
 data class MilestoneDraft(val durationSeconds: Long, val title: String)

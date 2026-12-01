@@ -2,6 +2,7 @@ package com.schneidermayer.reset.domain
 
 import java.math.BigDecimal
 import java.math.MathContext
+import java.math.RoundingMode
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -13,6 +14,7 @@ data class TrackerProgress(
     val targetFraction: Float?,
     val savedMoney: BigDecimal?,
     val avoidedConsumption: Double?,
+    val savedTime: Duration? = null,
 )
 
 enum class StatisticsPeriod {
@@ -31,6 +33,7 @@ data class TrackerStatistics(
     val resetCount: Int,
     val savedMoney: BigDecimal?,
     val avoidedConsumption: Double?,
+    val savedTime: Duration? = null,
 )
 
 fun TrackerRecord.progress(now: Instant): TrackerProgress {
@@ -64,6 +67,7 @@ fun TrackerRecord.progress(now: Instant): TrackerProgress {
         targetFraction = targetFraction,
         savedMoney = tracker.savedMoney(elapsed),
         avoidedConsumption = tracker.avoidedConsumption(elapsed),
+        savedTime = tracker.savedTime(elapsed),
     )
 }
 
@@ -104,6 +108,7 @@ fun TrackerRecord.statistics(
         resetCount = resets,
         savedMoney = tracker.savedMoney(total),
         avoidedConsumption = tracker.avoidedConsumption(total),
+        savedTime = tracker.savedTime(total),
     )
 }
 
@@ -126,9 +131,18 @@ private val Duration.exactSeconds: Double
 
 private fun Double.fraction(): Float = coerceIn(0.0, 1.0).toFloat()
 
+private val Duration.decimalSeconds: BigDecimal
+    get() = BigDecimal.valueOf(seconds).add(BigDecimal.valueOf(nano.toLong(), 9))
+
 private fun Tracker.savedMoney(elapsed: Duration): BigDecimal? = dailyCost?.let {
-    val elapsedSeconds = BigDecimal.valueOf(elapsed.seconds).add(BigDecimal.valueOf(elapsed.nano.toLong(), 9))
-    it.multiply(elapsedSeconds).divide(BigDecimal.valueOf(SECONDS_PER_DAY), MathContext.DECIMAL128)
+    it.multiply(elapsed.decimalSeconds).divide(BigDecimal.valueOf(SECONDS_PER_DAY), MathContext.DECIMAL128)
+}
+
+private fun Tracker.savedTime(elapsed: Duration): Duration? = dailyLostTime?.let {
+    val seconds = it.decimalSeconds.multiply(elapsed.decimalSeconds)
+        .divide(BigDecimal.valueOf(SECONDS_PER_DAY), 9, RoundingMode.DOWN)
+    val nanos = seconds.remainder(BigDecimal.ONE).movePointRight(9)
+    Duration.ofSeconds(seconds.toLong(), nanos.toLong())
 }
 
 private fun Tracker.avoidedConsumption(elapsed: Duration): Double? =

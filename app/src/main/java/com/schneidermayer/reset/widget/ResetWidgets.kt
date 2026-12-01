@@ -5,18 +5,25 @@ import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
 import android.util.TypedValue
+import android.view.View
 import android.widget.RemoteViews
+import androidx.annotation.DrawableRes
+import androidx.annotation.PluralsRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
@@ -34,7 +41,6 @@ import androidx.glance.background
 import androidx.glance.color.ColorProvider as AdaptiveColorProvider
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
-import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
@@ -44,8 +50,7 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.layout.width
-import androidx.glance.semantics.contentDescription
-import androidx.glance.semantics.semantics
+import androidx.glance.layout.wrapContentSize
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -57,13 +62,17 @@ import com.schneidermayer.reset.data.RoomResetRepository
 import com.schneidermayer.reset.domain.Milestone
 import com.schneidermayer.reset.domain.TrackerRecord
 import com.schneidermayer.reset.domain.progress
+import com.schneidermayer.reset.tracker.trackerColor
+import java.text.NumberFormat
 import java.time.Duration
 import java.time.Instant
 
 internal val widgetTrackerKey = stringPreferencesKey("tracker_id")
-private val widgetForeground = AdaptiveColorProvider(day = Color(0xFF172523), night = Color(0xFFEFF5EF))
-private val widgetSecondary = AdaptiveColorProvider(day = Color(0xFF465750), night = Color(0xFFB0C8BD))
-private val widgetTrack = AdaptiveColorProvider(day = Color(0xFFD1E0D7), night = Color(0xFF3B5049))
+// Match the day and night resources used by the launcher previews and native clock.
+private val widgetForeground = AdaptiveColorProvider(day = Color(0xFF172A23), night = Color(0xFFF4F6EC))
+private val widgetSecondary = AdaptiveColorProvider(day = Color(0xFF465950), night = Color(0xFFBACFC3))
+private val widgetAccent = AdaptiveColorProvider(day = Color(0xFF126752), night = Color(0xFFA2E8D0))
+private val widgetTrack = AdaptiveColorProvider(day = Color(0xFFDBE8DE), night = Color(0xFF355346))
 
 internal abstract class ResetWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -119,41 +128,57 @@ internal object MultiOverviewWidget : ResetWidget() {
             EmptyWidget(R.string.widget_empty, trackerIntent(context))
             return
         }
-        val height = LocalSize.current.height
+        val size = LocalSize.current
+        val showHeading = size.height >= 106.dp
         val maxRows = when {
-            height >= 195.dp -> 6
-            height >= 147.dp -> 4
-            height >= 106.dp -> 3
+            size.height >= 195.dp -> if (records.size <= 6) 6 else 5
+            size.height >= 147.dp -> if (records.size <= 4) 4 else 3
             else -> 2
         }
         val shown = records.take(maxRows)
         val remaining = records.size - shown.size
         Column(
-            widgetSurface().padding(horizontal = 12.dp, vertical = 6.dp)
+            widgetSurface().padding(horizontal = if (showHeading) 12.dp else 8.dp, vertical = 6.dp)
                 .clickable(actionStartActivity(trackerIntent(context))),
             verticalAlignment = Alignment.Vertical.CenterVertically
         ) {
-            shown.forEach { record ->
+            if (showHeading) {
+                Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Vertical.CenterVertically) {
+                    BrandMark(17.dp)
+                    Spacer(GlanceModifier.width(6.dp))
+                    Text(
+                        context.getString(R.string.your_trackers),
+                        style = TextStyle(color = widgetForeground, fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                        maxLines = 1
+                    )
+                }
+                Spacer(GlanceModifier.height(4.dp))
+            }
+            shown.forEachIndexed { index, record ->
+                if (index > 0) Spacer(GlanceModifier.height(3.dp))
                 Row(
-                    GlanceModifier.fillMaxWidth().height(24.dp),
+                    GlanceModifier.fillMaxWidth().height(24.dp)
+                        .background(ImageProvider(R.drawable.widget_row))
+                        .padding(horizontal = 8.dp)
+                        .clickable(actionStartActivity(trackerIntent(context, record))),
                     verticalAlignment = Alignment.Vertical.CenterVertically
                 ) {
                     Accent(record)
-                    Spacer(GlanceModifier.width(6.dp))
+                    Spacer(GlanceModifier.width(5.dp))
                     Text(
                         record.tracker.name,
                         GlanceModifier.defaultWeight(),
                         TextStyle(color = widgetForeground, fontSize = 12.sp, fontWeight = FontWeight.Medium),
                         maxLines = 1
                     )
-                    Spacer(GlanceModifier.width(6.dp))
-                    ElapsedClock(record, now, 13f)
+                    Spacer(GlanceModifier.width(5.dp))
+                    ElapsedClock(record, now, if (size.width >= 215.dp) 13f else 11f)
                 }
             }
             if (remaining > 0) {
                 Text(
-                    context.resources.getQuantityString(R.plurals.widget_more, remaining, remaining),
-                    GlanceModifier.fillMaxWidth().padding(top = 2.dp),
+                    widgetQuantity(context, R.plurals.widget_more, remaining.toLong()),
+                    GlanceModifier.fillMaxWidth().padding(start = 8.dp, top = 3.dp),
                     TextStyle(color = widgetSecondary, fontSize = 11.sp),
                     maxLines = 1
                 )
@@ -185,50 +210,96 @@ private fun SingleTracker(
         }
         return
     }
-    val large = LocalSize.current.width >= 168.dp
-    val padding = if (large) 14.dp else 9.dp
+    val large = LocalSize.current.width >= (if (showProgress) 216.dp else 168.dp)
+    val surface = if (showProgress) R.drawable.widget_surface else R.drawable.widget_feature_surface
+    val clockSize = when {
+        showProgress && large -> 30f
+        showProgress -> 22f
+        large -> 25f
+        else -> 14f
+    }
     Column(
-        widgetSurface().padding(horizontal = padding, vertical = if (large) 9.dp else 5.dp)
+        widgetSurface(surface).padding(
+            horizontal = if (large || showProgress) 13.dp else 9.dp,
+            vertical = if (showProgress) 10.dp else 6.dp
+        )
             .clickable(actionStartActivity(trackerIntent(context, record))),
         verticalAlignment = Alignment.Vertical.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
+        Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Vertical.CenterVertically) {
             Accent(record)
             Spacer(GlanceModifier.width(6.dp))
             Text(
                 record.tracker.name,
-                style = TextStyle(color = widgetSecondary, fontSize = 12.sp, fontWeight = FontWeight.Medium),
+                GlanceModifier.defaultWeight(),
+                TextStyle(color = widgetSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold),
                 maxLines = 1
             )
+            if (large || showProgress) {
+                Spacer(GlanceModifier.width(6.dp))
+                BrandMark(if (large) 22.dp else 17.dp)
+            }
         }
-        ElapsedClock(record, now, if (large) 25f else 16f)
+        if (showProgress) Spacer(GlanceModifier.defaultWeight())
+        else Spacer(GlanceModifier.height(if (large) 3.dp else 1.dp))
+        ElapsedClock(record, now, clockSize)
         if (showProgress) {
-            val progress = record.progress(now)
-            val next = progress.nextMilestone
-            Spacer(GlanceModifier.height(6.dp))
+            Spacer(GlanceModifier.defaultWeight())
+            MilestoneProgress(record, now)
+        }
+    }
+}
+
+@Composable
+private fun MilestoneProgress(record: TrackerRecord, now: Instant) {
+    val context = LocalContext.current
+    val progress = record.progress(now)
+    val next = progress.nextMilestone
+    Column(GlanceModifier.fillMaxWidth()) {
+        if (record.milestones.isNotEmpty()) {
             LinearProgressIndicator(
                 progress.milestoneFraction,
-                GlanceModifier.fillMaxWidth().height(4.dp),
+                GlanceModifier.fillMaxWidth().height(5.dp).cornerRadius(3.dp),
                 accentColor(record),
                 widgetTrack
             )
-            Spacer(GlanceModifier.height(5.dp))
+            Spacer(GlanceModifier.height(4.dp))
+        }
+        Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Vertical.CenterVertically) {
             Text(
                 when {
                     next != null -> context.getString(R.string.widget_next, milestoneLabel(context, next))
                     record.milestones.isEmpty() -> context.getString(R.string.widget_no_milestones)
                     else -> context.getString(R.string.widget_milestones_complete)
                 },
-                style = TextStyle(color = widgetSecondary, fontSize = 11.sp),
+                GlanceModifier.defaultWeight(),
+                TextStyle(color = widgetSecondary, fontSize = 11.sp),
                 maxLines = 1
             )
+            if (next != null) {
+                Spacer(GlanceModifier.width(5.dp))
+                Text(
+                    milestonePercent(context, progress.milestoneFraction),
+                    style = TextStyle(color = widgetAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                )
+            }
         }
     }
 }
 
 @Composable
 private fun Accent(record: TrackerRecord) {
-    Box(GlanceModifier.size(6.dp).background(accentColor(record)).cornerRadius(3.dp)) { }
+    Image(
+        ImageProvider(R.drawable.widget_accent_dot),
+        contentDescription = null,
+        modifier = GlanceModifier.size(7.dp),
+        colorFilter = ColorFilter.tint(accentColor(record))
+    )
+}
+
+@Composable
+private fun BrandMark(size: Dp) {
+    Image(ImageProvider(R.drawable.reset_icon), contentDescription = null, modifier = GlanceModifier.size(size))
 }
 
 @Composable
@@ -238,24 +309,25 @@ private fun ElapsedClock(record: TrackerRecord, now: Instant, textSize: Float) {
     val duration = if (start <= now) Duration.between(start, now) else Duration.ZERO
     val days = duration.toDays()
     val remainderMillis = duration.minusDays(days).toMillis()
+    val fontSize = when {
+        days >= 1_000 -> textSize * 0.74f
+        days >= 100 -> textSize * 0.82f
+        days >= 10 -> textSize * 0.90f
+        else -> textSize
+    }
     val elapsedClock = RemoteViews(context.packageName, R.layout.widget_elapsed_clock).apply {
         // Monotonic clock ticks in the launcher. No one-second app refresh is needed.
         setChronometer(R.id.widget_elapsed, SystemClock.elapsedRealtime() - remainderMillis, null, start <= now)
-        setTextViewTextSize(R.id.widget_elapsed, TypedValue.COMPLEX_UNIT_SP, textSize)
-    }
-    Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
+        setTextViewTextSize(R.id.widget_elapsed, TypedValue.COMPLEX_UNIT_SP, fontSize)
+        setViewVisibility(R.id.widget_elapsed_day_count, if (days == 0L) View.GONE else View.VISIBLE)
         if (days > 0) {
-            val dayCount = days.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-            val description = context.resources.getQuantityString(R.plurals.widget_elapsed_days, dayCount, days)
-            Text(
-                context.getString(R.string.widget_days, days),
-                GlanceModifier.semantics { contentDescription = description },
-                TextStyle(color = widgetForeground, fontSize = textSize.sp, fontWeight = FontWeight.Medium),
-                maxLines = 1
-            )
-            Spacer(GlanceModifier.width(4.dp))
+            setTextViewText(R.id.widget_elapsed_day_count, context.getString(R.string.widget_days, days))
+            setTextViewTextSize(R.id.widget_elapsed_day_count, TypedValue.COMPLEX_UNIT_SP, fontSize)
+            setContentDescription(R.id.widget_elapsed_day_count, widgetQuantity(context, R.plurals.widget_elapsed_days, days))
         }
-        AndroidRemoteViews(elapsedClock)
+    }
+    Row(GlanceModifier.wrapContentSize(), verticalAlignment = Alignment.Vertical.CenterVertically) {
+        AndroidRemoteViews(elapsedClock, modifier = GlanceModifier.wrapContentSize())
     }
 }
 
@@ -263,29 +335,44 @@ private fun ElapsedClock(record: TrackerRecord, now: Instant, textSize: Float) {
 private fun EmptyWidget(label: Int, intent: Intent) {
     val context = LocalContext.current
     Column(
-        widgetSurface().padding(10.dp).clickable(actionStartActivity(intent)),
+        widgetSurface(R.drawable.widget_feature_surface).padding(horizontal = 10.dp, vertical = 4.dp)
+            .clickable(actionStartActivity(intent)),
         verticalAlignment = Alignment.Vertical.CenterVertically
     ) {
-        Text(context.getString(R.string.app_name), style = TextStyle(color = widgetForeground, fontSize = 14.sp))
-        Text(context.getString(label), style = TextStyle(color = widgetSecondary, fontSize = 12.sp))
+        Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
+            BrandMark(17.dp)
+            Spacer(GlanceModifier.width(6.dp))
+            Text(
+                context.getString(R.string.app_name),
+                style = TextStyle(color = widgetForeground, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            )
+        }
+        Spacer(GlanceModifier.height(2.dp))
+        Text(context.getString(label), style = TextStyle(color = widgetSecondary, fontSize = 11.sp), maxLines = 1)
     }
 }
 
-private fun widgetSurface() = GlanceModifier.fillMaxSize()
-    .background(ImageProvider(R.drawable.widget_surface))
+private fun widgetSurface(@DrawableRes drawable: Int = R.drawable.widget_surface) = GlanceModifier.fillMaxSize()
+    .background(ImageProvider(drawable))
     .appWidgetBackground()
     .cornerRadius(22.dp)
 
 private fun accentColor(record: TrackerRecord): ColorProvider {
-    val hex = record.tracker.color.removePrefix("#")
-    val argb = hex.toLongOrNull(16)?.let { (it or 0xff000000L).toInt() } ?: 0xff39af8f.toInt()
-    return ColorProvider(Color(argb))
+    val accent = trackerColor(record.tracker.color)
+    return AdaptiveColorProvider(day = lerp(accent, Color.Black, 0.12f), night = lerp(accent, Color.White, 0.38f))
 }
 
 private fun trackerIntent(context: Context, record: TrackerRecord? = null) =
     Intent(context, MainActivity::class.java).apply {
         if (record != null) putExtra(WidgetUpdates.EXTRA_TRACKER_ID, record.tracker.id.toString())
     }
+
+private fun milestonePercent(context: Context, fraction: Float): String =
+    NumberFormat.getPercentInstance(context.resources.configuration.locales[0])
+        .format(fraction.toDouble().coerceAtMost(0.99))
+
+private fun widgetQuantity(context: Context, @PluralsRes resource: Int, count: Long): String =
+    context.resources.getQuantityString(resource, count.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), count)
 
 private fun milestoneLabel(context: Context, milestone: Milestone): String {
     if (milestone.title.isNotBlank()) return milestone.title

@@ -1,6 +1,7 @@
 package com.schneidermayer.reset.tracker
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -64,9 +65,11 @@ import com.schneidermayer.reset.domain.TrackerRecord
 import com.schneidermayer.reset.domain.defaultMilestones
 import com.schneidermayer.reset.ui.appLocale
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.text.DecimalFormat
 import java.text.NumberFormat
 import java.text.ParsePosition
+import java.time.Duration
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.Currency
@@ -96,6 +99,11 @@ fun TrackerEditor(
     val locale = appLocale()
     val defaultCategory = tracker?.category ?: Category.NICOTINE
     val initialCategoryName = categoryLabel(defaultCategory)
+    val initialLostTime = tracker?.dailyLostTime?.let {
+        val minutes = BigDecimal.valueOf(it.seconds).add(BigDecimal.valueOf(it.nano.toLong(), 9))
+            .divide(BigDecimal.valueOf(60), 3, RoundingMode.HALF_UP)
+        decimalText(minutes, locale)
+    }.orEmpty()
     var category by rememberSaveable(trackerKey) { mutableStateOf(defaultCategory) }
     var name by rememberSaveable(trackerKey) { mutableStateOf(tracker?.name ?: initialCategoryName) }
     var editedName by rememberSaveable(trackerKey) { mutableStateOf(tracker != null) }
@@ -110,6 +118,7 @@ fun TrackerEditor(
     var dailyCostText by rememberSaveable(trackerKey) {
         mutableStateOf(tracker?.dailyCost?.let { decimalText(it, locale) }.orEmpty())
     }
+    var dailyLostTimeText by rememberSaveable(trackerKey) { mutableStateOf(initialLostTime) }
     var currency by rememberSaveable(trackerKey) {
         mutableStateOf(tracker?.currency ?: runCatching { Currency.getInstance(locale).currencyCode }
             .getOrDefault("EUR"))
@@ -124,7 +133,7 @@ fun TrackerEditor(
     var showAppearance by rememberSaveable(trackerKey) { mutableStateOf(false) }
     var showMilestones by rememberSaveable(trackerKey) { mutableStateOf(false) }
     var showEstimates by rememberSaveable(trackerKey) {
-        mutableStateOf(tracker?.dailyConsumption != null || tracker?.dailyCost != null)
+        mutableStateOf(tracker?.dailyConsumption != null || tracker?.dailyCost != null || tracker?.dailyLostTime != null)
     }
     var showMilestoneEditor by rememberSaveable(trackerKey) { mutableStateOf(false) }
     var editingMilestoneDuration by rememberSaveable(trackerKey) { mutableStateOf<Long?>(null) }
@@ -159,6 +168,7 @@ fun TrackerEditor(
                                 category = candidate
                             },
                             label = { Text(categoryName) },
+                            leadingIcon = { TrackerGlyph(categoryIcon(candidate), candidate, Modifier.size(17.dp)) },
                         )
                     }
                 }
@@ -283,6 +293,18 @@ fun TrackerEditor(
                     singleLine = true,
                 )
                 OutlinedTextField(
+                    value = dailyLostTimeText,
+                    onValueChange = {
+                        dailyLostTimeText = it.take(30)
+                        if (error == R.string.tracker_bad_lost_time) error = null
+                    },
+                    label = { Text(stringResource(R.string.tracker_daily_lost_time)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    isError = error == R.string.tracker_bad_lost_time,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                )
+                OutlinedTextField(
                     value = dailyUseText,
                     onValueChange = { dailyUseText = it.take(30) },
                     label = { Text(stringResource(R.string.tracker_daily_use)) },
@@ -315,10 +337,17 @@ fun TrackerEditor(
                     )
                 }
                 Button(
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    shape = MaterialTheme.shapes.medium,
                     onClick = {
                         val parsedCost = parseDecimal(dailyCostText, locale)
                         val parsedUse = parseDecimal(dailyUseText, locale)?.toDouble()
+                        val minutes = parseDecimal(dailyLostTimeText, locale)
+                        val lostTime = if (dailyLostTimeText == initialLostTime) tracker?.dailyLostTime
+                        else minutes?.takeIf { it in BigDecimal.ZERO..BigDecimal.valueOf(1440) }?.let {
+                            val seconds = it.multiply(BigDecimal.valueOf(60)).setScale(0, RoundingMode.HALF_UP)
+                            Duration.ofSeconds(seconds.toLong())
+                        }
                         val currencyCode = currency.trim()
                         val validCurrency = runCatching { Currency.getInstance(currencyCode) }.isSuccess
                         error = when {
@@ -332,6 +361,7 @@ fun TrackerEditor(
                                 (parsedCost == null || parsedCost.signum() < 0 || parsedCost.scale() !in -8..12) ->
                                 R.string.tracker_bad_number
                             parsedCost != null && !validCurrency -> R.string.tracker_bad_currency
+                            dailyLostTimeText.isNotBlank() && lostTime == null -> R.string.tracker_bad_lost_time
                             dailyUseText.isNotBlank() && (parsedUse == null || parsedUse !in 0.0..1_000_000_000_000.0) ->
                                 R.string.tracker_bad_number
                             parsedUse != null && useUnit.isBlank() -> R.string.tracker_bad_unit
@@ -349,6 +379,7 @@ fun TrackerEditor(
                                     dailyConsumption = parsedUse,
                                     consumptionUnit = useUnit.trim().takeIf { parsedUse != null },
                                     dailyCost = parsedCost,
+                                    dailyLostTime = lostTime,
                                     currency = currencyCode.takeIf { parsedCost != null },
                                     milestones = milestones.sortedBy { it.durationSeconds },
                                 ),
@@ -377,7 +408,7 @@ fun TrackerEditor(
 }
 
 @Composable
-internal fun TrackerScreenBar(title: String, onBack: () -> Unit, actions: @Composable () -> Unit = {}) {
+internal fun TrackerScreenBar(onBack: () -> Unit, title: String? = null, actions: @Composable () -> Unit = {}) {
     Row(
         Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 8.dp).heightIn(min = 56.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -385,11 +416,11 @@ internal fun TrackerScreenBar(title: String, onBack: () -> Unit, actions: @Compo
         IconButton(onClick = onBack) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.tracker_back))
         }
-        Text(
-            title,
-            modifier = Modifier.weight(1f).padding(start = 6.dp).semantics { heading() },
-            style = MaterialTheme.typography.titleLarge,
-        )
+        Box(Modifier.weight(1f).padding(start = 6.dp)) {
+            if (title != null) {
+                Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+            }
+        }
         actions()
     }
 }
@@ -409,7 +440,8 @@ private fun ExpandableSection(
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.large,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(Modifier.fillMaxWidth()) {
             val state = stringResource(if (expanded) R.string.tracker_expanded else R.string.tracker_collapsed)

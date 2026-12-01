@@ -4,9 +4,12 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.schneidermayer.reset.domain.Category
 import com.schneidermayer.reset.domain.TrackerDraft
 import java.io.File
+import java.math.BigDecimal
+import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -15,7 +18,8 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 class RoomResetRepositoryTest {
-    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
     private val databaseName = "reset-test-${UUID.randomUUID()}.db"
     private val start = Instant.parse("2026-01-01T12:00:00Z")
     private val now = start.plusSeconds(14_400)
@@ -61,9 +65,11 @@ class RoomResetRepositoryTest {
     fun rejectedEditsAndInvalidBackupsPreserveTheCurrentSnapshot() = runBlocking {
         withDatabase { db ->
             val repo = RoomResetRepository(db)
-            val id = repo.create(draft("Caffeine"), now)
+            val dailyLostTime = Duration.ofMinutes(35).plusNanos(1)
+            val id = repo.create(draft("Caffeine").copy(dailyLostTime = dailyLostTime), now)
             repo.reset(id, start.plusSeconds(300), "Prior phase", now)
             val before = repo.snapshot()
+            assertEquals(dailyLostTime, before.single().tracker.dailyLostTime)
 
             try {
                 repo.update(id, draft("An overlapping edit"), now)
@@ -82,6 +88,53 @@ class RoomResetRepositoryTest {
             assertTrue(repo.snapshot().isEmpty())
             repo.importJson(backup)
             assertEquals(before, repo.snapshot())
+        }
+    }
+
+    @Test
+    fun migratingAnExistingDatabaseKeepsTrackersAndSessions() = runBlocking {
+        val id = UUID.randomUUID()
+        val sessionId = UUID.randomUUID()
+        val startMillis = start.toEpochMilli()
+        val schema = instrumentation.context.assets.open("${ResetDatabase::class.java.name}/1.json")
+            .bufferedReader().use { JSONObject(it.readText()).getJSONObject("database") }
+        context.openOrCreateDatabase(databaseName, 0, null).use { db ->
+            val entities = schema.getJSONArray("entities")
+            for (index in 0 until entities.length()) {
+                val table = entities.getJSONObject(index)
+                val tableName = table.getString("tableName")
+                db.execSQL(table.getString("createSql").replace("\${TABLE_NAME}", tableName))
+                val indices = table.optJSONArray("indices") ?: continue
+                for (indexEntry in 0 until indices.length()) {
+                    val sql = indices.getJSONObject(indexEntry).getString("createSql")
+                    db.execSQL(sql.replace("\${TABLE_NAME}", tableName))
+                }
+            }
+            val setupQueries = schema.getJSONArray("setupQueries")
+            for (index in 0 until setupQueries.length()) db.execSQL(setupQueries.getString(index))
+            db.execSQL(
+                "INSERT INTO trackers (id, name, category, icon, color, createdAt, dailyCost, currency, sortOrder) " +
+                    "VALUES (?, 'Existing habit', 'CUSTOM', 'spark', '#886EFA', ?, '4.50', 'CHF', 0)",
+                arrayOf<Any>(id.toString(), startMillis),
+            )
+            db.execSQL(
+                "INSERT INTO sessions (id, trackerId, startedAt) VALUES (?, ?, ?)",
+                arrayOf<Any>(sessionId.toString(), id.toString(), startMillis),
+            )
+            db.version = schema.getInt("version")
+        }
+
+        withDatabase { db ->
+            val repo = RoomResetRepository(db)
+            val migrated = repo.snapshot().single()
+            assertEquals(id, migrated.tracker.id)
+            assertEquals(BigDecimal("4.50"), migrated.tracker.dailyCost)
+            assertEquals(null, migrated.tracker.dailyLostTime)
+            assertEquals(sessionId, migrated.activeSession?.id)
+
+            val dailyLostTime = Duration.ofMinutes(35)
+            repo.update(id, draft("Existing habit").copy(dailyLostTime = dailyLostTime), now)
+            assertEquals(dailyLostTime, repo.snapshot().single().tracker.dailyLostTime)
         }
     }
 

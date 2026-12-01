@@ -1,5 +1,7 @@
 package com.schneidermayer.reset.insights
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,13 +11,20 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -39,9 +48,12 @@ import com.schneidermayer.reset.R
 import com.schneidermayer.reset.domain.StatisticsPeriod
 import com.schneidermayer.reset.domain.TrackerRecord
 import com.schneidermayer.reset.domain.statistics
+import com.schneidermayer.reset.tracker.TrackerGlyph
+import com.schneidermayer.reset.tracker.compactTrackerDuration
 import com.schneidermayer.reset.tracker.milestoneLabel
-import com.schneidermayer.reset.tracker.trackerColor
+import com.schneidermayer.reset.tracker.trackerAccent
 import com.schneidermayer.reset.ui.appLocale
+import com.schneidermayer.reset.ui.compactElapsed
 import com.schneidermayer.reset.ui.elapsedLabel
 import com.schneidermayer.reset.ui.localDate
 import java.text.NumberFormat
@@ -68,7 +80,7 @@ fun StatisticsScreen(
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             Modifier.widthIn(max = 740.dp).fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 102.dp),
+            contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
@@ -91,24 +103,50 @@ private fun StatisticsCard(record: TrackerRecord, now: Instant, period: Statisti
     val tracker = record.tracker
     val stats = record.statistics(now, period)
     val locale = appLocale()
+    val accent = trackerAccent(tracker.color)
     Surface(
         onClick = onOpen,
-        shape = RoundedCornerShape(24.dp),
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(19.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(tracker.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-            StatRow(R.string.stats_current, elapsedLabel(stats.currentSeconds))
-            StatRow(R.string.stats_longest, elapsedLabel(stats.longestSeconds))
-            StatRow(R.string.stats_total, elapsedLabel(stats.totalSeconds))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
+                Box(
+                    Modifier.size(42.dp).background(accent.copy(alpha = 0.12f), MaterialTheme.shapes.small),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    TrackerGlyph(tracker.icon, tracker.category, tint = accent)
+                }
+                Text(tracker.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            }
+            Column(
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.medium)
+                    .padding(horizontal = 13.dp, vertical = 11.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    stringResource(R.string.stats_current),
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                Text(
+                    elapsedLabel(stats.currentSeconds),
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+            StatRow(R.string.stats_longest, compactElapsed(stats.longestSeconds))
+            StatRow(R.string.stats_total, compactElapsed(stats.totalSeconds))
             StatRow(R.string.stats_resets, NumberFormat.getIntegerInstance(locale).format(stats.resetCount))
             stats.abstinenceFraction?.let { fraction ->
                 StatRow(R.string.stats_fraction, NumberFormat.getPercentInstance(locale).format(fraction))
                 LinearProgressIndicator(
                     progress = { fraction.toFloat() },
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)),
-                    color = trackerColor(tracker.color),
+                    color = accent,
+                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     gapSize = 0.dp,
                     drawStopIndicator = {},
                 )
@@ -117,6 +155,9 @@ private fun StatisticsCard(record: TrackerRecord, now: Instant, period: Statisti
             if (currencyCode != null) stats.savedMoney?.let { saved ->
                 val formatter = NumberFormat.getCurrencyInstance(locale).apply { currency = Currency.getInstance(currencyCode) }
                 StatRow(R.string.stats_money, formatter.format(saved))
+            }
+            stats.savedTime?.let {
+                StatRow(R.string.tracker_saved_time, compactTrackerDuration(it.seconds))
             }
             stats.avoidedConsumption?.let { amount ->
                 val formatted = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 }.format(amount)
@@ -188,7 +229,7 @@ fun TimelineScreen(
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             Modifier.widthIn(max = 740.dp).fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 102.dp),
+            contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(11.dp),
         ) {
             if (records.isNotEmpty()) item {
@@ -209,20 +250,38 @@ fun TimelineScreen(
                     EventType.JOURNAL -> stringResource(R.string.journal_entry)
                     EventType.MILESTONE -> stringResource(R.string.event_milestone, milestoneLabel(requireNotNull(event.milestone)))
                 }
+                val icon = when (event.type) {
+                    EventType.START -> Icons.Default.DateRange
+                    EventType.RESTART -> Icons.Default.Refresh
+                    EventType.MILESTONE -> Icons.Default.Check
+                    EventType.JOURNAL -> Icons.Default.Edit
+                }
                 Surface(
                     onClick = { onOpen(event.record.tracker.id) },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
+                    shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
-                    Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(event.record.tracker.name, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
-                        Text(title, style = MaterialTheme.typography.titleMedium)
-                        Text(localDate(event.at), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                        event.note?.takeIf(String::isNotBlank)?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                        event.journalId?.let { id ->
-                            TextButton(onClick = { pendingDelete = id.toString() }) {
-                                Text(stringResource(R.string.delete_journal))
+                    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        val accent = trackerAccent(event.record.tracker.color)
+                        Box(
+                            Modifier.size(40.dp).background(accent.copy(alpha = 0.12f), MaterialTheme.shapes.small),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(icon, null, Modifier.size(20.dp), tint = accent)
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text(event.record.tracker.name, color = accent, style = MaterialTheme.typography.labelMedium)
+                            Text(title, style = MaterialTheme.typography.titleMedium)
+                            Text(localDate(event.at), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                            event.note?.takeIf(String::isNotBlank)?.let {
+                                Text(it, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium)
+                            }
+                            event.journalId?.let { id ->
+                                TextButton(onClick = { pendingDelete = id.toString() }) {
+                                    Text(stringResource(R.string.delete_journal))
+                                }
                             }
                         }
                     }
@@ -291,7 +350,11 @@ private fun JournalDialog(
 
 @Composable
 private fun EmptyInsight(label: Int) {
-    Surface(shape = RoundedCornerShape(23.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
         Text(stringResource(label), Modifier.fillMaxWidth().padding(21.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

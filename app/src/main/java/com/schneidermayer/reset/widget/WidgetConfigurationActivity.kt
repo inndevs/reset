@@ -7,8 +7,11 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
@@ -35,6 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -46,6 +51,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.schneidermayer.reset.R
 import com.schneidermayer.reset.data.ResetDatabase
 import com.schneidermayer.reset.data.RoomResetRepository
+import com.schneidermayer.reset.tracker.TrackerGlyph
+import com.schneidermayer.reset.tracker.trackerAccent
 import com.schneidermayer.reset.ui.ResetTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -96,20 +103,39 @@ class WidgetConfigurationActivity : ComponentActivity() {
             ResetTheme(darkTheme = isSystemInDarkTheme()) {
                 Surface(Modifier.fillMaxSize()) {
                     val records = activeTrackers.filter { it.tracker.archivedAt == null }
-                    Column(Modifier.safeDrawingPadding().padding(horizontal = 20.dp, vertical = 18.dp)) {
-                        Text(
-                            stringResource(R.string.widget_config_heading),
-                            style = MaterialTheme.typography.headlineSmall,
-                            modifier = Modifier.padding(bottom = 16.dp)
-                        )
-                        LazyColumn(Modifier.weight(1f).selectableGroup()) {
+                    Column(Modifier.safeDrawingPadding().padding(horizontal = 22.dp, vertical = 20.dp)) {
+                        Row(
+                            modifier = Modifier.padding(bottom = 24.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Image(
+                                painterResource(R.drawable.reset_icon),
+                                contentDescription = null,
+                                modifier = Modifier.size(42.dp)
+                            )
+                            Text(
+                                stringResource(R.string.widget_config_heading),
+                                style = MaterialTheme.typography.headlineSmall
+                            )
+                        }
+                        LazyColumn(
+                            modifier = Modifier.weight(1f).selectableGroup(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                             item {
                                 WidgetOption(
                                     title = stringResource(R.string.widget_config_automatic),
                                     selected = selected == null,
                                     enabled = loaded && !saving,
                                     onClick = { selected = null }
-                                )
+                                ) {
+                                    Image(
+                                        painterResource(R.drawable.reset_icon),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
                             }
                             items(records, key = { it.tracker.id.toString() }) { record ->
                                 val id = record.tracker.id.toString()
@@ -118,7 +144,13 @@ class WidgetConfigurationActivity : ComponentActivity() {
                                     selected = selected == id,
                                     enabled = loaded && !saving,
                                     onClick = { selected = id }
-                                )
+                                ) {
+                                    TrackerGlyph(
+                                        record.tracker.icon,
+                                        record.tracker.category,
+                                        tint = trackerAccent(record.tracker.color)
+                                    )
+                                }
                             }
                         }
                         if (failed) {
@@ -173,13 +205,30 @@ class WidgetConfigurationActivity : ComponentActivity() {
 }
 
 @Composable
-private fun WidgetOption(title: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp)
-            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),
-        verticalAlignment = Alignment.CenterVertically
+private fun WidgetOption(
+    title: String,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    icon: @Composable () -> Unit
+) {
+    val scheme = MaterialTheme.colorScheme
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = if (selected) scheme.primaryContainer else scheme.surfaceContainerLow,
+        contentColor = if (selected) scheme.onPrimaryContainer else scheme.onSurface,
+        border = BorderStroke(1.dp, if (selected) scheme.primary else scheme.outlineVariant)
     ) {
-        RadioButton(selected = selected, onClick = null, enabled = enabled)
-        Text(title, Modifier.padding(start = 14.dp, top = 8.dp, bottom = 8.dp))
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 58.dp)
+                .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) { icon() }
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            RadioButton(selected = selected, onClick = null, enabled = enabled)
+        }
     }
 }

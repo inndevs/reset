@@ -1,6 +1,7 @@
 package com.schneidermayer.reset.tracker
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +64,9 @@ import com.schneidermayer.reset.domain.TrackerProgress
 import com.schneidermayer.reset.domain.TrackerRecord
 import com.schneidermayer.reset.domain.progress
 import com.schneidermayer.reset.domain.statistics
+import com.schneidermayer.reset.ui.HeroMint
+import com.schneidermayer.reset.ui.HeroMuted
+import com.schneidermayer.reset.ui.ResetHero
 import com.schneidermayer.reset.ui.appLocale
 import java.text.NumberFormat
 import java.time.Duration
@@ -95,7 +100,10 @@ fun TrackerDetail(
     val notes = remember(details.journalEntries) { details.journalEntries.sortedByDescending { it.createdAt } }
 
     Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        TrackerScreenBar(title = categoryLabel(tracker.category), onBack = onBack) {
+        TrackerScreenBar(
+            onBack = onBack,
+            title = categoryLabel(tracker.category).takeUnless { it == tracker.name },
+        ) {
             TextButton(onClick = onEdit, modifier = Modifier.padding(end = 8.dp)) {
                 Text(stringResource(R.string.tracker_detail_edit))
             }
@@ -106,11 +114,7 @@ fun TrackerDetail(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "counter") {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(28.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                ) {
+                ResetHero {
                     Column(
                         Modifier.padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(18.dp),
@@ -121,9 +125,9 @@ fun TrackerDetail(
                         ) {
                             Box(
                                 Modifier.size(46.dp)
-                                    .background(accent.copy(alpha = 0.14f), RoundedCornerShape(15.dp)),
+                                    .background(HeroMint.copy(alpha = 0.14f), MaterialTheme.shapes.small),
                                 contentAlignment = Alignment.Center,
-                            ) { TrackerGlyph(tracker.icon, tracker.category, tint = accent) }
+                            ) { TrackerGlyph(tracker.icon, tracker.category, tint = HeroMint) }
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     tracker.name,
@@ -135,18 +139,26 @@ fun TrackerDetail(
                                         if (tracker.archivedAt == null) R.string.tracker_current_period
                                         else R.string.tracker_archived_tracker,
                                     ),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = HeroMuted,
                                     style = MaterialTheme.typography.labelMedium,
                                 )
                             }
                         }
                         TrackerTimer(progress.elapsedSeconds, showSeconds)
                         active?.let {
-                            SoftText(stringResource(R.string.tracker_started_at, formattedTrackerDate(it.startedAt)))
+                            Text(
+                                stringResource(R.string.tracker_started_at, formattedTrackerDate(it.startedAt)),
+                                color = HeroMuted,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
                         }
-                        ProgressSummary(progress, tracker.targetAt, accent, hasMilestones = milestones.isNotEmpty())
+                        ProgressSummary(progress, tracker.targetAt, hasMilestones = milestones.isNotEmpty())
                         if (active != null) {
-                            OutlinedButton(onClick = { restartOpen = true }) {
+                            OutlinedButton(
+                                onClick = { restartOpen = true },
+                                border = BorderStroke(1.dp, HeroMint.copy(alpha = 0.55f)),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = HeroMint),
+                            ) {
                                 Text(stringResource(R.string.tracker_restart))
                             }
                         }
@@ -167,6 +179,9 @@ fun TrackerDetail(
                             currency = Currency.getInstance(currencyCode)
                         }.format(cost)
                         StatLine(stringResource(R.string.tracker_saved), amount)
+                    }
+                    statistics.savedTime?.let {
+                        StatLine(stringResource(R.string.tracker_saved_time), compactTrackerDuration(it.seconds))
                     }
                     val avoided = statistics.avoidedConsumption
                     if (avoided != null && tracker.consumptionUnit != null) {
@@ -279,7 +294,8 @@ private fun TrackerTimer(elapsedSeconds: Long, showSeconds: Boolean) {
     val values = if (showSeconds) listOf(day, hour, minute, second) else listOf(day, hour, minute)
     BoxWithConstraints(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = accessibilityText }) {
         val fontScale = LocalDensity.current.fontScale
-        val rows = if (maxWidth < 264.dp || fontScale > 1.42f || days >= 1000) values.chunked(2) else listOf(values)
+        val minSingleRowWidth = (if (days >= 100) 308.dp else 252.dp) * fontScale
+        val rows = if (maxWidth < minSingleRowWidth || days >= 1000) values.chunked(2) else listOf(values)
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             rows.forEach { rowValues ->
                 Row(
@@ -287,7 +303,12 @@ private fun TrackerTimer(elapsedSeconds: Long, showSeconds: Boolean) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     rowValues.forEach { value ->
-                        Column(Modifier.weight(1f)) {
+                        Column(
+                            Modifier.weight(1f)
+                                .background(HeroMuted.copy(alpha = 0.10f), MaterialTheme.shapes.small)
+                                .padding(horizontal = 3.dp, vertical = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
                             Text(
                                 value.digits,
                                 style = TextStyle(
@@ -301,7 +322,8 @@ private fun TrackerTimer(elapsedSeconds: Long, showSeconds: Boolean) {
                             Text(
                                 value.label,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = HeroMuted,
+                                textAlign = TextAlign.Center,
                             )
                         }
                     }
@@ -317,7 +339,6 @@ private data class CounterValue(val digits: String, val label: String)
 private fun ProgressSummary(
     progress: TrackerProgress,
     targetAt: Instant?,
-    accent: Color,
     hasMilestones: Boolean,
 ) {
     val locale = appLocale()
@@ -328,14 +349,12 @@ private fun ProgressSummary(
             label = stringResource(R.string.tracker_next_milestone),
             annotation = milestoneLabel(milestone),
             fraction = progress.milestoneFraction,
-            accent = accent,
         )
     } else if (hasMilestones) {
         ProgressLine(
             label = stringResource(R.string.tracker_all_milestones),
             annotation = percent.format(1),
             fraction = 1f,
-            accent = accent,
         )
     }
     val targetFraction = progress.targetFraction
@@ -344,19 +363,20 @@ private fun ProgressSummary(
             label = stringResource(R.string.tracker_goal_progress),
             annotation = percent.format(targetFraction),
             fraction = targetFraction,
-            accent = accent,
         )
-        SoftText(
+        Text(
             if (targetFraction >= 1f) stringResource(R.string.tracker_goal_reached)
             else stringResource(R.string.tracker_goal_date, formattedTrackerDate(targetAt)),
+            color = HeroMuted,
+            style = MaterialTheme.typography.bodySmall,
         )
     } else if (targetAt != null) {
-        SoftText(stringResource(R.string.tracker_goal_before_start))
+        Text(stringResource(R.string.tracker_goal_before_start), color = HeroMuted, style = MaterialTheme.typography.bodySmall)
     }
 }
 
 @Composable
-private fun ProgressLine(label: String, annotation: String, fraction: Float, accent: Color) {
+private fun ProgressLine(label: String, annotation: String, fraction: Float) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
             Modifier.fillMaxWidth(),
@@ -366,22 +386,22 @@ private fun ProgressLine(label: String, annotation: String, fraction: Float, acc
             Text(
                 label,
                 Modifier.weight(1f),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = HeroMuted,
                 style = MaterialTheme.typography.labelMedium,
             )
             Text(
                 annotation,
                 Modifier.weight(1f),
                 style = MaterialTheme.typography.labelLarge,
-                color = accent,
+                color = HeroMint,
                 textAlign = TextAlign.End,
             )
         }
         LinearProgressIndicator(
             progress = { fraction.coerceIn(0f, 1f) },
             modifier = Modifier.fillMaxWidth(),
-            color = accent,
-            trackColor = accent.copy(alpha = 0.14f),
+            color = HeroMint,
+            trackColor = HeroMint.copy(alpha = 0.17f),
             gapSize = 0.dp,
             drawStopIndicator = {},
         )
@@ -392,8 +412,9 @@ private fun ProgressLine(label: String, annotation: String, fraction: Float, acc
 private fun ItemGroup(title: String, content: @Composable () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
             Modifier.padding(16.dp),

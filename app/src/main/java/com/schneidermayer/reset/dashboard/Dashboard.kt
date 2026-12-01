@@ -1,8 +1,9 @@
 package com.schneidermayer.reset.dashboard
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +22,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -38,11 +41,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -60,11 +63,13 @@ import com.schneidermayer.reset.domain.TrackerRecord
 import com.schneidermayer.reset.domain.progress
 import com.schneidermayer.reset.tracker.TrackerGlyph
 import com.schneidermayer.reset.tracker.categoryLabel
+import com.schneidermayer.reset.tracker.compactTrackerDuration
 import com.schneidermayer.reset.tracker.milestoneLabel
-import com.schneidermayer.reset.tracker.trackerColor
+import com.schneidermayer.reset.tracker.trackerAccent
 import com.schneidermayer.reset.ui.HeroMint
 import com.schneidermayer.reset.ui.HeroMuted
 import com.schneidermayer.reset.ui.HeroSurface
+import com.schneidermayer.reset.ui.ResetHero
 import com.schneidermayer.reset.ui.appLocale
 import com.schneidermayer.reset.ui.compactElapsed
 import com.schneidermayer.reset.ui.elapsedLabel
@@ -81,6 +86,7 @@ fun Dashboard(
     settings: DisplaySettings,
     onOpen: (UUID) -> Unit,
     onReorder: (List<UUID>) -> Unit,
+    onAdd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val ids = records.map { it.tracker.id }
@@ -89,9 +95,9 @@ fun Dashboard(
     val byId = remember(records) { records.associateBy { it.tracker.id } }
     var dragged by remember { mutableStateOf<UUID?>(null) }
     var dragCenter by remember { mutableFloatStateOf(0f) }
+    val progressById = records.associate { it.tracker.id to it.progress(now) }
     val reached = records.sumOf { record ->
-        val elapsed = record.progress(now).elapsedSeconds
-        record.milestones.count { it.durationSeconds <= elapsed }
+        record.milestones.count { it.durationSeconds <= progressById.getValue(record.tracker.id).elapsedSeconds }
     }
 
     fun move(id: UUID, index: Int) {
@@ -139,7 +145,8 @@ fun Dashboard(
                 DashboardSummary(
                     records.size,
                     reached,
-                    records.take(3).map { it.progress(now).milestoneFraction },
+                    records.take(3).map { progressById.getValue(it.tracker.id).milestoneFraction },
+                    onAdd,
                 )
             }
             if (records.isNotEmpty()) {
@@ -150,8 +157,6 @@ fun Dashboard(
                         modifier = Modifier.padding(top = 10.dp, bottom = 1.dp).semantics { heading() },
                     )
                 }
-            } else {
-                item(key = "empty") { EmptyDashboard() }
             }
             itemsIndexed(order, key = { _, id -> id }) { index, id ->
                 val record = byId[id] ?: return@itemsIndexed
@@ -204,7 +209,7 @@ fun Dashboard(
                 } else null
                 TrackerCard(
                     record = record,
-                    progress = record.progress(now),
+                    progress = progressById.getValue(id),
                     settings = settings,
                     onOpen = { onOpen(id) },
                     dragHandle = handle,
@@ -224,71 +229,68 @@ fun Dashboard(
 }
 
 @Composable
-private fun DashboardSummary(active: Int, reached: Int, fractions: List<Float>) {
-    Surface(color = HeroSurface, contentColor = Color.White, shape = RoundedCornerShape(28.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 23.dp, vertical = 25.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                Text(
-                    stringResource(R.string.dashboard_heading),
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.fillMaxWidth().semantics { heading() },
-                )
-                Text(
-                    if (active == 0) stringResource(R.string.dashboard_first_steps)
-                    else pluralStringResource(R.plurals.active_tracker_count, active, active),
-                    color = HeroMuted,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                if (active > 0) {
+private fun DashboardSummary(active: Int, reached: Int, fractions: List<Float>, onAdd: () -> Unit) {
+    ResetHero {
+        Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        pluralStringResource(R.plurals.reached_milestone_count, reached, reached),
-                        color = HeroMint,
-                        style = MaterialTheme.typography.labelLarge,
+                        stringResource(if (active == 0) R.string.no_trackers else R.string.dashboard_heading),
+                        style = MaterialTheme.typography.headlineMedium,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(
+                        if (active == 0) stringResource(R.string.dashboard_first_steps)
+                        else pluralStringResource(R.plurals.active_tracker_count, active, active),
+                        color = HeroMuted,
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                 }
+                ProgressRings(fractions)
             }
-            ProgressRings(fractions)
+            if (active == 0) {
+                Button(
+                    onClick = onAdd,
+                    shape = MaterialTheme.shapes.medium,
+                    colors = ButtonDefaults.buttonColors(containerColor = HeroMint, contentColor = HeroSurface),
+                ) { Text(stringResource(R.string.add_tracker)) }
+            } else {
+                Text(
+                    pluralStringResource(R.plurals.reached_milestone_count, reached, reached),
+                    modifier = Modifier.background(HeroMint.copy(alpha = 0.13f), MaterialTheme.shapes.small)
+                        .padding(horizontal = 11.dp, vertical = 7.dp),
+                    color = HeroMint,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
         }
     }
 }
 
 @Composable
 private fun ProgressRings(fractions: List<Float>) {
-    Canvas(Modifier.size(71.dp)) {
-        val stroke = 5.dp.toPx()
-        repeat(3) { ring ->
-            val inset = stroke / 2 + ring * 9.dp.toPx()
-            val diameter = size.width - 2 * inset
-            val bounds = Size(diameter, diameter)
-            val offset = Offset(inset, inset)
-            drawArc(Color(0xFF3C514B), -90f, 360f, false, offset, bounds, style = Stroke(stroke))
-            val sweep = (fractions.getOrNull(ring) ?: 0f) * 360f
-            if (sweep > 0f) {
-                drawArc(HeroMint.copy(alpha = 1f - ring * 0.19f), -90f, sweep, false, offset, bounds,
-                    style = Stroke(stroke, cap = StrokeCap.Round))
+    Box(contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(96.dp)) {
+            val stroke = 4.dp.toPx()
+            repeat(3) { ring ->
+                val inset = stroke / 2 + ring * 9.dp.toPx()
+                val diameter = size.minDimension - 2 * inset
+                val bounds = Size(diameter, diameter)
+                val offset = center - Offset(diameter / 2, diameter / 2)
+                drawCircle(HeroMint.copy(alpha = 0.15f), radius = diameter / 2, style = Stroke(stroke))
+                val sweep = (fractions.getOrNull(ring) ?: 0f) * 360f
+                if (sweep > 0f) {
+                    drawArc(
+                        HeroMint.copy(alpha = 1f - ring * 0.18f), -90f, sweep, false, offset, bounds,
+                        style = Stroke(stroke, cap = StrokeCap.Round),
+                    )
+                }
             }
         }
-    }
-}
-
-@Composable
-private fun EmptyDashboard() {
-    Column(
-        modifier = Modifier.fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp))
-            .padding(23.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Text(stringResource(R.string.no_trackers), style = MaterialTheme.typography.titleMedium)
-        Text(
-            stringResource(R.string.no_trackers_description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Image(painterResource(R.drawable.reset_icon), null, Modifier.size(38.dp))
     }
 }
 
@@ -298,19 +300,21 @@ private fun TrackerCard(
     progress: TrackerProgress,
     settings: DisplaySettings,
     onOpen: () -> Unit,
-    dragHandle: Modifier?,
     modifier: Modifier,
+    dragHandle: Modifier?,
 ) {
     val tracker = record.tracker
-    val accent = trackerColor(tracker.color)
+    val category = categoryLabel(tracker.category)
+    val accent = trackerAccent(tracker.color)
     val locale = appLocale()
-    val shape = RoundedCornerShape(if (settings.compact) 18.dp else 24.dp)
+    val shape = if (settings.compact) MaterialTheme.shapes.medium else MaterialTheme.shapes.large
     val percentage = NumberFormat.getPercentInstance(locale)
     val gap = if (settings.compact) 7.dp else 13.dp
     Surface(
         onClick = onOpen,
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
@@ -319,14 +323,16 @@ private fun TrackerCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                 Box(
-                    Modifier.size(45.dp).clip(RoundedCornerShape(14.dp)).background(accent.copy(alpha = 0.18f)),
+                    Modifier.size(44.dp).background(accent.copy(alpha = 0.12f), MaterialTheme.shapes.small),
                     contentAlignment = Alignment.Center,
                 ) {
-                    TrackerGlyph(tracker.icon, tracker.category, Modifier.size(22.dp), MaterialTheme.colorScheme.onSurface)
+                    TrackerGlyph(tracker.icon, tracker.category, tint = accent)
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Text(tracker.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(categoryLabel(tracker.category), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (tracker.name != category) {
+                        Text(category, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
                 if (dragHandle != null) {
                     Box(dragHandle.size(48.dp), contentAlignment = Alignment.Center) {
@@ -371,20 +377,34 @@ private fun TrackerCard(
                     Text(stringResource(R.string.goal_progress, percentage.format(it)), style = MaterialTheme.typography.labelMedium)
                 }
             }
-            if (settings.estimates && (progress.savedMoney != null || progress.avoidedConsumption != null)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (settings.estimates && (progress.savedMoney != null || progress.savedTime != null || progress.avoidedConsumption != null)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     val money = progress.savedMoney
                     val currencyCode = tracker.currency
                     if (money != null && currencyCode != null) {
                         val currency = NumberFormat.getCurrencyInstance(locale).apply { currency = Currency.getInstance(currencyCode) }
-                        Text(stringResource(R.string.money_saved_short, currency.format(money)), style = MaterialTheme.typography.labelMedium)
+                        EstimateChip(stringResource(R.string.money_saved_short, currency.format(money)))
+                    }
+                    progress.savedTime?.let {
+                        EstimateChip(stringResource(R.string.time_saved_short, compactTrackerDuration(it.seconds)))
                     }
                     progress.avoidedConsumption?.let { consumption ->
                         val value = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 }.format(consumption)
-                        Text(stringResource(R.string.consumption_avoided_short, value, tracker.consumptionUnit.orEmpty()), style = MaterialTheme.typography.labelMedium)
+                        EstimateChip(stringResource(R.string.consumption_avoided_short, value, tracker.consumptionUnit.orEmpty()))
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun EstimateChip(label: String) {
+    Text(
+        label,
+        modifier = Modifier.background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.small)
+            .padding(horizontal = 9.dp, vertical = 5.dp),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSecondaryContainer,
+    )
 }

@@ -55,10 +55,12 @@
     <string name="tracker_estimates">Stime di consumo</string>
     <string name="tracker_estimates_help">Medie giornaliere facoltative per stimare il risparmio e il consumo evitato.</string>
     <string name="tracker_daily_cost">Costo al giorno</string>
+    <string name="tracker_daily_lost_time">Tempo perso al giorno (minuti)</string>
     <string name="tracker_currency">Codice valuta (es. EUR)</string>
     <string name="tracker_daily_use">Unità al giorno</string>
     <string name="tracker_use_unit">Unità (es. tazze)</string>
     <string name="tracker_bad_number">Inserisci un numero valido maggiore o uguale a zero.</string>
+    <string name="tracker_bad_lost_time">Inserisci una durata giornaliera compresa tra 0 e 1.440 minuti.</string>
     <string name="tracker_bad_currency">Inserisci un codice valuta valido di tre lettere.</string>
     <string name="tracker_bad_unit">Inserisci un’unità per la quantità giornaliera.</string>
     <string name="tracker_detail_edit">Modifica</string>
@@ -82,6 +84,8 @@
     <string name="tracker_longest">Periodo più lungo</string>
     <string name="tracker_total">Astinenza totale registrata</string>
     <string name="tracker_saved">Risparmio stimato</string>
+    <string name="tracker_saved_time">Tempo risparmiato stimato</string>
+    <string name="time_saved_short">%1$s di tempo risparmiato</string>
     <string name="tracker_avoided">Consumo evitato stimato</string>
     <string name="tracker_milestone_reached">Raggiunto</string>
     <string name="tracker_milestone_upcoming">In arrivo</string>

@@ -54,10 +54,12 @@
     <string name="tracker_estimates">Geschat gebruik</string>
     <string name="tracker_estimates_help">Optionele dagelijkse gemiddelden om je besparing en vermeden gebruik te schatten.</string>
     <string name="tracker_daily_cost">Kosten per dag</string>
+    <string name="tracker_daily_lost_time">Verloren tijd per dag (minuten)</string>
     <string name="tracker_currency">Valutacode (bijv. EUR)</string>
     <string name="tracker_daily_use">Eenheden per dag</string>
     <string name="tracker_use_unit">Eenheid (bijv. kopjes)</string>
     <string name="tracker_bad_number">Voer een geldig getal in van nul of hoger.</string>
+    <string name="tracker_bad_lost_time">Voer een dagelijkse tijd in tussen 0 en 1.440 minuten.</string>
     <string name="tracker_bad_currency">Voer een geldige valutacode van drie letters in.</string>
     <string name="tracker_bad_unit">Voer een eenheid in voor de dagelijkse hoeveelheid.</string>
     <string name="tracker_detail_edit">Bewerken</string>
@@ -81,6 +83,8 @@
     <string name="tracker_longest">Langste periode</string>
     <string name="tracker_total">Totale bijgehouden tijd zonder gebruik</string>
     <string name="tracker_saved">Geschatte besparing</string>
+    <string name="tracker_saved_time">Geschatte tijdsbesparing</string>
+    <string name="time_saved_short">%1$s aan tijd bespaard</string>
     <string name="tracker_avoided">Geschat vermeden gebruik</string>
     <string name="tracker_milestone_reached">Bereikt</string>
     <string name="tracker_milestone_upcoming">Komend</string>
