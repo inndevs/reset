@@ -4,9 +4,32 @@
 
 RESET is a native Android app for tracking abstinence across substances and habits. It works offline and stores trackers, sessions, and journal entries on the device.
 
-[**Download the signed APK**](https://github.com/inndevs/reset/releases/latest) · [Product website](https://inndevs.com/reset/) · Android 8.0+ · 20 languages
+[**Get it on Google Play**](https://play.google.com/store/apps/details?id=com.schneidermayer.reset) · [Signed APK](https://github.com/inndevs/reset/releases/latest) · [Product website](https://inndevs.com/reset/) · Android 8.0+ · 20 languages
 
-Open the APK on your Android device and follow the system installation prompts. Later GitHub releases signed with the same key can update this installation in place.
+<table>
+  <tr>
+    <td><img src="docs/screenshots/dashboard.png" width="270" alt="Dashboard with the next milestone and a live timer for each tracker"></td>
+    <td><img src="docs/screenshots/tracker.png" width="270" alt="Tracker with days, hours and minutes, the next milestone and goal progress"></td>
+    <td><img src="docs/screenshots/stages.png" width="270" alt="Recovery stages for body, brain and mind, each with its source"></td>
+  </tr>
+  <tr>
+    <td align="center">Dashboard</td>
+    <td align="center">Tracker</td>
+    <td align="center">Body, brain and mind</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/widgets.png" width="270" alt="Progress, overview and compact home screen widgets"></td>
+    <td><img src="docs/screenshots/statistics.png" width="270" alt="Statistics with sessions, restarts and estimated savings for each tracker"></td>
+    <td><img src="docs/screenshots/timeline.png" width="270" alt="Timeline of milestones, recovery stages and sessions"></td>
+  </tr>
+  <tr>
+    <td align="center">Widgets</td>
+    <td align="center">Statistics</td>
+    <td align="center">Timeline</td>
+  </tr>
+</table>
+
+Install RESET from Google Play. To install it without Google Play, download the APK from the latest GitHub release, open it on your Android device, and follow the system installation prompts. Later GitHub releases signed with the same key can update an APK installation in place.
 
 ## Using RESET
 
