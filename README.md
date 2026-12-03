@@ -11,9 +11,10 @@ Open the APK on your Android device and follow the system installation prompts. 
 ## Using RESET
 
 - Add independent trackers for predefined categories or custom habits. Set a start date and time, an optional goal, and your own milestones.
-- View all active trackers on the dashboard. Press and hold a tracker’s handle to reorder it. Compact view, seconds, and estimates are available in Settings.
+- View all active trackers on the dashboard, which shows the milestone that is due next. Press and hold a tracker’s handle to reorder it. Compact view, seconds, and estimates are available in Settings.
+- Open a tracker to see what research describes for body, brain, and mind at each stage after stopping. Every entry names its source and links to it. The stages are general findings, not medical advice.
 - Start a new session from a tracker’s details. The previous session and any note remain in the history. Archived trackers can be restored from Settings.
-- Add a compact, progress, or overview widget from the Android launcher. Widget timers run in the launcher. Android schedules updates for progress indicators.
+- Add a compact, progress, or overview widget from the Android launcher and resize it. Each widget fits its layout to the space it has: the progress widget adds the next milestone and the latest stage as it grows, and the overview switches to two columns when that shows more trackers. Widget timers run in the launcher. RESET refreshes progress at each new day, milestone, and stage.
 - Export or restore a JSON backup in Settings, or download session history as CSV. An import replaces the local tracker data. Exported files may contain sensitive information. Keep them somewhere private.
 
 The app does not request Internet access. There is no account, advertising, or subscription. RESET includes an alcohol withdrawal safety notice with a source link. You can find the [privacy policy](https://inndevs.com/reset/#privacy) under Settings → Data and privacy.

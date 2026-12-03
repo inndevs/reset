@@ -86,10 +86,7 @@
     <string name="tracker_saved_time">Примерная экономия времени</string>
     <string name="time_saved_short">%1$s сэкономленного времени</string>
     <string name="tracker_avoided">Примерное сокращение потребления</string>
-    <string name="tracker_milestone_reached">Пройден</string>
     <string name="tracker_milestone_upcoming">Впереди</string>
-    <string name="tracker_milestone_reached_at">Пройден %1$s</string>
-    <string name="tracker_milestone_due_at">Ожидается %1$s</string>
     <string name="tracker_history">История</string>
     <string name="tracker_history_empty">Здесь появятся завершённые периоды.</string>
     <string name="tracker_history_range">%1$s – %2$s</string>

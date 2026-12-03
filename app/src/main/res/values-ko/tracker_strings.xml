@@ -87,10 +87,7 @@
     <string name="tracker_saved_time">절약한 시간 추정치</string>
     <string name="time_saved_short">시간 %1$s 절약</string>
     <string name="tracker_avoided">예상 절감량</string>
-    <string name="tracker_milestone_reached">달성</string>
     <string name="tracker_milestone_upcoming">예정</string>
-    <string name="tracker_milestone_reached_at">%1$s에 달성</string>
-    <string name="tracker_milestone_due_at">%1$s에 달성 예정</string>
     <string name="tracker_history">기록</string>
     <string name="tracker_history_empty">완료한 기간은 여기에 표시돼요.</string>
     <string name="tracker_history_range">%1$s ~ %2$s</string>

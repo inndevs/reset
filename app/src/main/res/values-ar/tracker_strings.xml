@@ -86,10 +86,7 @@
     <string name="tracker_saved_time">الوقت الذي وفّرته (تقديريًا)</string>
     <string name="time_saved_short">وفّرت %1$s من وقتك</string>
     <string name="tracker_avoided">الاستخدام المتجنَّب تقديريًا</string>
-    <string name="tracker_milestone_reached">تحقّقت</string>
     <string name="tracker_milestone_upcoming">قادمة</string>
-    <string name="tracker_milestone_reached_at">تحقّقت في %1$s</string>
-    <string name="tracker_milestone_due_at">الموعد المتوقّع %1$s</string>
     <string name="tracker_history">السجل</string>
     <string name="tracker_history_empty">ستظهر هنا الفترات المكتملة.</string>
     <string name="tracker_history_range">%1$s – %2$s</string>

@@ -8,13 +8,13 @@
     <string name="dashboard_first_steps">अपने लिए मायने रखने वाले बदलावों पर नज़र रखें।</string>
     <string name="your_trackers">आपके ट्रैकर</string>
     <string name="no_trackers">एक ट्रैकर से शुरुआत करें</string>
-    <string name="no_trackers_description">कोई आदत चुनें और बताएं कि आपने कब शुरुआत की। आप कभी भी और ट्रैकर जोड़ सकते हैं।</string>
     <string name="all_milestones_done">सभी पड़ाव पूरे हुए</string>
     <string name="next_milestone_short">अगला · %1$s</string>
     <string name="goal_progress">लक्ष्य · %1$s</string>
     <string name="money_saved_short">%1$s की बचत</string>
     <string name="consumption_avoided_short">%1$s %2$s का इस्तेमाल टाला</string>
     <string name="elapsed_compact">%1$d दिन %2$02d घं %3$02d मि</string>
+    <string name="elapsed_compact_hours">%1$d घं %2$02d मि</string>
     <string name="elapsed_with_seconds">%1$s %2$02d से</string>
     <string name="reorder_trackers">ट्रैकर का क्रम बदलें। खींचने के लिए दबाकर रखें।</string>
     <string name="move_up">ऊपर ले जाएँ</string>

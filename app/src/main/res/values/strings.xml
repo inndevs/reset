@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name" translatable="false">RESET</string>
+    <string name="app_version" translatable="false">RESET %1$s</string>
     <string name="tab_dashboard">Dashboard</string>
     <string name="tab_statistics">Statistics</string>
     <string name="tab_timeline">Timeline</string>
@@ -9,13 +10,13 @@
     <string name="dashboard_first_steps">Track the changes that matter to you.</string>
     <string name="your_trackers">Your trackers</string>
     <string name="no_trackers">Start with one tracker</string>
-    <string name="no_trackers_description">Choose a habit and when you started. You can add more trackers anytime.</string>
     <string name="all_milestones_done">All milestones reached</string>
     <string name="next_milestone_short">Next · %1$s</string>
     <string name="goal_progress">Goal · %1$s</string>
     <string name="money_saved_short">%1$s saved</string>
     <string name="consumption_avoided_short">%1$s %2$s avoided</string>
     <string name="elapsed_compact">%1$d d %2$02d h %3$02d m</string>
+    <string name="elapsed_compact_hours">%1$d h %2$02d m</string>
     <string name="elapsed_with_seconds">%1$s %2$02d s</string>
     <string name="reorder_trackers">Reorder tracker. Touch and hold to drag.</string>
     <string name="move_up">Move up</string>

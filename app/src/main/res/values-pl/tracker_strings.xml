@@ -86,10 +86,7 @@
     <string name="tracker_saved_time">Szacowany zaoszczędzony czas</string>
     <string name="time_saved_short">%1$s oszczędności czasu</string>
     <string name="tracker_avoided">Szacowana ilość, której udało się uniknąć</string>
-    <string name="tracker_milestone_reached">Osiągnięty</string>
     <string name="tracker_milestone_upcoming">Nadchodzący</string>
-    <string name="tracker_milestone_reached_at">Osiągnięto %1$s</string>
-    <string name="tracker_milestone_due_at">Przewidywana data: %1$s</string>
     <string name="tracker_history">Historia</string>
     <string name="tracker_history_empty">Tutaj pojawią się zakończone okresy.</string>
     <string name="tracker_history_range">%1$s – %2$s</string>

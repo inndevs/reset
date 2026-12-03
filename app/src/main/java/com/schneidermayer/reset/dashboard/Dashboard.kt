@@ -1,5 +1,7 @@
 package com.schneidermayer.reset.dashboard
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -55,16 +58,25 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.schneidermayer.reset.DisplaySettings
 import com.schneidermayer.reset.R
+import com.schneidermayer.reset.domain.Milestone
+import com.schneidermayer.reset.domain.RecoveryStage
 import com.schneidermayer.reset.domain.TrackerProgress
 import com.schneidermayer.reset.domain.TrackerRecord
 import com.schneidermayer.reset.domain.progress
+import com.schneidermayer.reset.domain.recoveryProgress
+import com.schneidermayer.reset.tracker.Glyph
 import com.schneidermayer.reset.tracker.TrackerGlyph
+import com.schneidermayer.reset.tracker.areaColor
+import com.schneidermayer.reset.tracker.areaSymbol
 import com.schneidermayer.reset.tracker.categoryLabel
 import com.schneidermayer.reset.tracker.compactTrackerDuration
 import com.schneidermayer.reset.tracker.milestoneLabel
+import com.schneidermayer.reset.tracker.recoveryTitle
+import com.schneidermayer.reset.tracker.timeLeft
 import com.schneidermayer.reset.tracker.trackerAccent
 import com.schneidermayer.reset.ui.HeroMint
 import com.schneidermayer.reset.ui.HeroMuted
@@ -99,6 +111,11 @@ fun Dashboard(
     val reached = records.sumOf { record ->
         record.milestones.count { it.durationSeconds <= progressById.getValue(record.tracker.id).elapsedSeconds }
     }
+
+    val nextUp = records.mapNotNull { record ->
+        val progress = progressById.getValue(record.tracker.id)
+        progress.nextMilestone?.let { NextUp(record, it, it.durationSeconds - progress.elapsedSeconds, progress.milestoneFraction) }
+    }.minByOrNull { it.remainingSeconds }
 
     fun move(id: UUID, index: Int) {
         if (index !in order.indices || order[index] == id) return
@@ -142,12 +159,7 @@ fun Dashboard(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "summary") {
-                DashboardSummary(
-                    records.size,
-                    reached,
-                    records.take(3).map { progressById.getValue(it.tracker.id).milestoneFraction },
-                    onAdd,
-                )
+                DashboardSummary(records.size, reached, nextUp, onAdd, onOpen)
             }
             if (records.isNotEmpty()) {
                 item(key = "heading") {
@@ -228,28 +240,66 @@ fun Dashboard(
     }
 }
 
+private data class NextUp(
+    val record: TrackerRecord,
+    val milestone: Milestone,
+    val remainingSeconds: Long,
+    val fraction: Float,
+)
+
 @Composable
-private fun DashboardSummary(active: Int, reached: Int, fractions: List<Float>, onAdd: () -> Unit) {
-    ResetHero {
-        Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+private fun DashboardSummary(active: Int, reached: Int, nextUp: NextUp?, onAdd: () -> Unit, onOpen: (UUID) -> Unit) {
+    ResetHero(onClick = nextUp?.let { { onOpen(it.record.tracker.id) } }) {
+        Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        stringResource(if (active == 0) R.string.no_trackers else R.string.dashboard_heading),
-                        style = MaterialTheme.typography.headlineMedium,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                    Text(
-                        if (active == 0) stringResource(R.string.dashboard_first_steps)
-                        else pluralStringResource(R.plurals.active_tracker_count, active, active),
-                        color = HeroMuted,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (nextUp != null) {
+                        Text(
+                            stringResource(R.string.next_up).uppercase(appLocale()),
+                            color = HeroMint,
+                            style = MaterialTheme.typography.labelMedium,
+                            letterSpacing = 1.2.sp,
+                        )
+                        Text(
+                            nextUp.record.tracker.name,
+                            style = MaterialTheme.typography.headlineMedium,
+                            modifier = Modifier.semantics { heading() },
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            stringResource(
+                                R.string.recovery_stage_label,
+                                milestoneLabel(nextUp.milestone),
+                                timeLeft(nextUp.remainingSeconds),
+                            ),
+                            color = HeroMuted,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    } else {
+                        Text(
+                            stringResource(if (active == 0) R.string.no_trackers else R.string.dashboard_heading),
+                            style = MaterialTheme.typography.headlineMedium,
+                            modifier = Modifier.semantics { heading() },
+                        )
+                        Text(
+                            stringResource(if (active == 0) R.string.dashboard_first_steps else R.string.all_milestones_done),
+                            color = HeroMuted,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
-                ProgressRings(fractions)
+                HeroRing(if (active == 0) 0f else nextUp?.fraction ?: 1f) {
+                    if (nextUp != null) {
+                        val tracker = nextUp.record.tracker
+                        TrackerGlyph(tracker.icon, tracker.category, Modifier.size(34.dp), tint = HeroMint)
+                    } else {
+                        Image(painterResource(R.drawable.reset_icon), null, Modifier.size(38.dp))
+                    }
+                }
             }
             if (active == 0) {
                 Button(
@@ -258,39 +308,44 @@ private fun DashboardSummary(active: Int, reached: Int, fractions: List<Float>, 
                     colors = ButtonDefaults.buttonColors(containerColor = HeroMint, contentColor = HeroSurface),
                 ) { Text(stringResource(R.string.add_tracker)) }
             } else {
-                Text(
-                    pluralStringResource(R.plurals.reached_milestone_count, reached, reached),
-                    modifier = Modifier.background(HeroMint.copy(alpha = 0.13f), MaterialTheme.shapes.small)
-                        .padding(horizontal = 11.dp, vertical = 7.dp),
-                    color = HeroMint,
-                    style = MaterialTheme.typography.labelLarge,
-                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HeroPill(pluralStringResource(R.plurals.active_tracker_count, active, active))
+                    HeroPill(pluralStringResource(R.plurals.reached_milestone_count, reached, reached))
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ProgressRings(fractions: List<Float>) {
+private fun HeroPill(label: String) {
+    Text(
+        label,
+        modifier = Modifier.background(HeroMint.copy(alpha = 0.13f), MaterialTheme.shapes.small)
+            .padding(horizontal = 11.dp, vertical = 7.dp),
+        color = HeroMint,
+        style = MaterialTheme.typography.labelLarge,
+    )
+}
+
+/** Progress toward the milestone that is due first, with that tracker's icon in the middle. */
+@Composable
+private fun HeroRing(fraction: Float, content: @Composable () -> Unit) {
+    val sweep by animateFloatAsState(fraction.coerceIn(0f, 1f), tween(700), label = "hero ring")
     Box(contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(96.dp)) {
-            val stroke = 4.dp.toPx()
-            repeat(3) { ring ->
-                val inset = stroke / 2 + ring * 9.dp.toPx()
-                val diameter = size.minDimension - 2 * inset
-                val bounds = Size(diameter, diameter)
-                val offset = center - Offset(diameter / 2, diameter / 2)
-                drawCircle(HeroMint.copy(alpha = 0.15f), radius = diameter / 2, style = Stroke(stroke))
-                val sweep = (fractions.getOrNull(ring) ?: 0f) * 360f
-                if (sweep > 0f) {
-                    drawArc(
-                        HeroMint.copy(alpha = 1f - ring * 0.18f), -90f, sweep, false, offset, bounds,
-                        style = Stroke(stroke, cap = StrokeCap.Round),
-                    )
-                }
+        Canvas(Modifier.size(92.dp)) {
+            val stroke = 8.dp.toPx()
+            val diameter = size.minDimension - stroke
+            val offset = Offset(stroke / 2, stroke / 2)
+            drawArc(HeroMint.copy(alpha = 0.16f), 0f, 360f, false, offset, Size(diameter, diameter), style = Stroke(stroke))
+            if (sweep > 0f) {
+                drawArc(
+                    HeroMint, -90f, sweep * 360f, false, offset, Size(diameter, diameter),
+                    style = Stroke(stroke, cap = StrokeCap.Round),
+                )
             }
         }
-        Image(painterResource(R.drawable.reset_icon), null, Modifier.size(38.dp))
+        content()
     }
 }
 
@@ -353,9 +408,10 @@ private fun TrackerCard(
                     modifier = Modifier.semantics { contentDescription = spokenTime },
                 )
             }
+            val fraction by animateFloatAsState(progress.milestoneFraction, tween(600), label = "milestone")
             LinearProgressIndicator(
-                progress = { progress.milestoneFraction },
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)),
+                progress = { fraction },
+                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(10.dp)),
                 color = accent,
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                 gapSize = 0.dp,
@@ -377,24 +433,42 @@ private fun TrackerCard(
                     Text(stringResource(R.string.goal_progress, percentage.format(it)), style = MaterialTheme.typography.labelMedium)
                 }
             }
-            if (settings.estimates && (progress.savedMoney != null || progress.savedTime != null || progress.avoidedConsumption != null)) {
+            val stage = recoveryProgress(tracker.category, progress.elapsedSeconds).latest
+            val estimates = settings.estimates &&
+                (progress.savedMoney != null || progress.savedTime != null || progress.avoidedConsumption != null)
+            if (stage != null || estimates) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (stage != null) StageChip(stage)
                     val money = progress.savedMoney
                     val currencyCode = tracker.currency
-                    if (money != null && currencyCode != null) {
+                    if (estimates && money != null && currencyCode != null) {
                         val currency = NumberFormat.getCurrencyInstance(locale).apply { currency = Currency.getInstance(currencyCode) }
                         EstimateChip(stringResource(R.string.money_saved_short, currency.format(money)))
                     }
-                    progress.savedTime?.let {
+                    if (estimates) progress.savedTime?.let {
                         EstimateChip(stringResource(R.string.time_saved_short, compactTrackerDuration(it.seconds)))
                     }
-                    progress.avoidedConsumption?.let { consumption ->
+                    if (estimates) progress.avoidedConsumption?.let { consumption ->
                         val value = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 }.format(consumption)
                         EstimateChip(stringResource(R.string.consumption_avoided_short, value, tracker.consumptionUnit.orEmpty()))
                     }
                 }
             }
         }
+    }
+}
+
+/** The latest body, brain or mind stage this tracker has reached. */
+@Composable
+private fun StageChip(stage: RecoveryStage) {
+    val color = areaColor(stage.area)
+    Row(
+        Modifier.background(color.copy(alpha = 0.12f), MaterialTheme.shapes.small).padding(horizontal = 9.dp, vertical = 5.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Glyph(areaSymbol(stage.area), Modifier.size(14.dp), color)
+        Text(stringResource(recoveryTitle(stage)), style = MaterialTheme.typography.labelMedium, color = color)
     }
 }
 

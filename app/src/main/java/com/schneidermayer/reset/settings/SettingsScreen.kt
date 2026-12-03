@@ -46,6 +46,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import com.schneidermayer.reset.DisplaySettings
 import com.schneidermayer.reset.R
@@ -167,6 +170,21 @@ fun SettingsScreen(
                             }
                         }
                     }
+                }
+            }
+            item(key = "version") {
+                val context = LocalContext.current
+                val version = remember {
+                    runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
+                }
+                if (version != null) {
+                    Text(
+                        stringResource(R.string.app_version, version),
+                        Modifier.fillMaxWidth().padding(top = 10.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium,
+                        textAlign = TextAlign.Center,
+                    )
                 }
             }
         }

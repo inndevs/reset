@@ -9,13 +9,13 @@
     <string name="dashboard_first_steps">Theo dõi những thay đổi có ý nghĩa với bạn.</string>
     <string name="your_trackers">Bộ theo dõi của bạn</string>
     <string name="no_trackers">Hãy bắt đầu với một bộ theo dõi</string>
-    <string name="no_trackers_description">Chọn thói quen và thời điểm bắt đầu. Bạn có thể thêm bộ theo dõi bất cứ lúc nào.</string>
     <string name="all_milestones_done">Đã đạt tất cả cột mốc</string>
     <string name="next_milestone_short">Tiếp theo · %1$s</string>
     <string name="goal_progress">Mục tiêu · %1$s</string>
     <string name="money_saved_short">Đã tiết kiệm %1$s</string>
     <string name="consumption_avoided_short">Đã tránh dùng %1$s %2$s</string>
     <string name="elapsed_compact">%1$d ng %2$02d g %3$02d ph</string>
+    <string name="elapsed_compact_hours">%1$d g %2$02d ph</string>
     <string name="elapsed_with_seconds">%1$s %2$02d gi</string>
     <string name="reorder_trackers">Chạm giữ rồi kéo để đổi thứ tự bộ theo dõi.</string>
     <string name="move_up">Chuyển lên</string>

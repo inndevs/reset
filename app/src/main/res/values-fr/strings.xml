@@ -9,13 +9,13 @@
     <string name="dashboard_first_steps">Suivez les changements qui comptent pour vous.</string>
     <string name="your_trackers">Vos suivis</string>
     <string name="no_trackers">Commencez par un suivi</string>
-    <string name="no_trackers_description">Choisissez une habitude et indiquez quand vous avez commencé. Vous pourrez ajouter d’autres suivis à tout moment.</string>
     <string name="all_milestones_done">Tous les jalons atteints</string>
     <string name="next_milestone_short">Suivant · %1$s</string>
     <string name="goal_progress">Objectif · %1$s</string>
     <string name="money_saved_short">%1$s économisés</string>
     <string name="consumption_avoided_short">Consommation évitée · %1$s %2$s</string>
     <string name="elapsed_compact">%1$d j %2$02d h %3$02d min</string>
+    <string name="elapsed_compact_hours">%1$d h %2$02d min</string>
     <string name="elapsed_with_seconds">%1$s %2$02d s</string>
     <string name="reorder_trackers">Réorganisez le suivi. Appuyez longuement pour le déplacer.</string>
     <string name="move_up">Déplacer vers le haut</string>

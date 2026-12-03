@@ -2,6 +2,7 @@ package com.schneidermayer.reset.insights
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +25,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -45,12 +47,19 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.schneidermayer.reset.R
+import com.schneidermayer.reset.domain.RecoveryStage
 import com.schneidermayer.reset.domain.StatisticsPeriod
 import com.schneidermayer.reset.domain.TrackerRecord
+import com.schneidermayer.reset.domain.recoveryStages
 import com.schneidermayer.reset.domain.statistics
+import com.schneidermayer.reset.tracker.Glyph
 import com.schneidermayer.reset.tracker.TrackerGlyph
+import com.schneidermayer.reset.tracker.areaColor
+import com.schneidermayer.reset.tracker.areaLabel
+import com.schneidermayer.reset.tracker.areaSymbol
 import com.schneidermayer.reset.tracker.compactTrackerDuration
 import com.schneidermayer.reset.tracker.milestoneLabel
+import com.schneidermayer.reset.tracker.recoveryTitle
 import com.schneidermayer.reset.tracker.trackerAccent
 import com.schneidermayer.reset.ui.appLocale
 import com.schneidermayer.reset.ui.compactElapsed
@@ -58,6 +67,7 @@ import com.schneidermayer.reset.ui.elapsedLabel
 import com.schneidermayer.reset.ui.localDate
 import java.text.NumberFormat
 import java.time.Instant
+import java.time.ZoneId
 import java.util.Currency
 import java.util.UUID
 
@@ -175,7 +185,7 @@ private fun StatRow(label: Int, value: String) {
     }
 }
 
-private enum class EventType { START, RESTART, MILESTONE, JOURNAL }
+private enum class EventType { START, RESTART, MILESTONE, RECOVERY, JOURNAL }
 
 private data class TimelineEvent(
     val key: String,
@@ -185,6 +195,7 @@ private data class TimelineEvent(
     val note: String? = null,
     val milestone: com.schneidermayer.reset.domain.Milestone? = null,
     val journalId: UUID? = null,
+    val stage: RecoveryStage? = null,
 )
 
 private fun timeline(records: List<TrackerRecord>, now: Instant): List<TimelineEvent> = buildList {
@@ -201,6 +212,12 @@ private fun timeline(records: List<TrackerRecord>, now: Instant): List<TimelineE
                 add(TimelineEvent(
                     "milestone/${session.id}/${milestone.id}", session.startedAt.plusSeconds(milestone.durationSeconds),
                     record, EventType.MILESTONE, milestone = milestone,
+                ))
+            }
+            recoveryStages(record.tracker.category).filter { it.afterSeconds <= elapsed }.forEach { stage ->
+                add(TimelineEvent(
+                    "recovery/${session.id}/${stage.name}", session.startedAt.plusSeconds(stage.afterSeconds),
+                    record, EventType.RECOVERY, stage = stage,
                 ))
             }
         }
@@ -225,7 +242,11 @@ fun TimelineScreen(
     val relevant = remember(records, selected) {
         if (selected.isEmpty()) records else records.filter { it.tracker.id.toString() == selected }
     }
-    val events = remember(relevant, now) { timeline(relevant, now) }
+    val zone = ZoneId.systemDefault()
+    // Events appear when a milestone is reached; a minute of delay keeps the list from rebuilding every second.
+    val days = remember(relevant, now.epochSecond / 60, zone) {
+        timeline(relevant, now).groupBy { it.at.atZone(zone).toLocalDate() }.toList()
+    }
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             Modifier.widthIn(max = 740.dp).fillMaxSize(),
@@ -242,46 +263,30 @@ fun TimelineScreen(
                 }
                 TextButton(onClick = { showJournal = true }) { Text(stringResource(R.string.add_journal)) }
             }
-            if (events.isEmpty()) item { EmptyInsight(R.string.timeline_empty) }
-            items(events, key = { it.key }) { event ->
-                val title = when (event.type) {
-                    EventType.START -> stringResource(R.string.event_start)
-                    EventType.RESTART -> stringResource(R.string.event_restart)
-                    EventType.JOURNAL -> stringResource(R.string.journal_entry)
-                    EventType.MILESTONE -> stringResource(R.string.event_milestone, milestoneLabel(requireNotNull(event.milestone)))
-                }
-                val icon = when (event.type) {
-                    EventType.START -> Icons.Default.DateRange
-                    EventType.RESTART -> Icons.Default.Refresh
-                    EventType.MILESTONE -> Icons.Default.Check
-                    EventType.JOURNAL -> Icons.Default.Edit
-                }
-                Surface(
-                    onClick = { onOpen(event.record.tracker.id) },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        val accent = trackerAccent(event.record.tracker.color)
-                        Box(
-                            Modifier.size(40.dp).background(accent.copy(alpha = 0.12f), MaterialTheme.shapes.small),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(icon, null, Modifier.size(20.dp), tint = accent)
-                        }
-                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(event.record.tracker.name, color = accent, style = MaterialTheme.typography.labelMedium)
-                            Text(title, style = MaterialTheme.typography.titleMedium)
-                            Text(localDate(event.at), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                            event.note?.takeIf(String::isNotBlank)?.let {
-                                Text(it, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium)
-                            }
-                            event.journalId?.let { id ->
-                                TextButton(onClick = { pendingDelete = id.toString() }) {
-                                    Text(stringResource(R.string.delete_journal))
+            if (days.isEmpty()) item { EmptyInsight(R.string.timeline_empty) }
+            items(days, key = { it.first.toEpochDay() }) { (_, events) ->
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text(
+                        localDate(events.first().at),
+                        Modifier.padding(start = 4.dp, top = 5.dp).semantics { heading() },
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    ) {
+                        Column {
+                            events.forEachIndexed { index, event ->
+                                if (index > 0) {
+                                    HorizontalDivider(
+                                        Modifier.padding(start = 64.dp),
+                                        color = MaterialTheme.colorScheme.outlineVariant,
+                                    )
                                 }
+                                TimelineRow(event, onOpen = { onOpen(event.record.tracker.id) }) { pendingDelete = it.toString() }
                             }
                         }
                     }
@@ -307,6 +312,55 @@ fun TimelineScreen(
             },
             dismissButton = { TextButton(onClick = { pendingDelete = "" }) { Text(stringResource(R.string.cancel)) } },
         )
+    }
+}
+
+@Composable
+private fun TimelineRow(event: TimelineEvent, onOpen: () -> Unit, onDelete: (UUID) -> Unit) {
+    val stage = event.stage
+    val accent = if (stage != null) areaColor(stage.area) else trackerAccent(event.record.tracker.color)
+    val title = when (event.type) {
+        EventType.START -> stringResource(R.string.event_start)
+        EventType.RESTART -> stringResource(R.string.event_restart)
+        EventType.JOURNAL -> stringResource(R.string.journal_entry)
+        EventType.MILESTONE -> stringResource(R.string.event_milestone, milestoneLabel(requireNotNull(event.milestone)))
+        EventType.RECOVERY -> stringResource(recoveryTitle(requireNotNull(stage)))
+    }
+    val context = event.record.tracker.name.let { name ->
+        if (stage != null) stringResource(R.string.recovery_stage_label, name, areaLabel(stage.area)) else name
+    }
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(horizontal = 14.dp, vertical = 11.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            Modifier.size(38.dp).background(accent.copy(alpha = 0.12f), MaterialTheme.shapes.small),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (stage != null) {
+                Glyph(areaSymbol(stage.area), Modifier.size(20.dp), accent)
+            } else {
+                val icon = when (event.type) {
+                    EventType.RESTART -> Icons.Default.Refresh
+                    EventType.MILESTONE -> Icons.Default.Check
+                    EventType.JOURNAL -> Icons.Default.Edit
+                    else -> Icons.Default.DateRange
+                }
+                Icon(icon, null, Modifier.size(20.dp), tint = accent)
+            }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(context, color = accent, style = MaterialTheme.typography.labelMedium)
+            event.note?.takeIf(String::isNotBlank)?.let {
+                Text(it, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium)
+            }
+            event.journalId?.let { id ->
+                TextButton(onClick = { onDelete(id) }, contentPadding = PaddingValues(0.dp)) {
+                    Text(stringResource(R.string.delete_journal))
+                }
+            }
+        }
     }
 }
 

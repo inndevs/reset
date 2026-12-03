@@ -34,7 +34,8 @@ fun compactElapsed(totalSeconds: Long, showSeconds: Boolean = false): String {
     val days = seconds / 86_400
     val hours = seconds % 86_400 / 3_600
     val minutes = seconds % 3_600 / 60
-    val base = stringResource(R.string.elapsed_compact, days, hours, minutes)
+    val base = if (days > 0) stringResource(R.string.elapsed_compact, days, hours, minutes)
+    else stringResource(R.string.elapsed_compact_hours, hours, minutes)
     return if (showSeconds) stringResource(R.string.elapsed_with_seconds, base, seconds % 60) else base
 }
 

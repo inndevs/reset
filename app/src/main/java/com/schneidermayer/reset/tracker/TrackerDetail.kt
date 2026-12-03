@@ -6,10 +6,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -17,15 +21,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -42,7 +42,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -59,10 +59,10 @@ import com.schneidermayer.reset.R
 import com.schneidermayer.reset.domain.AbstinenceSession
 import com.schneidermayer.reset.domain.Category
 import com.schneidermayer.reset.domain.SECONDS_PER_DAY
-import com.schneidermayer.reset.domain.Milestone
 import com.schneidermayer.reset.domain.TrackerProgress
 import com.schneidermayer.reset.domain.TrackerRecord
 import com.schneidermayer.reset.domain.progress
+import com.schneidermayer.reset.domain.recoveryStages
 import com.schneidermayer.reset.domain.statistics
 import com.schneidermayer.reset.ui.HeroMint
 import com.schneidermayer.reset.ui.HeroMuted
@@ -168,45 +168,47 @@ fun TrackerDetail(
             if (tracker.category == Category.ALCOHOL) {
                 item(key = "withdrawal") { AlcoholWithdrawalNotice() }
             }
+            if (active != null && recoveryStages(tracker.category).isNotEmpty()) {
+                item(key = "recovery") { RecoveryCard(tracker.category, progress.elapsedSeconds) }
+            }
+            item(key = "milestones") {
+                MilestoneCard(milestones, progress, active?.startedAt, accent)
+            }
             item(key = "records") {
-                ItemGroup(stringResource(R.string.tracker_records)) {
-                    StatLine(stringResource(R.string.tracker_longest), compactTrackerDuration(statistics.longestSeconds))
-                    StatLine(stringResource(R.string.tracker_total), compactTrackerDuration(statistics.totalSeconds))
+                val tiles = buildList {
+                    add(stringResource(R.string.tracker_longest) to compactTrackerDuration(statistics.longestSeconds))
+                    add(stringResource(R.string.tracker_total) to compactTrackerDuration(statistics.totalSeconds))
                     val cost = statistics.savedMoney
                     val currencyCode = tracker.currency
                     if (cost != null && currencyCode != null) {
                         val amount = NumberFormat.getCurrencyInstance(locale).apply {
                             currency = Currency.getInstance(currencyCode)
                         }.format(cost)
-                        StatLine(stringResource(R.string.tracker_saved), amount)
+                        add(stringResource(R.string.tracker_saved) to amount)
                     }
                     statistics.savedTime?.let {
-                        StatLine(stringResource(R.string.tracker_saved_time), compactTrackerDuration(it.seconds))
+                        add(stringResource(R.string.tracker_saved_time) to compactTrackerDuration(it.seconds))
                     }
                     val avoided = statistics.avoidedConsumption
                     if (avoided != null && tracker.consumptionUnit != null) {
                         val amount = NumberFormat.getNumberInstance(locale).apply {
                             maximumFractionDigits = 1
                         }.format(avoided)
-                        StatLine(stringResource(R.string.tracker_avoided), amount + " " + tracker.consumptionUnit)
+                        add(stringResource(R.string.tracker_avoided) to amount + " " + tracker.consumptionUnit)
                     }
                 }
-            }
-            item(key = "milestone_heading") {
-                SectionLabel(stringResource(R.string.tracker_milestones))
-            }
-            if (milestones.isEmpty()) {
-                item(key = "no_milestones") { SoftText(stringResource(R.string.tracker_milestone_none)) }
-            }
-            items(milestones, key = { "milestone-" + it.id }) { milestone ->
-                val reached = progress.elapsedSeconds >= milestone.durationSeconds
-                MilestoneTimelineEntry(
-                    milestone = milestone,
-                    reached = reached,
-                    target = progress.nextMilestone?.id == milestone.id,
-                    expectedAt = active?.let { runCatching { it.startedAt.plusSeconds(milestone.durationSeconds) }.getOrNull() },
-                    accent = accent,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SectionLabel(stringResource(R.string.tracker_records))
+                    tiles.chunked(2).forEach { row ->
+                        Row(
+                            Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            row.forEach { (label, value) -> StatTile(label, value, Modifier.weight(1f).fillMaxHeight()) }
+                            if (row.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
             }
             item(key = "history_heading") {
                 SectionLabel(stringResource(R.string.tracker_history))
@@ -347,7 +349,11 @@ private fun ProgressSummary(
     if (milestone != null) {
         ProgressLine(
             label = stringResource(R.string.tracker_next_milestone),
-            annotation = milestoneLabel(milestone),
+            annotation = stringResource(
+                R.string.recovery_stage_label,
+                milestoneLabel(milestone),
+                timeLeft(milestone.durationSeconds - progress.elapsedSeconds),
+            ),
             fraction = progress.milestoneFraction,
         )
     } else if (hasMilestones) {
@@ -385,7 +391,6 @@ private fun ProgressLine(label: String, annotation: String, fraction: Float) {
         ) {
             Text(
                 label,
-                Modifier.weight(1f),
                 color = HeroMuted,
                 style = MaterialTheme.typography.labelMedium,
             )
@@ -399,7 +404,7 @@ private fun ProgressLine(label: String, annotation: String, fraction: Float) {
         }
         LinearProgressIndicator(
             progress = { fraction.coerceIn(0f, 1f) },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(6.dp)),
             color = HeroMint,
             trackColor = HeroMint.copy(alpha = 0.17f),
             gapSize = 0.dp,
@@ -427,77 +432,16 @@ private fun ItemGroup(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun StatLine(label: String, value: String) {
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            label,
-            Modifier.weight(1f),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        Text(value, style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"))
-    }
-}
-
-@Composable
-private fun MilestoneTimelineEntry(
-    milestone: Milestone,
-    reached: Boolean,
-    target: Boolean,
-    expectedAt: Instant?,
-    accent: Color,
-) {
-    var expanded by rememberSaveable(milestone.id.toString()) { mutableStateOf(false) }
+private fun StatTile(label: String, value: String, modifier: Modifier = Modifier) {
     Surface(
-        onClick = { expanded = !expanded },
-        modifier = Modifier.fillMaxWidth(),
-        color = if (target) accent.copy(alpha = 0.09f) else MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(18.dp),
+        modifier = modifier,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Row(
-            Modifier.heightIn(min = 58.dp).padding(horizontal = 14.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                Modifier.size(30.dp).background(
-                    if (reached || target) accent.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceContainerHigh,
-                    CircleShape,
-                ),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (reached) {
-                    Icon(Icons.Default.Check, null, Modifier.size(16.dp), tint = accent)
-                } else {
-                    val dotColor = if (target) accent else MaterialTheme.colorScheme.outline
-                    Box(Modifier.size(6.dp).background(dotColor, CircleShape))
-                }
-            }
-            Column(Modifier.weight(1f)) {
-                Text(milestoneLabel(milestone), style = MaterialTheme.typography.titleSmall)
-                if (expanded && expectedAt != null) {
-                    val label = if (reached) R.string.tracker_milestone_reached_at else R.string.tracker_milestone_due_at
-                    SoftText(stringResource(label, formattedTrackerDate(expectedAt)))
-                } else {
-                    val label = when {
-                        reached -> R.string.tracker_milestone_reached
-                        target -> R.string.tracker_next_milestone
-                        else -> R.string.tracker_milestone_upcoming
-                    }
-                    SoftText(stringResource(label))
-                }
-            }
-            if (expectedAt != null) {
-                Text(
-                    if (expanded) "−" else "+",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.titleMedium,
-                )
-            }
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(value, style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"))
+            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
     }
 }

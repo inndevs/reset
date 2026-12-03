@@ -4,7 +4,7 @@
     <color name="widget_foreground">#172A23</color>
     <color name="widget_secondary">#465950</color>
     <color name="widget_accent">#126752</color>
-    <color name="widget_track">#DBE8DE</color>
+    <color name="widget_track">#CDDDD1</color>
     <color name="widget_border">#D9E3D7</color>
     <color name="widget_row">#EEF1E8</color>
     <color name="widget_feature_start">#FCFAF2</color>

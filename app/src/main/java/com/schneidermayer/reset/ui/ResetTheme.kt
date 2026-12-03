@@ -103,15 +103,11 @@ fun ResetTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
 }
 
 @Composable
-fun ResetHero(content: @Composable () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = HeroSurface,
-        contentColor = HeroInk,
-        shape = MaterialTheme.shapes.extraLarge,
-    ) {
-        Box(
-            Modifier.background(Brush.linearGradient(listOf(Color(0xFF173B31), HeroSurface, Color(0xFF244C3D)))),
-        ) { content() }
-    }
+fun ResetHero(onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
+    val gradient = Brush.linearGradient(listOf(Color(0xFF173B31), HeroSurface, Color(0xFF244C3D)))
+    val body: @Composable () -> Unit = { Box(Modifier.background(gradient)) { content() } }
+    val modifier = Modifier.fillMaxWidth()
+    val shape = MaterialTheme.shapes.extraLarge
+    if (onClick != null) Surface(onClick, modifier, color = HeroSurface, contentColor = HeroInk, shape = shape, content = body)
+    else Surface(modifier, color = HeroSurface, contentColor = HeroInk, shape = shape, content = body)
 }

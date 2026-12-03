@@ -112,6 +112,23 @@ fun TrackerRecord.statistics(
     )
 }
 
+/**
+ * Seconds until this tracker next shows something new without user input: another
+ * elapsed day, the end of a day's first hour (widgets write that hour out), a
+ * milestone, or a recovery stage. Null when no session is running.
+ */
+fun TrackerRecord.secondsUntilNextStep(now: Instant): Long? {
+    val start = activeSession?.startedAt ?: return null
+    if (start > now) return Duration.between(now, start).seconds + 1
+    val elapsed = Duration.between(start, now).seconds
+    val day = elapsed / SECONDS_PER_DAY * SECONDS_PER_DAY
+    val nextDay = day + SECONDS_PER_DAY
+    val firstHour = (day + SECONDS_PER_HOUR).takeIf { it > elapsed }
+    val nextMilestone = milestones.filter { it.durationSeconds > elapsed }.minOfOrNull { it.durationSeconds }
+    val nextStage = recoveryProgress(tracker.category, elapsed).next?.afterSeconds
+    return listOfNotNull(nextDay, firstHour, nextMilestone, nextStage).min() - elapsed
+}
+
 private fun StatisticsPeriod.cutoff(now: Instant, zone: ZoneId): Instant? {
     val local = now.atZone(zone)
     return when (this) {

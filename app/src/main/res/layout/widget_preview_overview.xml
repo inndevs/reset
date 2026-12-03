@@ -36,18 +36,18 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="24dp"
+        android:layout_height="28dp"
         android:background="@drawable/widget_row"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="8dp">
 
         <ImageView
-            android:layout_width="7dp"
-            android:layout_height="7dp"
-            android:layout_marginEnd="5dp"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginEnd="7dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/widget_accent_dot" />
+            android:src="@drawable/widget_preview_ring" />
 
         <TextView
             android:layout_width="0dp"
@@ -74,7 +74,7 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="24dp"
+        android:layout_height="28dp"
         android:layout_marginTop="3dp"
         android:background="@drawable/widget_row"
         android:gravity="center_vertical"
@@ -82,11 +82,11 @@
         android:paddingHorizontal="8dp">
 
         <ImageView
-            android:layout_width="7dp"
-            android:layout_height="7dp"
-            android:layout_marginEnd="5dp"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginEnd="7dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/widget_accent_dot"
+            android:src="@drawable/widget_preview_ring"
             android:tint="@color/widget_preview_alt_accent" />
 
         <TextView

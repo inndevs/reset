@@ -87,10 +87,7 @@
     <string name="tracker_saved_time">Gain de temps estimé</string>
     <string name="time_saved_short">%1$s de temps gagné</string>
     <string name="tracker_avoided">Consommation évitée estimée</string>
-    <string name="tracker_milestone_reached">Atteint</string>
     <string name="tracker_milestone_upcoming">À venir</string>
-    <string name="tracker_milestone_reached_at">Atteint le %1$s</string>
-    <string name="tracker_milestone_due_at">Prévu le %1$s</string>
     <string name="tracker_history">Historique</string>
     <string name="tracker_history_empty">Les périodes terminées s’afficheront ici.</string>
     <string name="tracker_history_range">%1$s – %2$s</string>

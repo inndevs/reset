@@ -8,13 +8,13 @@
     <string name="dashboard_first_steps">Senin için önemli değişiklikleri takip et.</string>
     <string name="your_trackers">Sayaçların</string>
     <string name="no_trackers">Bir sayaçla başla</string>
-    <string name="no_trackers_description">Bir alışkanlık ve başlangıç zamanını seç. İstediğin zaman yeni sayaç ekleyebilirsin.</string>
     <string name="all_milestones_done">Tüm dönüm noktalarına ulaşıldı</string>
     <string name="next_milestone_short">Sıradaki · %1$s</string>
     <string name="goal_progress">Hedef · %1$s</string>
     <string name="money_saved_short">%1$s tasarruf</string>
     <string name="consumption_avoided_short">%1$s %2$s kullanılmadı</string>
     <string name="elapsed_compact">%1$d g %2$02d sa %3$02d dk</string>
+    <string name="elapsed_compact_hours">%1$d sa %2$02d dk</string>
     <string name="elapsed_with_seconds">%1$s %2$02d sn</string>
     <string name="reorder_trackers">Sayacı yeniden sırala. Sürüklemek için dokunup basılı tut.</string>
     <string name="move_up">Yukarı taşı</string>

@@ -86,10 +86,7 @@
     <string name="tracker_saved_time">Geschätzte Zeitersparnis</string>
     <string name="time_saved_short">%1$s Zeit gespart</string>
     <string name="tracker_avoided">Geschätzter vermiedener Konsum</string>
-    <string name="tracker_milestone_reached">Erreicht</string>
     <string name="tracker_milestone_upcoming">Bevorstehend</string>
-    <string name="tracker_milestone_reached_at">Erreicht am %1$s</string>
-    <string name="tracker_milestone_due_at">Voraussichtlich am %1$s</string>
     <string name="tracker_history">Verlauf</string>
     <string name="tracker_history_empty">Abgeschlossene Phasen erscheinen hier.</string>
     <string name="tracker_history_range">%1$s – %2$s</string>

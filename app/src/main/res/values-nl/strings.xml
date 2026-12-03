@@ -8,13 +8,13 @@
     <string name="dashboard_first_steps">Volg de veranderingen die voor jou belangrijk zijn.</string>
     <string name="your_trackers">Je tellers</string>
     <string name="no_trackers">Begin met één teller</string>
-    <string name="no_trackers_description">Kies een gewoonte en stel in wanneer je bent begonnen. Je kunt altijd meer tellers toevoegen.</string>
     <string name="all_milestones_done">Alle mijlpalen bereikt</string>
     <string name="next_milestone_short">Volgende · %1$s</string>
     <string name="goal_progress">Doel · %1$s</string>
     <string name="money_saved_short">%1$s bespaard</string>
     <string name="consumption_avoided_short">%1$s %2$s vermeden</string>
     <string name="elapsed_compact">%1$d d %2$02d u %3$02d m</string>
+    <string name="elapsed_compact_hours">%1$d u %2$02d m</string>
     <string name="elapsed_with_seconds">%1$s %2$02d s</string>
     <string name="reorder_trackers">Teller verplaatsen. Houd ingedrukt om te slepen.</string>
     <string name="move_up">Omhoog verplaatsen</string>
