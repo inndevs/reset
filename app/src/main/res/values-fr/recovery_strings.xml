@@ -47,8 +47,12 @@
     <string name="recovery_nicotine_lungs_text" formatted="false">Entre 3 et 9 mois, la toux et l’essoufflement diminuent, la fonction pulmonaire s’améliorant d’environ 10 %.</string>
     <string name="recovery_nicotine_heart_title">Risque cardiaque divisé par deux</string>
     <string name="recovery_nicotine_heart_text">Votre risque de crise cardiaque est désormais deux fois moins élevé que celui d’une personne qui fume.</string>
+    <string name="recovery_nicotine_stroke_title">Le risque d’AVC diminue</string>
+    <string name="recovery_nicotine_stroke_text">Entre 5 et 15 ans après l’arrêt, votre risque d’accident vasculaire cérébral (AVC) redescend au niveau de celui d’une personne qui n’a jamais fumé.</string>
     <string name="recovery_nicotine_lung_cancer_title">Risque de cancer du poumon divisé par deux</string>
     <string name="recovery_nicotine_lung_cancer_text">Votre risque de mourir d’un cancer du poumon est désormais deux fois moins élevé que celui d’une personne qui fume.</string>
+    <string name="recovery_nicotine_cancers_title">Moins de risque d’autres cancers</string>
+    <string name="recovery_nicotine_cancers_text">Votre risque de cancer de la bouche, de la gorge, de l’œsophage, de la vessie, du col de l’utérus et du pancréas a diminué.</string>
     <string name="recovery_nicotine_heart_normal_title">Risque cardiaque revenu à la normale</string>
     <string name="recovery_nicotine_heart_normal_text">Votre risque de crise cardiaque est désormais le même que celui d’une personne qui n’a jamais fumé.</string>
     <string name="recovery_alcohol_onset_title">Le sevrage peut commencer</string>
@@ -65,22 +69,42 @@
     <string name="recovery_alcohol_liver_text">Le foie gras causé par l’alcool (stéatose hépatique) peut généralement se résorber si vous arrêtez de boire. Cela peut prendre des mois.</string>
     <string name="recovery_alcohol_cortex_title">Le cortex récupère</string>
     <string name="recovery_alcohol_cortex_text">Chez des personnes présentant un trouble de l’usage de l’alcool, le cortex cérébral s’est épaissi dans la plupart des régions mesurées au cours d’environ sept mois sans alcool.</string>
+    <string name="recovery_alcohol_cognition_title">La réflexion récupère</string>
+    <string name="recovery_alcohol_cognition_text">Une revue de 62 études a montré que les effets de la dépendance à l’alcool sur la mémoire, l’attention et d’autres capacités de réflexion s’étaient en grande partie estompés après un an sans alcool.</string>
     <string name="recovery_alcohol_cancer_title">Le risque de cancer diminue</string>
     <string name="recovery_alcohol_cancer_text">Dans les études examinées par l’agence de l’OMS pour la recherche sur le cancer, le risque de cancer de la bouche et de l’œsophage était plus faible à partir d’environ cinq ans après l’arrêt, et encore plus faible après 15 à 20 ans.</string>
     <string name="recovery_cannabis_onset_title">Le sevrage peut commencer</string>
     <string name="recovery_cannabis_onset_text">En cas de consommation régulière, des symptômes de sevrage tels que l’irritabilité, l’agitation, un mauvais sommeil et une baisse de l’appétit apparaissent habituellement dans les 24 à 48 heures.</string>
     <string name="recovery_cannabis_receptors_start_title">Les récepteurs commencent à récupérer</string>
     <string name="recovery_cannabis_receptors_start_text">Dans une petite étude d’imagerie cérébrale, les récepteurs cannabinoïdes (CB1) ont commencé à se rétablir après seulement deux jours sans cannabis.</string>
+    <string name="recovery_cannabis_thinking_title">Les idées s’éclaircissent</string>
+    <string name="recovery_cannabis_thinking_text">Dans 69 études menées auprès d’adolescents et de jeunes adultes, l’effet d’une consommation fréquente de cannabis sur les capacités de réflexion était faible, et n’était plus mesurable dans les études qui exigeaient plus de 72 heures sans cannabis.</string>
     <string name="recovery_cannabis_peak_title">Le pic du sevrage passe</string>
     <string name="recovery_cannabis_peak_text">La plupart des symptômes de sevrage atteignent leur pic entre le 2e et le 6e jour.</string>
     <string name="recovery_cannabis_memory_title">La mémoire s’améliore</string>
     <string name="recovery_cannabis_memory_text">Dans une étude menée auprès de jeunes consommateurs réguliers, la capacité à apprendre et à retenir de nouvelles informations s’est améliorée après une semaine sans cannabis.</string>
     <string name="recovery_cannabis_physical_title">Les symptômes physiques s’apaisent</string>
     <string name="recovery_cannabis_physical_text">Dans une étude menée auprès de gros consommateurs, les effets physiques du sevrage, tels que la baisse de l’appétit, les maux de ventre et les tremblements, ont duré pour la plupart de 4 à 14 jours.</string>
+    <string name="recovery_cannabis_sleep_adjusts_title">Le sommeil s’ajuste encore</string>
+    <string name="recovery_cannabis_sleep_adjusts_text">Dans une étude en laboratoire du sommeil menée auprès de gros consommateurs, le sommeil est devenu plus court et plus fragmenté au cours des deux premières semaines sans cannabis. Les troubles du sommeil font souvent partie du sevrage.</string>
     <string name="recovery_cannabis_eases_title">Le sevrage s’atténue</string>
     <string name="recovery_cannabis_eases_text">La plupart des symptômes de sevrage s’atténuent en deux à trois semaines environ. Après une consommation importante, certains peuvent durer plus longtemps.</string>
+    <string name="recovery_cannabis_working_memory_title">La mémoire de travail s’améliore</string>
+    <string name="recovery_cannabis_working_memory_text">Dans une petite étude menée auprès d’adolescents consommateurs, l’apprentissage de listes de mots s’est amélioré après deux semaines sans cannabis, et la mémoire de travail verbale après trois. La précision aux tâches d’attention restait en retrait.</string>
+    <string name="recovery_cannabis_coordination_title">La coordination s’améliore</string>
+    <string name="recovery_cannabis_coordination_text">Dans une étude menée auprès de consommateurs quotidiens, les performances aux tâches de poursuite et d’attention divisée se sont améliorées au cours de trois semaines sans cannabis, sans avoir encore rattrapé celles du groupe de comparaison.</string>
+    <string name="recovery_cannabis_cognition_title">Pas d’effet cognitif durable</string>
+    <string name="recovery_cannabis_cognition_text">Une revue de 13 études n’a trouvé aucun effet mesurable sur les capacités de réflexion chez les personnes testées après au moins 25 jours sans cannabis.</string>
     <string name="recovery_cannabis_receptors_title">Récepteurs revenus à la normale</string>
     <string name="recovery_cannabis_receptors_text">Dans de petites études d’imagerie cérébrale, les taux de récepteurs CB1 étaient revenus à ceux des non-consommateurs au bout d’environ quatre semaines.</string>
+    <string name="recovery_cannabis_sleep_mood_title">Sommeil et humeur s’améliorent</string>
+    <string name="recovery_cannabis_sleep_mood_text">Dans une étude menée auprès d’adolescents consommateurs, la baisse de moral et le mauvais sommeil s’étaient atténués au terme de 28 jours sans cannabis.</string>
+    <string name="recovery_cannabis_anxiety_title">Moins d’anxiété et de déprime</string>
+    <string name="recovery_cannabis_anxiety_text">Dans un essai thérapeutique de 12 semaines mené auprès de 302 adultes, l’anxiété, la dépression et la qualité du sommeil se sont améliorées chez ceux qui ont réduit leur consommation de cannabis.</string>
+    <string name="recovery_cannabis_lungs_title">Toux et sifflements s’atténuent</string>
+    <string name="recovery_cannabis_lungs_text">Dans une étude qui a suivi 1 037 jeunes adultes pendant 20 ans, la toux matinale, les glaires et la respiration sifflante sont revenues au niveau des non-consommateurs après une réduction ou un arrêt du cannabis.</string>
+    <string name="recovery_cannabis_hippocampus_title">L’hippocampe récupère</string>
+    <string name="recovery_cannabis_hippocampus_text">Dans une étude d’imagerie cérébrale, des consommateurs de longue date ayant arrêté depuis 29 mois en moyenne avaient un hippocampe, une région essentielle à la mémoire, de taille similaire à celui de personnes n’ayant jamais consommé de cannabis.</string>
     <string name="recovery_caffeine_onset_title">Le sevrage peut commencer</string>
     <string name="recovery_caffeine_onset_text">Les maux de tête, la fatigue et les difficultés de concentration apparaissent habituellement 12 à 24 heures après la dernière prise de caféine.</string>
     <string name="recovery_caffeine_sleep_title">Une nuit sans caféine</string>
@@ -97,6 +121,8 @@
     <string name="recovery_sugar_metabolic_text">Dans une étude menée auprès d’enfants atteints d’obésité et de syndrome métabolique, remplacer la majeure partie des sucres ajoutés par de l’amidon pendant 9 jours a fait baisser la tension artérielle diastolique, les lipides sanguins et le taux d’insuline, sans réduire les calories.</string>
     <string name="recovery_sugar_blood_title">Tension et lipides sanguins</string>
     <string name="recovery_sugar_blood_text">Dans des essais, manger moins de sucre s’est traduit par une baisse des lipides sanguins. Dans les essais de huit semaines ou plus, la tension artérielle était également plus basse.</string>
+    <string name="recovery_sugar_liver_title">La graisse du foie diminue</string>
+    <string name="recovery_sugar_liver_text" formatted="false">Dans un essai mené auprès de garçons adolescents atteints de stéatose hépatique (maladie du foie gras), huit semaines d’un régime très pauvre en sucres libres ont fait passer la graisse du foie de 25 % à 17 %.</string>
     <string name="recovery_sugar_sweetness_title">Le goût sucré s’intensifie</string>
     <string name="recovery_sugar_sweetness_text" formatted="false">Dans un petit essai, des personnes suivant un régime réduit en sucre ont jugé des crèmes dessert peu sucrées plus sucrées dès le deuxième mois, et environ 40 % plus sucrées au troisième.</string>
     <string name="recovery_sugar_cravings_title">Les envies s’atténuent</string>

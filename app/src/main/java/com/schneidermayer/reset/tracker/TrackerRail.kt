@@ -48,6 +48,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.schneidermayer.reset.R
@@ -62,7 +63,7 @@ import java.time.Instant
 
 internal enum class RailState { REACHED, NEXT, UPCOMING }
 
-private val railMarker = 26.dp
+private val railMarker = 32.dp
 private const val COLLAPSED_ROWS = 3
 
 /** A card that holds one vertical timeline. */
@@ -121,23 +122,27 @@ internal fun RailRow(
             }
         },
     ) {
+        // Colour marks what is reached or due next. Later steps stay quiet until their turn.
         val marker = Modifier.size(railMarker)
         when (state) {
-            RailState.REACHED -> Box(marker.background(accent.copy(alpha = 0.16f), CircleShape), Alignment.Center) {
-                if (symbol != null) Glyph(symbol, Modifier.size(15.dp), accent)
-                else Icon(Icons.Default.Check, null, Modifier.size(15.dp), tint = accent)
+            RailState.REACHED -> Box(marker.background(accent.copy(alpha = 0.15f), CircleShape), Alignment.Center) {
+                if (symbol != null) Glyph(symbol, Modifier.size(19.dp), accent)
+                else Icon(Icons.Default.Check, null, Modifier.size(17.dp), tint = accent)
             }
-            RailState.NEXT -> Box(marker.border(2.dp, accent, CircleShape), Alignment.Center) {
-                if (symbol != null) Glyph(symbol, Modifier.size(14.dp), accent)
-                else Box(Modifier.size(8.dp).background(accent, CircleShape))
+            RailState.NEXT -> Box(
+                marker.background(accent.copy(alpha = 0.07f), CircleShape).border(1.5.dp, accent, CircleShape),
+                Alignment.Center,
+            ) {
+                if (symbol != null) Glyph(symbol, Modifier.size(19.dp), accent)
+                else Box(Modifier.size(9.dp).background(accent, CircleShape))
             }
-            RailState.UPCOMING -> Box(marker.border(1.5.dp, scheme.outlineVariant, CircleShape), Alignment.Center) {
-                if (symbol != null) Glyph(symbol, Modifier.size(14.dp), scheme.onSurfaceVariant)
-                else Box(Modifier.size(6.dp).background(scheme.outline, CircleShape))
+            RailState.UPCOMING -> Box(marker.background(scheme.surfaceContainerHigh, CircleShape), Alignment.Center) {
+                if (symbol != null) Glyph(symbol, Modifier.size(19.dp), scheme.outline)
+                else Box(Modifier.size(7.dp).background(scheme.outline, CircleShape))
             }
         }
         Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f).padding(top = 3.dp, bottom = if (last) 0.dp else 14.dp), content = content)
+        Column(Modifier.weight(1f).padding(top = 6.dp, bottom = if (last) 0.dp else 18.dp), content = content)
     }
 }
 
@@ -284,7 +289,7 @@ private fun StageRow(stage: RecoveryStage, state: RailState, elapsedSeconds: Lon
             Text(
                 stringResource(R.string.recovery_stage_label, stageTime(stage.afterSeconds), areaLabel(stage.area)),
                 Modifier.weight(1f),
-                color = color,
+                color = if (state == RailState.UPCOMING) scheme.onSurfaceVariant else color,
                 style = MaterialTheme.typography.labelMedium,
             )
             if (state == RailState.NEXT) {
@@ -307,14 +312,14 @@ private fun StageRow(stage: RecoveryStage, state: RailState, elapsedSeconds: Lon
             style = MaterialTheme.typography.bodySmall,
             color = scheme.onSurfaceVariant,
         )
+        // The citation stays one tap away without competing with the finding itself.
         Text(
             stringResource(R.string.recovery_source, stage.source.label),
-            Modifier.padding(top = 2.dp)
-                .clip(MaterialTheme.shapes.small)
+            Modifier.clip(MaterialTheme.shapes.small)
                 .clickable(role = Role.Button) { runCatching { uriHandler.openUri(stage.source.url) } }
                 .padding(vertical = 4.dp),
-            style = MaterialTheme.typography.labelSmall,
-            color = scheme.primary,
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Normal),
+            color = scheme.outline,
         )
         if (state == RailState.NEXT) {
             val from = previous?.afterSeconds ?: 0L

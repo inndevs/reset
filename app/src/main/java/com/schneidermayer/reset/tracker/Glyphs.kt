@@ -29,6 +29,8 @@ internal fun categoryIcon(category: Category): String = categoryIcons[category.o
 internal fun trackerSymbol(icon: String, category: Category): String =
     icon.takeIf { it in categoryIcons } ?: categoryIcon(category)
 
+private val timelineSymbols = setOf("body", "brain", "mind", "start", "restart", "milestone", "journal")
+
 internal fun areaSymbol(area: RecoveryArea): String = when (area) {
     RecoveryArea.BODY -> "body"
     RecoveryArea.BRAIN -> "brain"
@@ -100,7 +102,8 @@ internal class GlyphPen {
         left = x
         top = y
         stroke.color = color
-        stroke.strokeWidth = 1.65f * scale
+        // Timeline symbols are shown small, so they get a slightly heavier line.
+        stroke.strokeWidth = (if (symbol in timelineSymbols) 1.85f else 1.65f) * scale
         fill.color = color
         when (symbol) {
             "nicotine" -> {
@@ -179,39 +182,70 @@ internal class GlyphPen {
                 dot(16f, 8f, 1f)
                 dot(16f, 16f, 1f)
             }
-            "body" -> {
-                path {
-                    move(12f, 20f)
-                    curve(5.5f, 15.5f, 3f, 12f, 3f, 8.8f)
-                    curve(3f, 6f, 5.1f, 4.2f, 7.5f, 4.2f)
-                    curve(9.4f, 4.2f, 11f, 5.2f, 12f, 6.8f)
-                    curve(13f, 5.2f, 14.6f, 4.2f, 16.5f, 4.2f)
-                    curve(18.9f, 4.2f, 21f, 6f, 21f, 8.8f)
-                    curve(21f, 12f, 18.5f, 15.5f, 12f, 20f)
-                }
-                path { move(6.2f, 11.5f); to(9.6f, 11.5f); to(11f, 9f); to(13f, 14f); to(14.4f, 11.5f); to(17.8f, 11.5f) }
+            "body" -> path {
+                move(12f, 20.2f)
+                curve(6f, 16f, 3.2f, 12.6f, 3.2f, 9f)
+                curve(3.2f, 6.3f, 5.3f, 4.4f, 7.7f, 4.4f)
+                curve(9.5f, 4.4f, 11.1f, 5.4f, 12f, 7f)
+                curve(12.9f, 5.4f, 14.5f, 4.4f, 16.3f, 4.4f)
+                curve(18.7f, 4.4f, 20.8f, 6.3f, 20.8f, 9f)
+                curve(20.8f, 12.6f, 18f, 16f, 12f, 20.2f)
+                close()
             }
             "brain" -> {
-                path {
-                    move(12f, 5.6f)
-                    curve(11f, 3.6f, 7.6f, 3.7f, 7.2f, 6.3f)
-                    curve(4.6f, 6.5f, 3.6f, 9.4f, 5.2f, 11f)
-                    curve(3.4f, 12.6f, 4.2f, 15.7f, 6.8f, 15.9f)
-                    curve(7f, 18.8f, 10.8f, 19.6f, 12f, 17.6f)
-                    curve(13.2f, 19.6f, 17f, 18.8f, 17.2f, 15.9f)
-                    curve(19.8f, 15.7f, 20.6f, 12.6f, 18.8f, 11f)
-                    curve(20.4f, 9.4f, 19.4f, 6.5f, 16.8f, 6.3f)
-                    curve(16.4f, 3.7f, 13f, 3.6f, 12f, 5.6f)
+                // One hemisphere, drawn again mirrored around the centre line.
+                for (side in floatArrayOf(1f, -1f)) {
+                    fun x(value: Float) = 12f - side * (12f - value)
+                    path {
+                        move(12f, 6f)
+                        curve(x(12f), 4.6f, x(10.9f), 3.8f, x(9.6f), 3.8f)
+                        curve(x(8f), 3.8f, x(6.8f), 5f, x(6.9f), 6.6f)
+                        curve(x(5.2f), 6.9f, x(4f), 8.4f, x(4f), 10.1f)
+                        curve(x(4f), 10.9f, x(4.3f), 11.6f, x(4.7f), 12.2f)
+                        curve(x(4.3f), 12.8f, x(4f), 13.5f, x(4f), 14.3f)
+                        curve(x(4f), 16f, x(5.3f), 17.5f, x(7f), 17.7f)
+                        curve(x(7.2f), 19.1f, x(8.4f), 20.2f, x(9.8f), 20.2f)
+                        curve(x(11f), 20.2f, x(12f), 19.3f, 12f, 18f)
+                        close()
+                    }
+                    path { move(x(4.7f), 12.2f); curve(x(5.6f), 12.9f, x(6.6f), 13.1f, x(7.6f), 12.9f) }
                 }
-                line(12f, 5.6f, 12f, 17.6f)
-                path { move(12f, 9.4f); curve(10.6f, 9.4f, 9.6f, 10.2f, 9.2f, 11.4f) }
-                path { move(12f, 13.4f); curve(13.4f, 13.4f, 14.4f, 12.6f, 14.8f, 11.4f) }
             }
             "mind" -> {
-                ring(12f, 12f, 8.6f)
-                dot(9f, 10f, 1.05f)
-                dot(15f, 10f, 1.05f)
-                path { move(8.4f, 13.8f); curve(9.8f, 16.6f, 14.2f, 16.6f, 15.6f, 13.8f) }
+                ring(12f, 12f, 8.8f)
+                dot(9f, 10f, 1.25f)
+                dot(15f, 10f, 1.25f)
+                path { move(8.2f, 14f); curve(9.6f, 16.6f, 14.4f, 16.6f, 15.8f, 14f) }
+            }
+            "start" -> {
+                line(6f, 21f, 6f, 4.2f)
+                path {
+                    move(6f, 5.2f)
+                    curve(9f, 3.6f, 11.4f, 6.6f, 14.4f, 5.6f)
+                    curve(15.9f, 5.1f, 17f, 4.7f, 18.6f, 4.9f)
+                    to(18.6f, 13.1f)
+                    curve(17f, 12.9f, 15.9f, 13.3f, 14.4f, 13.8f)
+                    curve(11.4f, 14.8f, 9f, 11.8f, 6f, 13.4f)
+                }
+            }
+            "restart" -> {
+                arc(12f, 12f, 7.6f, 0f, 304.5f)
+                path { move(16.6f, 2.4f); to(16.6f, 6.1f); to(12.9f, 6.1f) }
+            }
+            "milestone" -> path {
+                move(12f, 3.6f); to(14.55f, 8.9f); to(20.3f, 9.7f); to(16.1f, 13.75f); to(17.15f, 19.5f)
+                to(12f, 16.75f); to(6.85f, 19.5f); to(7.9f, 13.75f); to(3.7f, 9.7f); to(9.45f, 8.9f)
+                close()
+            }
+            "journal" -> {
+                path {
+                    move(4.8f, 19.2f); to(5.7f, 15.3f); to(15.9f, 5.1f)
+                    curve(16.7f, 4.3f, 18f, 4.3f, 18.8f, 5.1f)
+                    curve(19.7f, 6f, 19.7f, 7.3f, 18.9f, 8.1f)
+                    to(8.7f, 18.3f)
+                    close()
+                }
+                line(14.2f, 6.8f, 17.2f, 9.8f)
             }
             else -> {
                 ring(12f, 12f, 8f)
@@ -231,6 +265,10 @@ internal class GlyphPen {
     )
 
     private fun ring(x: Float, y: Float, radius: Float) = canvas.drawCircle(px(x), py(y), radius * scale, stroke)
+
+    private fun arc(x: Float, y: Float, radius: Float, start: Float, sweep: Float) = canvas.drawArc(
+        px(x - radius), py(y - radius), px(x + radius), py(y + radius), start, sweep, false, stroke,
+    )
 
     private fun dot(x: Float, y: Float, radius: Float) = canvas.drawCircle(px(x), py(y), radius * scale, fill)
 

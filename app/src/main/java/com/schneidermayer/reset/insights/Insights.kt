@@ -17,16 +17,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -282,7 +277,7 @@ fun TimelineScreen(
                             events.forEachIndexed { index, event ->
                                 if (index > 0) {
                                     HorizontalDivider(
-                                        Modifier.padding(start = 64.dp),
+                                        Modifier.padding(start = 66.dp),
                                         color = MaterialTheme.colorScheme.outlineVariant,
                                     )
                                 }
@@ -333,25 +328,21 @@ private fun TimelineRow(event: TimelineEvent, onOpen: () -> Unit, onDelete: (UUI
         Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(horizontal = 14.dp, vertical = 11.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(
-            Modifier.size(38.dp).background(accent.copy(alpha = 0.12f), MaterialTheme.shapes.small),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (stage != null) {
-                Glyph(areaSymbol(stage.area), Modifier.size(20.dp), accent)
-            } else {
-                val icon = when (event.type) {
-                    EventType.RESTART -> Icons.Default.Refresh
-                    EventType.MILESTONE -> Icons.Default.Check
-                    EventType.JOURNAL -> Icons.Default.Edit
-                    else -> Icons.Default.DateRange
-                }
-                Icon(icon, null, Modifier.size(20.dp), tint = accent)
-            }
+        val symbol = when (event.type) {
+            EventType.START -> "start"
+            EventType.RESTART -> "restart"
+            EventType.MILESTONE -> "milestone"
+            EventType.JOURNAL -> "journal"
+            EventType.RECOVERY -> areaSymbol(requireNotNull(stage).area)
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Box(
+            Modifier.size(40.dp).background(accent.copy(alpha = 0.13f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) { Glyph(symbol, Modifier.size(22.dp), accent) }
+        // The icon carries the colour, so the line under the title can stay quiet.
+        Column(Modifier.weight(1f).padding(top = 1.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall)
-            Text(context, color = accent, style = MaterialTheme.typography.labelMedium)
+            Text(context, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
             event.note?.takeIf(String::isNotBlank)?.let {
                 Text(it, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium)
             }

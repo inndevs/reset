@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The brain symbol of a recovery stage, drawn for the widget picker previews. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12,6 C12,4.6 10.9,3.8 9.6,3.8 C8,3.8 6.8,5 6.9,6.6 C5.2,6.9 4,8.4 4,10.1 C4,10.9 4.3,11.6 4.7,12.2 C4.3,12.8 4,13.5 4,14.3 C4,16 5.3,17.5 7,17.7 C7.2,19.1 8.4,20.2 9.8,20.2 C11,20.2 12,19.3 12,18 Z M4.7,12.2 C5.6,12.9 6.6,13.1 7.6,12.9 M12,6 C12,4.6 13.1,3.8 14.4,3.8 C16,3.8 17.2,5 17.1,6.6 C18.8,6.9 20,8.4 20,10.1 C20,10.9 19.7,11.6 19.3,12.2 C19.7,12.8 20,13.5 20,14.3 C20,16 18.7,17.5 17,17.7 C16.8,19.1 15.6,20.2 14.2,20.2 C13,20.2 12,19.3 12,18 Z M19.3,12.2 C18.4,12.9 17.4,13.1 16.4,12.9"
+        android:strokeColor="@color/widget_accent"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.85" />
+</vector>

@@ -43,8 +43,12 @@
     <string name="recovery_nicotine_lungs_text" formatted="false">ในช่วง 3 ถึง 9 เดือน อาการไอและหายใจลำบากจะทุเลาลง เมื่อการทำงานของปอดดีขึ้นประมาณ 10%</string>
     <string name="recovery_nicotine_heart_title">ความเสี่ยงหัวใจวายลดลงครึ่งหนึ่ง</string>
     <string name="recovery_nicotine_heart_text">ความเสี่ยงที่คุณจะเกิดภาวะหัวใจวายตอนนี้เหลือครึ่งหนึ่งของผู้ที่สูบบุหรี่</string>
+    <string name="recovery_nicotine_stroke_title">ความเสี่ยงโรคหลอดเลือดสมองลดลง</string>
+    <string name="recovery_nicotine_stroke_text">ในช่วง 5 ถึง 15 ปีหลังเลิกบุหรี่ ความเสี่ยงที่คุณจะเกิดโรคหลอดเลือดสมองจะลดลงจนเท่ากับผู้ที่ไม่เคยสูบบุหรี่</string>
     <string name="recovery_nicotine_lung_cancer_title">ความเสี่ยงมะเร็งปอดลดลงครึ่งหนึ่ง</string>
     <string name="recovery_nicotine_lung_cancer_text">ความเสี่ยงที่คุณจะเสียชีวิตจากมะเร็งปอดตอนนี้เหลือครึ่งหนึ่งของผู้ที่สูบบุหรี่</string>
+    <string name="recovery_nicotine_cancers_title">ความเสี่ยงมะเร็งอื่น ๆ ลดลง</string>
+    <string name="recovery_nicotine_cancers_text">ความเสี่ยงที่คุณจะเป็นมะเร็งช่องปาก ลำคอ หลอดอาหาร กระเพาะปัสสาวะ ปากมดลูก และตับอ่อนลดลงแล้ว</string>
     <string name="recovery_nicotine_heart_normal_title">ความเสี่ยงหัวใจวายกลับสู่ปกติ</string>
     <string name="recovery_nicotine_heart_normal_text">ความเสี่ยงที่คุณจะเกิดภาวะหัวใจวายตอนนี้เท่ากับผู้ที่ไม่เคยสูบบุหรี่</string>
     <string name="recovery_alcohol_onset_title">อาการถอนอาจเริ่มขึ้น</string>
@@ -61,22 +65,42 @@
     <string name="recovery_alcohol_liver_text">ภาวะไขมันพอกตับจากแอลกอฮอล์มักฟื้นตัวได้หากคุณหยุดดื่ม ซึ่งอาจใช้เวลาหลายเดือน</string>
     <string name="recovery_alcohol_cortex_title">เปลือกสมองฟื้นตัว</string>
     <string name="recovery_alcohol_cortex_text">ในผู้ที่มีความผิดปกติจากการใช้แอลกอฮอล์ เปลือกสมองหนาขึ้นในบริเวณส่วนใหญ่ที่วัด ตลอดช่วงประมาณเจ็ดเดือนที่ไม่ดื่มแอลกอฮอล์</string>
+    <string name="recovery_alcohol_cognition_title">ทักษะการคิดฟื้นตัว</string>
+    <string name="recovery_alcohol_cognition_text">การทบทวนงานวิจัย 62 ชิ้นพบว่า ผลของภาวะติดแอลกอฮอล์ต่อความจำ สมาธิจดจ่อ และทักษะการคิดด้านอื่น ๆ จางลงไปเป็นส่วนใหญ่แล้วหลังงดแอลกอฮอล์หนึ่งปี</string>
     <string name="recovery_alcohol_cancer_title">ความเสี่ยงมะเร็งลดลง</string>
     <string name="recovery_alcohol_cancer_text">ในงานวิจัยที่หน่วยงานวิจัยมะเร็งขององค์การอนามัยโลก (WHO) ทบทวน ความเสี่ยงของมะเร็งช่องปากและมะเร็งหลอดอาหารต่ำลงตั้งแต่ประมาณห้าปีหลังหยุดดื่ม และต่ำลงอีกหลังผ่านไป 15 ถึง 20 ปี</string>
     <string name="recovery_cannabis_onset_title">อาการถอนอาจเริ่มขึ้น</string>
     <string name="recovery_cannabis_onset_text">เมื่อใช้เป็นประจำ อาการถอน เช่น หงุดหงิด กระสับกระส่าย นอนหลับไม่ดี และเบื่ออาหาร มักเริ่มขึ้นภายใน 24 ถึง 48 ชั่วโมง</string>
     <string name="recovery_cannabis_receptors_start_title">ตัวรับเริ่มฟื้นตัว</string>
     <string name="recovery_cannabis_receptors_start_text">ในงานวิจัยสแกนสมองขนาดเล็กชิ้นหนึ่ง ตัวรับแคนนาบินอยด์ (CB1) เริ่มฟื้นตัวหลังงดกัญชาเพียงสองวัน</string>
+    <string name="recovery_cannabis_thinking_title">ความคิดปลอดโปร่งขึ้น</string>
+    <string name="recovery_cannabis_thinking_text">จากงานวิจัย 69 ชิ้นในวัยรุ่นและผู้ใหญ่ตอนต้น ผลของการใช้กัญชาบ่อยครั้งต่อทักษะการคิดมีเพียงเล็กน้อย และวัดไม่ได้แล้วในงานวิจัยที่กำหนดให้งดกัญชานานกว่า 72 ชั่วโมง</string>
     <string name="recovery_cannabis_peak_title">ผ่านช่วงอาการถอนหนักสุด</string>
     <string name="recovery_cannabis_peak_text">อาการถอนส่วนใหญ่รุนแรงที่สุดในช่วงวันที่ 2 ถึง 6</string>
     <string name="recovery_cannabis_memory_title">ความจำดีขึ้น</string>
     <string name="recovery_cannabis_memory_text">ในงานวิจัยกับผู้ใช้ประจำที่อายุน้อย ความสามารถในการเรียนรู้และจดจำข้อมูลใหม่ดีขึ้นหลังงดกัญชาหนึ่งสัปดาห์</string>
     <string name="recovery_cannabis_physical_title">อาการทางกายสงบลง</string>
     <string name="recovery_cannabis_physical_text">ในงานวิจัยกับผู้ที่ใช้หนัก อาการถอนทางกาย เช่น เบื่ออาหาร ปวดท้อง และตัวสั่น ส่วนใหญ่อยู่นาน 4 ถึง 14 วัน</string>
+    <string name="recovery_cannabis_sleep_adjusts_title">การนอนยังปรับตัวอยู่</string>
+    <string name="recovery_cannabis_sleep_adjusts_text">ในงานวิจัยในห้องปฏิบัติการด้านการนอนกับผู้ที่ใช้หนัก การนอนหลับสั้นลงและหลับ ๆ ตื่น ๆ มากขึ้นตลอดสองสัปดาห์แรกที่งดกัญชา ปัญหาการนอนเป็นส่วนหนึ่งที่พบบ่อยของอาการถอน</string>
     <string name="recovery_cannabis_eases_title">อาการถอนทุเลาลง</string>
     <string name="recovery_cannabis_eases_text">อาการถอนส่วนใหญ่ทุเลาลงภายในประมาณสองถึงสามสัปดาห์ หลังการใช้หนัก บางอาการอาจอยู่นานกว่านั้น</string>
+    <string name="recovery_cannabis_working_memory_title">ความจำใช้งานดีขึ้น</string>
+    <string name="recovery_cannabis_working_memory_text">ในงานวิจัยขนาดเล็กกับผู้ใช้วัยรุ่น การเรียนรู้รายการคำดีขึ้นหลังงดกัญชาสองสัปดาห์ และความจำใช้งานด้านภาษาดีขึ้นหลังสามสัปดาห์ ส่วนความแม่นยำในงานที่ต้องใช้สมาธิจดจ่อยังตามหลังอยู่</string>
+    <string name="recovery_cannabis_coordination_title">การประสานงานร่างกายดีขึ้น</string>
+    <string name="recovery_cannabis_coordination_text">ในงานวิจัยกับผู้ที่ใช้ทุกวัน ทักษะการติดตามเป้าหมายและการแบ่งความสนใจไปหลายอย่างพร้อมกันดีขึ้นตลอดสามสัปดาห์ที่งดกัญชา แต่ยังไม่ทัดเทียมกลุ่มเปรียบเทียบ</string>
+    <string name="recovery_cannabis_cognition_title">ไม่มีผลถาวรต่อการคิด</string>
+    <string name="recovery_cannabis_cognition_text">การทบทวนงานวิจัย 13 ชิ้นไม่พบผลที่วัดได้ต่อทักษะการคิดในผู้ที่เข้ารับการทดสอบหลังงดกัญชาอย่างน้อย 25 วัน</string>
     <string name="recovery_cannabis_receptors_title">ตัวรับกลับสู่ระดับปกติ</string>
     <string name="recovery_cannabis_receptors_text">ในงานวิจัยสแกนสมองขนาดเล็ก ระดับตัวรับ CB1 กลับมาเท่ากับผู้ที่ไม่ใช้กัญชาหลังผ่านไปประมาณสี่สัปดาห์</string>
+    <string name="recovery_cannabis_sleep_mood_title">การนอนและอารมณ์ดีขึ้น</string>
+    <string name="recovery_cannabis_sleep_mood_text">ในงานวิจัยกับผู้ใช้วัยรุ่น อารมณ์หดหู่และการนอนหลับไม่ดีทุเลาลงเมื่อครบ 28 วันที่งดกัญชา</string>
+    <string name="recovery_cannabis_anxiety_title">วิตกกังวลและหดหู่น้อยลง</string>
+    <string name="recovery_cannabis_anxiety_text">ในการทดลองรักษานาน 12 สัปดาห์กับผู้ใหญ่ 302 คน ผู้ที่ลดการใช้กัญชามีความวิตกกังวล ภาวะซึมเศร้า และคุณภาพการนอนดีขึ้น</string>
+    <string name="recovery_cannabis_lungs_title">ไอและหายใจมีเสียงหวีดทุเลาลง</string>
+    <string name="recovery_cannabis_lungs_text">ในงานวิจัยที่ติดตามผู้ใหญ่ตอนต้น 1,037 คนเป็นเวลา 20 ปี อาการไอตอนเช้า เสมหะ และหายใจมีเสียงหวีดลดลงจนเท่ากับผู้ที่ไม่ใช้กัญชา หลังจากลดหรือเลิกใช้กัญชา</string>
+    <string name="recovery_cannabis_hippocampus_title">ฮิปโปแคมปัสฟื้นตัว</string>
+    <string name="recovery_cannabis_hippocampus_text">ในงานวิจัยสแกนสมองชิ้นหนึ่ง ผู้ใช้ระยะยาวที่หยุดใช้มาแล้วเฉลี่ย 29 เดือนมีฮิปโปแคมปัส ซึ่งเป็นสมองส่วนสำคัญต่อความจำ ขนาดใกล้เคียงกับของผู้ที่ไม่เคยใช้กัญชา</string>
     <string name="recovery_caffeine_onset_title">อาการถอนอาจเริ่มขึ้น</string>
     <string name="recovery_caffeine_onset_text">อาการปวดศีรษะ อ่อนเพลีย และไม่มีสมาธิ มักเริ่มขึ้น 12 ถึง 24 ชั่วโมงหลังได้รับคาเฟอีนครั้งสุดท้าย</string>
     <string name="recovery_caffeine_sleep_title">หนึ่งคืนที่ไร้คาเฟอีน</string>
@@ -93,6 +117,8 @@
     <string name="recovery_sugar_metabolic_text">ในงานวิจัยกับเด็กที่มีโรคอ้วนและกลุ่มอาการเมตาบอลิก การเปลี่ยนน้ำตาลที่เติมเพิ่มส่วนใหญ่เป็นแป้งเป็นเวลา 9 วัน ช่วยลดความดันโลหิตไดแอสโตลิก (ตัวล่าง) ไขมันในเลือด และระดับอินซูลิน โดยไม่ได้ลดแคลอรี</string>
     <string name="recovery_sugar_blood_title">ความดันโลหิตและไขมันในเลือด</string>
     <string name="recovery_sugar_blood_text">ในการทดลอง การกินน้ำตาลน้อยลงทำให้ไขมันในเลือดต่ำลง ส่วนในการทดลองที่นานแปดสัปดาห์ขึ้นไป ความดันโลหิตก็ต่ำลงด้วย</string>
+    <string name="recovery_sugar_liver_title">ไขมันในตับลดลง</string>
+    <string name="recovery_sugar_liver_text" formatted="false">ในการทดลองกับเด็กชายวัยรุ่นที่มีโรคไขมันพอกตับ การกินอาหารที่มีน้ำตาลอิสระต่ำมากเป็นเวลาแปดสัปดาห์ลดไขมันในตับจาก 25% เหลือ 17%</string>
     <string name="recovery_sugar_sweetness_title">รับรสหวานได้ชัดขึ้น</string>
     <string name="recovery_sugar_sweetness_text" formatted="false">ในการทดลองขนาดเล็กชิ้นหนึ่ง ผู้ที่กินอาหารแบบลดน้ำตาลให้คะแนนพุดดิ้งน้ำตาลต่ำว่าหวานขึ้นเมื่อถึงเดือนที่สอง และหวานขึ้นประมาณ 40% เมื่อถึงเดือนที่สาม</string>
     <string name="recovery_sugar_cravings_title">ความอยากลดลง</string>

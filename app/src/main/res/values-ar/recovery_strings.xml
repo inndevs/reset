@@ -53,8 +53,12 @@
     <string name="recovery_nicotine_lungs_text" formatted="false">بين 3 و9 أشهر، يخفّ السعال وضيق التنفّس مع تحسّن وظائف الرئة بنحو 10%.</string>
     <string name="recovery_nicotine_heart_title">خطر النوبة القلبية ينخفض للنصف</string>
     <string name="recovery_nicotine_heart_text">خطر إصابتك بنوبة قلبية الآن نصف خطر إصابة شخص مدخّن.</string>
+    <string name="recovery_nicotine_stroke_title">خطر السكتة الدماغية ينخفض</string>
+    <string name="recovery_nicotine_stroke_text">بين 5 و15 سنة بعد الإقلاع عن التدخين، ينخفض خطر إصابتك بسكتة دماغية إلى مستوى خطر إصابة شخص لم يدخّن قط.</string>
     <string name="recovery_nicotine_lung_cancer_title">خطر سرطان الرئة ينخفض للنصف</string>
     <string name="recovery_nicotine_lung_cancer_text">خطر وفاتك بسبب سرطان الرئة الآن نصف خطر وفاة شخص مدخّن.</string>
+    <string name="recovery_nicotine_cancers_title">مخاطر سرطانات أخرى تنخفض</string>
+    <string name="recovery_nicotine_cancers_text">انخفض خطر إصابتك بسرطان الفم والحلق والمريء والمثانة وعنق الرحم والبنكرياس.</string>
     <string name="recovery_nicotine_heart_normal_title">خطر النوبة القلبية يعود طبيعيًا</string>
     <string name="recovery_nicotine_heart_normal_text">خطر إصابتك بنوبة قلبية الآن مساوٍ لخطر إصابة شخص لم يدخّن قط.</string>
     <string name="recovery_alcohol_onset_title">قد تبدأ أعراض الانسحاب</string>
@@ -71,22 +75,42 @@
     <string name="recovery_alcohol_liver_text">يمكن عادةً أن يتعافى الكبد الدهني الناتج عن الكحول إذا توقّفت عن الشرب. وقد يستغرق ذلك أشهرًا.</string>
     <string name="recovery_alcohol_cortex_title">قشرة الدماغ تتعافى</string>
     <string name="recovery_alcohol_cortex_text">لدى المصابين باضطراب تعاطي الكحول، ازداد سُمك قشرة الدماغ في معظم المناطق التي جرى قياسها خلال نحو سبعة أشهر بلا كحول.</string>
+    <string name="recovery_alcohol_cognition_title">التفكير يتعافى</string>
+    <string name="recovery_alcohol_cognition_text">وجدت مراجعة شملت 62 دراسة أن آثار الاعتماد على الكحول في الذاكرة والانتباه ومهارات التفكير الأخرى كانت قد تلاشت إلى حد كبير بعد سنة بلا كحول.</string>
     <string name="recovery_alcohol_cancer_title">خطر السرطان ينخفض</string>
     <string name="recovery_alcohol_cancer_text">في دراسات راجعتها وكالة بحوث السرطان التابعة لمنظمة الصحة العالمية، كان خطر الإصابة بسرطان الفم والمريء أقل ابتداءً من نحو خمس سنوات بعد التوقّف، وأقل من ذلك بعد 15 إلى 20 سنة.</string>
     <string name="recovery_cannabis_onset_title">قد تبدأ أعراض الانسحاب</string>
     <string name="recovery_cannabis_onset_text">مع التعاطي المنتظم، تبدأ أعراض الانسحاب مثل سرعة الانفعال والتململ واضطراب النوم وضعف الشهية عادةً خلال 24 إلى 48 ساعة.</string>
     <string name="recovery_cannabis_receptors_start_title">المستقبِلات تبدأ بالتعافي</string>
     <string name="recovery_cannabis_receptors_start_text">في دراسة صغيرة لتصوير الدماغ، بدأت مستقبِلات الكانابينويد (CB1) في التعافي بعد يومين فقط بلا قنّب.</string>
+    <string name="recovery_cannabis_thinking_title">التفكير يصفو</string>
+    <string name="recovery_cannabis_thinking_text">في 69 دراسة شملت مراهقين وشبابًا، كان تأثير تعاطي القنّب المتكرر في مهارات التفكير صغيرًا، ولم يعد قابلًا للقياس في الدراسات التي اشترطت أكثر من 72 ساعة بلا قنّب.</string>
     <string name="recovery_cannabis_peak_title">ذروة الانسحاب تنقضي</string>
     <string name="recovery_cannabis_peak_text">تبلغ معظم أعراض الانسحاب ذروتها بين اليوم الثاني واليوم السادس.</string>
     <string name="recovery_cannabis_memory_title">الذاكرة تتحسّن</string>
     <string name="recovery_cannabis_memory_text">في دراسة شملت شبابًا يتعاطون القنّب بانتظام، تحسّنت القدرة على تعلّم معلومات جديدة وتذكّرها بعد أسبوع واحد بلا قنّب.</string>
     <string name="recovery_cannabis_physical_title">الأعراض الجسدية تهدأ</string>
     <string name="recovery_cannabis_physical_text">في دراسة شملت متعاطين بكثافة، استمرت آثار الانسحاب الجسدية مثل ضعف الشهية وألم المعدة والارتعاش من 4 إلى 14 يومًا في الغالب.</string>
+    <string name="recovery_cannabis_sleep_adjusts_title">النوم ما زال يتكيّف</string>
+    <string name="recovery_cannabis_sleep_adjusts_text">في دراسة أُجريت في مختبر للنوم وشملت متعاطين بكثافة، صار النوم أقصر وأكثر تقطّعًا خلال الأسبوعين الأولين بلا قنّب. صعوبة النوم جزء شائع من أعراض الانسحاب.</string>
     <string name="recovery_cannabis_eases_title">أعراض الانسحاب تخفّ</string>
     <string name="recovery_cannabis_eases_text">تخفّ معظم أعراض الانسحاب خلال نحو أسبوعين إلى ثلاثة أسابيع. وبعد التعاطي بكثافة، قد يستمر بعضها مدة أطول.</string>
+    <string name="recovery_cannabis_working_memory_title">الذاكرة العاملة تتحسّن</string>
+    <string name="recovery_cannabis_working_memory_text">في دراسة صغيرة شملت مراهقين يتعاطون القنّب، تحسّن تعلّم قوائم الكلمات بعد أسبوعين بلا قنّب، وتحسّنت الذاكرة العاملة اللفظية بعد ثلاثة أسابيع. أما الدقة في مهام الانتباه فظلّت متأخرة.</string>
+    <string name="recovery_cannabis_coordination_title">التناسق الحركي يتحسّن</string>
+    <string name="recovery_cannabis_coordination_text">في دراسة شملت متعاطين يوميًا، تحسّنت مهارات التتبّع والانتباه الموزّع على مدى ثلاثة أسابيع بلا قنّب، لكنها لم تكن قد بلغت بعد مستوى مجموعة المقارنة.</string>
+    <string name="recovery_cannabis_cognition_title">لا أثر دائم على التفكير</string>
+    <string name="recovery_cannabis_cognition_text">لم تجد مراجعة شملت 13 دراسة أي تأثير قابل للقياس في مهارات التفكير لدى أشخاص جرى اختبارهم بعد 25 يومًا على الأقل بلا قنّب.</string>
     <string name="recovery_cannabis_receptors_title">المستقبِلات تعود إلى طبيعتها</string>
     <string name="recovery_cannabis_receptors_text">في دراسات صغيرة لتصوير الدماغ، عادت مستويات مستقبِلات CB1 إلى ما هي عليه لدى غير المتعاطين بعد نحو أربعة أسابيع.</string>
+    <string name="recovery_cannabis_sleep_mood_title">النوم والمزاج يتحسّنان</string>
+    <string name="recovery_cannabis_sleep_mood_text">في دراسة شملت مراهقين يتعاطون القنّب، خفّ تدنّي المزاج واضطراب النوم مع نهاية 28 يومًا بلا قنّب.</string>
+    <string name="recovery_cannabis_anxiety_title">القلق وتدنّي المزاج يخفّان</string>
+    <string name="recovery_cannabis_anxiety_text">في تجربة علاجية استمرت 12 أسبوعًا وشملت 302 من البالغين، تحسّن القلق والاكتئاب وجودة النوم لدى من قلّلوا تعاطي القنّب.</string>
+    <string name="recovery_cannabis_lungs_title">السعال والأزيز يخفّان</string>
+    <string name="recovery_cannabis_lungs_text">في دراسة تابعت 1,037 من الشباب لمدة 20 عامًا، انخفض السعال الصباحي والبلغم والأزيز إلى مستواها لدى غير المتعاطين بعد أن قلّل الأشخاص تعاطي القنّب أو أقلعوا عنه.</string>
+    <string name="recovery_cannabis_hippocampus_title">الحُصين يتعافى</string>
+    <string name="recovery_cannabis_hippocampus_text">في دراسة لتصوير الدماغ، كان الحُصين، وهو منطقة أساسية للذاكرة، لدى متعاطين لفترة طويلة توقّفوا عن التعاطي 29 شهرًا في المتوسط مشابهًا في حجمه لما هو عليه لدى أشخاص لم يتعاطوا القنّب قط.</string>
     <string name="recovery_caffeine_onset_title">قد تبدأ أعراض الانسحاب</string>
     <string name="recovery_caffeine_onset_text">يبدأ الصداع والتعب وصعوبة التركيز عادةً بعد 12 إلى 24 ساعة من آخر جرعة كافيين.</string>
     <string name="recovery_caffeine_sleep_title">ليلة بلا كافيين</string>
@@ -103,6 +127,8 @@
     <string name="recovery_sugar_metabolic_text">في دراسة شملت أطفالًا مصابين بالسمنة والمتلازمة الأيضية، أدّت الاستعاضة عن معظم السكر المضاف بالنشا لمدة 9 أيام إلى انخفاض ضغط الدم الانبساطي ودهون الدم ومستويات الإنسولين دون تقليل السعرات الحرارية.</string>
     <string name="recovery_sugar_blood_title">ضغط الدم ودهون الدم</string>
     <string name="recovery_sugar_blood_text">في التجارب، أدّى تناول سكر أقل إلى انخفاض دهون الدم. وفي التجارب التي استمرت ثمانية أسابيع أو أكثر، كان ضغط الدم أقل أيضًا.</string>
+    <string name="recovery_sugar_liver_title">دهون الكبد تنخفض</string>
+    <string name="recovery_sugar_liver_text" formatted="false">في تجربة شملت فتيانًا مراهقين مصابين بمرض الكبد الدهني، أدّى اتباع نظام غذائي منخفض جدًا في السكريات الحرّة لمدة ثمانية أسابيع إلى انخفاض دهون الكبد من 25% إلى 17%.</string>
     <string name="recovery_sugar_sweetness_title">الإحساس بالحلاوة يزداد</string>
     <string name="recovery_sugar_sweetness_text" formatted="false">في تجربة صغيرة، قيّم أشخاص يتّبعون نظامًا غذائيًا أقل سكرًا حلوى البودينغ قليلة السكر على أنها أحلى بحلول الشهر الثاني، وأحلى بنحو 40% بحلول الشهر الثالث.</string>
     <string name="recovery_sugar_cravings_title">الرغبة الملحّة تخفّ</string>

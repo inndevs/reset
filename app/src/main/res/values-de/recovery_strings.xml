@@ -45,8 +45,12 @@
     <string name="recovery_nicotine_lungs_text" formatted="false">Nach 3 bis 9 Monaten lassen Husten und Kurzatmigkeit nach, da sich die Lungenfunktion um etwa 10 % verbessert.</string>
     <string name="recovery_nicotine_heart_title">Herzinfarktrisiko halbiert</string>
     <string name="recovery_nicotine_heart_text">Dein Herzinfarktrisiko ist jetzt halb so hoch wie bei jemandem, der raucht.</string>
+    <string name="recovery_nicotine_stroke_title">Schlaganfallrisiko sinkt</string>
+    <string name="recovery_nicotine_stroke_text">5 bis 15 Jahre nach dem Rauchstopp sinkt dein Schlaganfallrisiko auf das Niveau von jemandem, der nie geraucht hat.</string>
     <string name="recovery_nicotine_lung_cancer_title">Lungenkrebsrisiko halbiert</string>
     <string name="recovery_nicotine_lung_cancer_text">Dein Risiko, an Lungenkrebs zu sterben, ist jetzt halb so hoch wie bei jemandem, der raucht.</string>
+    <string name="recovery_nicotine_cancers_title">Weitere Krebsrisiken sinken</string>
+    <string name="recovery_nicotine_cancers_text">Dein Risiko für Krebs in Mund, Rachen, Speiseröhre, Blase, Gebärmutterhals und Bauchspeicheldrüse ist gesunken.</string>
     <string name="recovery_nicotine_heart_normal_title">Herzinfarktrisiko wieder normal</string>
     <string name="recovery_nicotine_heart_normal_text">Dein Herzinfarktrisiko ist jetzt genauso hoch wie bei jemandem, der nie geraucht hat.</string>
     <string name="recovery_alcohol_onset_title">Entzug kann beginnen</string>
@@ -63,22 +67,42 @@
     <string name="recovery_alcohol_liver_text">Eine alkoholbedingte Fettleber kann sich in der Regel zurückbilden, wenn du aufhörst zu trinken. Das kann Monate dauern.</string>
     <string name="recovery_alcohol_cortex_title">Hirnrinde erholt sich</string>
     <string name="recovery_alcohol_cortex_text">Bei Menschen mit Alkoholkonsumstörung nahm die Dicke der Hirnrinde in den meisten gemessenen Regionen über etwa sieben Monate ohne Alkohol zu.</string>
+    <string name="recovery_alcohol_cognition_title">Denkvermögen erholt sich</string>
+    <string name="recovery_alcohol_cognition_text">Eine Auswertung von 62 Studien ergab, dass die Folgen einer Alkoholabhängigkeit für Gedächtnis, Aufmerksamkeit und andere Denkleistungen nach einem Jahr ohne Alkohol weitgehend abgeklungen waren.</string>
     <string name="recovery_alcohol_cancer_title">Krebsrisiko sinkt</string>
     <string name="recovery_alcohol_cancer_text">In Studien, die die Krebsforschungsagentur der WHO ausgewertet hat, war das Risiko für Mundhöhlen- und Speiseröhrenkrebs ab etwa fünf Jahren nach dem Aufhören niedriger und nach 15 bis 20 Jahren noch niedriger.</string>
     <string name="recovery_cannabis_onset_title">Entzug kann beginnen</string>
     <string name="recovery_cannabis_onset_text">Bei regelmäßigem Konsum setzen Entzugssymptome wie Reizbarkeit, Unruhe, schlechter Schlaf und verminderter Appetit typischerweise innerhalb von 24 bis 48 Stunden ein.</string>
     <string name="recovery_cannabis_receptors_start_title">Erholung der Rezeptoren beginnt</string>
     <string name="recovery_cannabis_receptors_start_text">In einer kleinen Hirnscan-Studie begannen sich die Cannabinoid-Rezeptoren (CB1) schon nach zwei Tagen ohne Cannabis zu erholen.</string>
+    <string name="recovery_cannabis_thinking_title">Denken wird klarer</string>
+    <string name="recovery_cannabis_thinking_text">In 69 Studien mit Jugendlichen und jungen Erwachsenen war der Effekt von häufigem Cannabiskonsum auf die Denkleistung gering. In Studien, die mehr als 72 Stunden ohne Cannabis voraussetzten, war er nicht mehr messbar.</string>
     <string name="recovery_cannabis_peak_title">Entzugshöhepunkt überstanden</string>
     <string name="recovery_cannabis_peak_text">Die meisten Entzugssymptome erreichen ihren Höhepunkt zwischen Tag 2 und Tag 6.</string>
     <string name="recovery_cannabis_memory_title">Gedächtnis verbessert sich</string>
     <string name="recovery_cannabis_memory_text">In einer Studie mit jungen Menschen, die regelmäßig konsumierten, verbesserte sich nach einer Woche ohne Cannabis die Fähigkeit, neue Informationen zu lernen und zu behalten.</string>
     <string name="recovery_cannabis_physical_title">Körperliche Symptome klingen ab</string>
     <string name="recovery_cannabis_physical_text">In einer Studie mit Menschen mit starkem Konsum hielten körperliche Entzugserscheinungen wie verminderter Appetit, Bauchschmerzen und Zittrigkeit meist 4 bis 14 Tage an.</string>
+    <string name="recovery_cannabis_sleep_adjusts_title">Schlaf stellt sich noch um</string>
+    <string name="recovery_cannabis_sleep_adjusts_text">In einer Schlaflabor-Studie mit Menschen mit starkem Konsum wurde der Schlaf in den ersten zwei Wochen ohne Cannabis kürzer und häufiger unterbrochen. Schlafprobleme gehören häufig zum Entzug.</string>
     <string name="recovery_cannabis_eases_title">Entzug lässt nach</string>
     <string name="recovery_cannabis_eases_text">Die meisten Entzugssymptome lassen innerhalb von etwa zwei bis drei Wochen nach. Nach starkem Konsum können manche länger anhalten.</string>
+    <string name="recovery_cannabis_working_memory_title">Arbeitsgedächtnis wird besser</string>
+    <string name="recovery_cannabis_working_memory_text">In einer kleinen Studie mit Jugendlichen, die Cannabis konsumierten, verbesserte sich das Lernen von Wortlisten nach zwei Wochen ohne Cannabis und das verbale Arbeitsgedächtnis nach drei Wochen. Bei Aufmerksamkeitsaufgaben blieb die Genauigkeit noch zurück.</string>
+    <string name="recovery_cannabis_coordination_title">Koordination verbessert sich</string>
+    <string name="recovery_cannabis_coordination_text">In einer Studie mit Menschen, die täglich konsumierten, verbesserten sich die Leistungen bei Tracking-Aufgaben und bei geteilter Aufmerksamkeit über drei Wochen ohne Cannabis, hatten die Vergleichsgruppe aber noch nicht eingeholt.</string>
+    <string name="recovery_cannabis_cognition_title">Denken ohne bleibende Folgen</string>
+    <string name="recovery_cannabis_cognition_text">Eine Auswertung von 13 Studien fand keinen messbaren Effekt auf die Denkleistung bei Menschen, die nach mindestens 25 Tagen ohne Cannabis getestet wurden.</string>
     <string name="recovery_cannabis_receptors_title">Rezeptoren wieder normal</string>
     <string name="recovery_cannabis_receptors_text">In kleinen Hirnscan-Studien lagen die CB1-Rezeptorwerte nach etwa vier Wochen wieder auf dem Niveau von Menschen, die kein Cannabis konsumieren.</string>
+    <string name="recovery_cannabis_sleep_mood_title">Schlaf und Stimmung bessern sich</string>
+    <string name="recovery_cannabis_sleep_mood_text">In einer Studie mit Jugendlichen, die Cannabis konsumierten, hatten sich gedrückte Stimmung und schlechter Schlaf bis zum Ende von 28 Tagen ohne Cannabis gebessert.</string>
+    <string name="recovery_cannabis_anxiety_title">Weniger Angst und Stimmungstiefs</string>
+    <string name="recovery_cannabis_anxiety_text">In einer 12-wöchigen Behandlungsstudie mit 302 Erwachsenen verbesserten sich Angst, Depression und Schlafqualität bei denen, die ihren Cannabiskonsum reduzierten.</string>
+    <string name="recovery_cannabis_lungs_title">Weniger Husten und Pfeifatmung</string>
+    <string name="recovery_cannabis_lungs_text">In einer Studie, die 1.037 junge Erwachsene 20 Jahre lang begleitete, gingen morgendlicher Husten, Auswurf und pfeifende Atmung nach dem Reduzieren oder Beenden des Cannabiskonsums auf das Niveau von Menschen zurück, die kein Cannabis konsumieren.</string>
+    <string name="recovery_cannabis_hippocampus_title">Hippocampus erholt sich</string>
+    <string name="recovery_cannabis_hippocampus_text">In einer Hirnscan-Studie hatten Menschen mit langjährigem Konsum, die im Durchschnitt 29 Monate zuvor aufgehört hatten, einen Hippocampus von ähnlicher Größe wie Menschen, die nie Cannabis konsumiert hatten. Der Hippocampus ist eine Hirnregion, die für das Gedächtnis zentral ist.</string>
     <string name="recovery_caffeine_onset_title">Entzug kann beginnen</string>
     <string name="recovery_caffeine_onset_text">Kopfschmerzen, Müdigkeit und Konzentrationsschwierigkeiten beginnen typischerweise 12 bis 24 Stunden nach dem letzten Koffein.</string>
     <string name="recovery_caffeine_sleep_title">Eine Nacht ohne Koffein</string>
@@ -95,6 +119,8 @@
     <string name="recovery_sugar_metabolic_text">In einer Studie mit Kindern mit Adipositas und metabolischem Syndrom wurde der Großteil des zugesetzten Zuckers 9 Tage lang durch Stärke ersetzt. Das senkte den diastolischen Blutdruck, die Blutfette und den Insulinspiegel, ohne dass Kalorien reduziert wurden.</string>
     <string name="recovery_sugar_blood_title">Blutdruck und Blutfette</string>
     <string name="recovery_sugar_blood_text">In Studien führte weniger Zucker in der Ernährung zu niedrigeren Blutfettwerten. In Studien, die acht Wochen oder länger dauerten, war auch der Blutdruck niedriger.</string>
+    <string name="recovery_sugar_liver_title">Leberfett sinkt</string>
+    <string name="recovery_sugar_liver_text" formatted="false">In einer Studie mit männlichen Jugendlichen mit Fettlebererkrankung senkte eine achtwöchige Ernährung mit sehr wenig freien Zuckern das Leberfett von 25 % auf 17 %.</string>
     <string name="recovery_sugar_sweetness_title">Süßes schmeckt süßer</string>
     <string name="recovery_sugar_sweetness_text" formatted="false">In einer kleinen Studie bewerteten Menschen mit zuckerreduzierter Ernährung zuckerarme Puddings im zweiten Monat als süßer und im dritten Monat als etwa 40 % süßer.</string>
     <string name="recovery_sugar_cravings_title">Heißhunger lässt nach</string>

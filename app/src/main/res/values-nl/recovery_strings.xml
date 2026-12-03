@@ -45,8 +45,12 @@
     <string name="recovery_nicotine_lungs_text" formatted="false">Na 3 tot 9 maanden nemen hoesten en kortademigheid af doordat je longfunctie met ongeveer 10% verbetert.</string>
     <string name="recovery_nicotine_heart_title">Risico op hartinfarct gehalveerd</string>
     <string name="recovery_nicotine_heart_text">Je risico op een hartinfarct is nu half zo groot als dat van iemand die rookt.</string>
+    <string name="recovery_nicotine_stroke_title">Risico op beroerte daalt</string>
+    <string name="recovery_nicotine_stroke_text">Tussen 5 en 15 jaar na het stoppen daalt je risico op een beroerte tot dat van iemand die nooit heeft gerookt.</string>
     <string name="recovery_nicotine_lung_cancer_title">Risico op longkanker gehalveerd</string>
     <string name="recovery_nicotine_lung_cancer_text">Je risico om aan longkanker te overlijden is nu half zo groot als dat van iemand die rookt.</string>
+    <string name="recovery_nicotine_cancers_title">Meer kankerrisico’s dalen</string>
+    <string name="recovery_nicotine_cancers_text">Je risico op kanker van de mond, keel, slokdarm, blaas, baarmoederhals en alvleesklier is gedaald.</string>
     <string name="recovery_nicotine_heart_normal_title">Risico op hartinfarct weer normaal</string>
     <string name="recovery_nicotine_heart_normal_text">Je risico op een hartinfarct is nu even groot als dat van iemand die nooit heeft gerookt.</string>
     <string name="recovery_alcohol_onset_title">Ontwenning kan beginnen</string>
@@ -63,22 +67,42 @@
     <string name="recovery_alcohol_liver_text">Leververvetting door alcohol kan meestal herstellen als je stopt met drinken. Dat kan maanden duren.</string>
     <string name="recovery_alcohol_cortex_title">Hersenschors herstelt</string>
     <string name="recovery_alcohol_cortex_text">Bij mensen met een stoornis in het gebruik van alcohol werd de hersenschors in de meeste gemeten gebieden dikker in de loop van ongeveer zeven maanden zonder alcohol.</string>
+    <string name="recovery_alcohol_cognition_title">Denkvermogen herstelt</string>
+    <string name="recovery_alcohol_cognition_text">Een overzicht van 62 onderzoeken liet zien dat de gevolgen van alcoholafhankelijkheid voor geheugen, aandacht en andere denkvaardigheden na een jaar zonder alcohol grotendeels waren verdwenen.</string>
     <string name="recovery_alcohol_cancer_title">Risico op kanker daalt</string>
     <string name="recovery_alcohol_cancer_text">In onderzoeken die het kankeragentschap van de WHO heeft beoordeeld, was het risico op mond- en slokdarmkanker lager vanaf ongeveer vijf jaar na het stoppen, en nog lager na 15 tot 20 jaar.</string>
     <string name="recovery_cannabis_onset_title">Ontwenning kan beginnen</string>
     <string name="recovery_cannabis_onset_text">Bij regelmatig gebruik beginnen ontwenningsverschijnselen zoals prikkelbaarheid, rusteloosheid, slecht slapen en weinig eetlust doorgaans binnen 24 tot 48 uur.</string>
     <string name="recovery_cannabis_receptors_start_title">Receptoren beginnen te herstellen</string>
     <string name="recovery_cannabis_receptors_start_text">In een klein onderzoek met hersenscans begonnen de cannabinoïdereceptoren (CB1) al na twee dagen zonder cannabis te herstellen.</string>
+    <string name="recovery_cannabis_thinking_title">Denken wordt helderder</string>
+    <string name="recovery_cannabis_thinking_text">In 69 onderzoeken onder tieners en jongvolwassenen was het effect van frequent cannabisgebruik op denkvaardigheden klein, en niet meer meetbaar in onderzoeken die meer dan 72 uur zonder cannabis vereisten.</string>
     <string name="recovery_cannabis_peak_title">Ontwenningspiek is voorbij</string>
     <string name="recovery_cannabis_peak_text">De meeste ontwenningsverschijnselen bereiken hun piek tussen dag 2 en dag 6.</string>
     <string name="recovery_cannabis_memory_title">Geheugen verbetert</string>
     <string name="recovery_cannabis_memory_text">In een onderzoek onder jonge regelmatige gebruikers verbeterde het vermogen om nieuwe informatie te leren en te onthouden na een week zonder cannabis.</string>
     <string name="recovery_cannabis_physical_title">Lichamelijke klachten nemen af</string>
     <string name="recovery_cannabis_physical_text">In een onderzoek onder zware gebruikers duurden lichamelijke ontwenningsverschijnselen zoals weinig eetlust, buikpijn en trillerigheid meestal 4 tot 14 dagen.</string>
+    <string name="recovery_cannabis_sleep_adjusts_title">Slaap past zich nog aan</string>
+    <string name="recovery_cannabis_sleep_adjusts_text">In een slaaplabonderzoek onder zware gebruikers werd de slaap in de eerste twee weken zonder cannabis korter en vaker onderbroken. Slaapproblemen horen vaak bij ontwenning.</string>
     <string name="recovery_cannabis_eases_title">Ontwenning wordt minder</string>
     <string name="recovery_cannabis_eases_text">De meeste ontwenningsverschijnselen nemen binnen ongeveer twee tot drie weken af. Na zwaar gebruik kunnen sommige langer aanhouden.</string>
+    <string name="recovery_cannabis_working_memory_title">Werkgeheugen verbetert</string>
+    <string name="recovery_cannabis_working_memory_text">In een klein onderzoek onder tieners die cannabis gebruikten, verbeterde het leren van woordenlijsten na twee weken zonder cannabis en het verbale werkgeheugen na drie weken. De nauwkeurigheid bij aandachtstaken bleef nog achter.</string>
+    <string name="recovery_cannabis_coordination_title">Coördinatie verbetert</string>
+    <string name="recovery_cannabis_coordination_text">In een onderzoek onder dagelijkse gebruikers verbeterden de prestaties op volgtaken en bij verdeelde aandacht in de loop van drie weken zonder cannabis, maar ze lagen nog niet op het niveau van de vergelijkingsgroep.</string>
+    <string name="recovery_cannabis_cognition_title">Geen blijvend effect op denken</string>
+    <string name="recovery_cannabis_cognition_text">Een overzicht van 13 onderzoeken vond geen meetbaar effect op denkvaardigheden bij mensen die na minstens 25 dagen zonder cannabis werden getest.</string>
     <string name="recovery_cannabis_receptors_title">Receptoren weer normaal</string>
     <string name="recovery_cannabis_receptors_text">In kleine onderzoeken met hersenscans was het niveau van CB1-receptoren na ongeveer vier weken terug op dat van niet-gebruikers.</string>
+    <string name="recovery_cannabis_sleep_mood_title">Slaap en stemming verbeteren</string>
+    <string name="recovery_cannabis_sleep_mood_text">In een onderzoek onder tieners die cannabis gebruikten, waren een sombere stemming en slecht slapen aan het einde van 28 dagen zonder cannabis afgenomen.</string>
+    <string name="recovery_cannabis_anxiety_title">Minder angst en somberheid</string>
+    <string name="recovery_cannabis_anxiety_text">In een behandelonderzoek van 12 weken met 302 volwassenen verbeterden angst, depressie en slaapkwaliteit bij degenen die minder cannabis gingen gebruiken.</string>
+    <string name="recovery_cannabis_lungs_title">Hoest en piepen nemen af</string>
+    <string name="recovery_cannabis_lungs_text">In een onderzoek dat 1.037 jongvolwassenen 20 jaar lang volgde, daalden ochtendhoest, slijm en een piepende ademhaling tot het niveau van niet-gebruikers nadat mensen minderden of stopten met cannabis.</string>
+    <string name="recovery_cannabis_hippocampus_title">Hippocampus herstelt</string>
+    <string name="recovery_cannabis_hippocampus_text">In een onderzoek met hersenscans hadden langdurige gebruikers die gemiddeld 29 maanden gestopt waren een hippocampus, een gebied dat centraal staat bij het geheugen, die qua grootte vergelijkbaar was met die van mensen die nooit cannabis hadden gebruikt.</string>
     <string name="recovery_caffeine_onset_title">Ontwenning kan beginnen</string>
     <string name="recovery_caffeine_onset_text">Hoofdpijn, vermoeidheid en concentratieproblemen beginnen doorgaans 12 tot 24 uur na de laatste cafeïne.</string>
     <string name="recovery_caffeine_sleep_title">Een nacht zonder cafeïne</string>
@@ -95,6 +119,8 @@
     <string name="recovery_sugar_metabolic_text">In een onderzoek onder kinderen met obesitas en het metabool syndroom daalden de diastolische bloeddruk, de bloedvetten en de insulinespiegel toen het grootste deel van de toegevoegde suiker 9 dagen lang werd vervangen door zetmeel, zonder dat het aantal calorieën omlaag ging.</string>
     <string name="recovery_sugar_blood_title">Bloeddruk en bloedvetten</string>
     <string name="recovery_sugar_blood_text">In onderzoeken leidde minder suiker eten tot lagere bloedvetten. In onderzoeken van acht weken of langer was ook de bloeddruk lager.</string>
+    <string name="recovery_sugar_liver_title">Levervet daalt</string>
+    <string name="recovery_sugar_liver_text" formatted="false">In een onderzoek onder tienerjongens met leververvetting verlaagde acht weken op een dieet met zeer weinig vrije suikers het levervet van 25% naar 17%.</string>
     <string name="recovery_sugar_sweetness_title">Zoet smaakt zoeter</string>
     <string name="recovery_sugar_sweetness_text" formatted="false">In een klein onderzoek beoordeelden mensen met een suikerarmer dieet puddingen met weinig suiker in de tweede maand als zoeter, en in de derde maand als ongeveer 40% zoeter.</string>
     <string name="recovery_sugar_cravings_title">Trek neemt af</string>

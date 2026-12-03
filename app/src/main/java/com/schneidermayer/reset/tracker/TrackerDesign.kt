@@ -94,13 +94,19 @@ internal fun milestoneDuration(seconds: Long): String {
 /** Time after stopping, in the largest unit that divides it evenly. */
 @Composable
 internal fun stageTime(seconds: Long): String {
-    val (quantity, resource) = when {
-        seconds % SECONDS_PER_YEAR == 0L -> seconds / SECONDS_PER_YEAR to R.plurals.tracker_years
-        seconds % SECONDS_PER_MONTH == 0L -> seconds / SECONDS_PER_MONTH to R.plurals.recovery_months
-        seconds % SECONDS_PER_WEEK == 0L -> seconds / SECONDS_PER_WEEK to R.plurals.recovery_weeks
-        else -> return milestoneDuration(seconds)
-    }
-    return pluralStringResource(resource, quantity.toInt(), quantity)
+    val (quantity, resource) = stageTimeParts(seconds)
+    return pluralStringResource(resource, quantity.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), quantity)
+}
+
+/** The count and plural resource behind [stageTime], for callers outside composition such as widgets. */
+internal fun stageTimeParts(seconds: Long): Pair<Long, Int> = when {
+    seconds % SECONDS_PER_YEAR == 0L -> seconds / SECONDS_PER_YEAR to R.plurals.tracker_years
+    seconds % SECONDS_PER_MONTH == 0L -> seconds / SECONDS_PER_MONTH to R.plurals.recovery_months
+    seconds % SECONDS_PER_WEEK == 0L -> seconds / SECONDS_PER_WEEK to R.plurals.recovery_weeks
+    seconds % SECONDS_PER_DAY == 0L -> seconds / SECONDS_PER_DAY to R.plurals.tracker_days
+    seconds % SECONDS_PER_HOUR == 0L -> seconds / SECONDS_PER_HOUR to R.plurals.tracker_hours
+    seconds % SECONDS_PER_MINUTE == 0L -> seconds / SECONDS_PER_MINUTE to R.plurals.tracker_minutes
+    else -> seconds to R.plurals.tracker_seconds
 }
 
 @Composable

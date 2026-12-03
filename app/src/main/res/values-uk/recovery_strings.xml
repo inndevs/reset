@@ -49,8 +49,12 @@
     <string name="recovery_nicotine_lungs_text" formatted="false">У період від 3 до 9 місяців кашель і задишка слабшають, оскільки функція легень покращується приблизно на 10%.</string>
     <string name="recovery_nicotine_heart_title">Ризик для серця вдвічі нижчий</string>
     <string name="recovery_nicotine_heart_text">Ризик інфаркту у вас тепер удвічі нижчий, ніж у людини, яка курить.</string>
+    <string name="recovery_nicotine_stroke_title">Ризик інсульту знижується</string>
+    <string name="recovery_nicotine_stroke_text">У період від 5 до 15 років після відмови від куріння ризик інсульту у вас знижується до рівня людини, яка ніколи не курила.</string>
     <string name="recovery_nicotine_lung_cancer_title">Ризик раку легень удвічі нижчий</string>
     <string name="recovery_nicotine_lung_cancer_text">Ризик померти від раку легень у вас тепер удвічі нижчий, ніж у людини, яка курить.</string>
+    <string name="recovery_nicotine_cancers_title">Ризик інших видів раку знижується</string>
+    <string name="recovery_nicotine_cancers_text">Ризик раку ротової порожнини, горла, стравоходу, сечового міхура, шийки матки та підшлункової залози у вас знизився.</string>
     <string name="recovery_nicotine_heart_normal_title">Ризик для серця знову в нормі</string>
     <string name="recovery_nicotine_heart_normal_text">Ризик інфаркту у вас тепер такий самий, як у людини, яка ніколи не курила.</string>
     <string name="recovery_alcohol_onset_title">Може початися синдром відміни</string>
@@ -67,22 +71,42 @@
     <string name="recovery_alcohol_liver_text">У разі жирової хвороби печінки, спричиненої алкоголем, печінка зазвичай може відновитися, якщо перестати пити. На це можуть піти місяці.</string>
     <string name="recovery_alcohol_cortex_title">Кора мозку відновлюється</string>
     <string name="recovery_alcohol_cortex_text">У людей із розладом, пов’язаним із вживанням алкоголю, кора головного мозку потовщала в більшості виміряних ділянок приблизно за сім місяців без алкоголю.</string>
+    <string name="recovery_alcohol_cognition_title">Мислення відновлюється</string>
+    <string name="recovery_alcohol_cognition_text">Огляд 62 досліджень показав, що вплив алкогольної залежності на пам’ять, увагу та інші когнітивні здібності здебільшого зникав через рік без алкоголю.</string>
     <string name="recovery_alcohol_cancer_title">Ризик раку знижується</string>
     <string name="recovery_alcohol_cancer_text">У дослідженнях, які проаналізувало агентство ВООЗ із вивчення раку, ризик раку ротової порожнини та стравоходу був нижчим починаючи приблизно з п’яти років після відмови від алкоголю і ще нижчим через 15–20 років.</string>
     <string name="recovery_cannabis_onset_title">Може початися синдром відміни</string>
     <string name="recovery_cannabis_onset_text">За регулярного вживання симптоми відміни, як-от дратівливість, неспокій, поганий сон і знижений апетит, як правило, починаються протягом 24–48 годин.</string>
     <string name="recovery_cannabis_receptors_start_title">Рецептори починають відновлюватися</string>
     <string name="recovery_cannabis_receptors_start_text">У невеликому дослідженні зі скануванням мозку канабіноїдні рецептори (CB1) почали відновлюватися вже через два дні без канабісу.</string>
+    <string name="recovery_cannabis_thinking_title">Мислення прояснюється</string>
+    <string name="recovery_cannabis_thinking_text">У 69 дослідженнях за участю підлітків і молодих дорослих вплив частого вживання канабісу на когнітивні здібності був невеликим і вже не піддавався вимірюванню в дослідженнях, де вимагалося понад 72 години без канабісу.</string>
     <string name="recovery_cannabis_peak_title">Пік синдрому відміни позаду</string>
     <string name="recovery_cannabis_peak_text">Більшість симптомів відміни досягає піку між 2-м і 6-м днем.</string>
     <string name="recovery_cannabis_memory_title">Пам’ять покращується</string>
     <string name="recovery_cannabis_memory_text">У дослідженні за участю молодих людей, які регулярно вживають канабіс, здатність засвоювати й запам’ятовувати нову інформацію покращилася після тижня без канабісу.</string>
     <string name="recovery_cannabis_physical_title">Фізичні симптоми вщухають</string>
     <string name="recovery_cannabis_physical_text">У дослідженні за участю людей, які вживали канабіс у великих кількостях, фізичні прояви відміни, як-от знижений апетит, біль у животі та тремтіння, здебільшого тривали від 4 до 14 днів.</string>
+    <string name="recovery_cannabis_sleep_adjusts_title">Сон ще перебудовується</string>
+    <string name="recovery_cannabis_sleep_adjusts_text">У дослідженні в лабораторії сну за участю людей, які вживали канабіс у великих кількостях, у перші два тижні без канабісу сон ставав коротшим і більш переривчастим. Порушення сну часто бувають частиною синдрому відміни.</string>
     <string name="recovery_cannabis_eases_title">Синдром відміни слабшає</string>
     <string name="recovery_cannabis_eases_text">Більшість симптомів відміни слабшає приблизно за два-три тижні. Після вживання у великих кількостях деякі можуть тривати довше.</string>
+    <string name="recovery_cannabis_working_memory_title">Робоча пам’ять покращується</string>
+    <string name="recovery_cannabis_working_memory_text">У невеликому дослідженні за участю підлітків, які вживали канабіс, заучування списків слів покращилося після двох тижнів без канабісу, а вербальна робоча пам’ять після трьох. Точність у завданнях на увагу все ще відставала.</string>
+    <string name="recovery_cannabis_coordination_title">Координація покращується</string>
+    <string name="recovery_cannabis_coordination_text">У дослідженні за участю людей, які щодня вживали канабіс, навички стеження та розподілу уваги покращувалися протягом трьох тижнів без канабісу, але ще не досягли рівня групи порівняння.</string>
+    <string name="recovery_cannabis_cognition_title">Немає стійкого впливу на мислення</string>
+    <string name="recovery_cannabis_cognition_text">Огляд 13 досліджень не виявив вимірюваного впливу на когнітивні здібності в людей, яких тестували щонайменше через 25 днів без канабісу.</string>
     <string name="recovery_cannabis_receptors_title">Рецептори знову в нормі</string>
     <string name="recovery_cannabis_receptors_text">У невеликих дослідженнях зі скануванням мозку рівень рецепторів CB1 повертався до показників людей, які не вживають канабіс, приблизно через чотири тижні.</string>
+    <string name="recovery_cannabis_sleep_mood_title">Сон і настрій покращуються</string>
+    <string name="recovery_cannabis_sleep_mood_text">У дослідженні за участю підлітків, які вживали канабіс, пригнічений настрій і поганий сон стали менш вираженими до кінця 28 днів без канабісу.</string>
+    <string name="recovery_cannabis_anxiety_title">Менше тривоги та пригніченості</string>
+    <string name="recovery_cannabis_anxiety_text">У 12-тижневому клінічному дослідженні лікування за участю 302 дорослих у тих, хто скоротив вживання канабісу, знизилися тривожність і депресія та покращилася якість сну.</string>
+    <string name="recovery_cannabis_lungs_title">Кашель і хрипи слабшають</string>
+    <string name="recovery_cannabis_lungs_text">У дослідженні, у якому за 1037 молодими дорослими спостерігали 20 років, ранковий кашель, мокротиння та свистячі хрипи знижувалися до рівня людей, які не вживають канабіс, після того як учасники скорочували вживання канабісу або кидали.</string>
+    <string name="recovery_cannabis_hippocampus_title">Гіпокамп відновлюється</string>
+    <string name="recovery_cannabis_hippocampus_text">У дослідженні зі скануванням мозку в людей, які довго вживали канабіс і не вживали його в середньому 29 місяців, гіпокамп, ділянка мозку, що відіграє ключову роль у пам’яті, був приблизно такого самого розміру, як у людей, які ніколи не вживали канабіс.</string>
     <string name="recovery_caffeine_onset_title">Може початися синдром відміни</string>
     <string name="recovery_caffeine_onset_text">Головний біль, втома та труднощі з концентрацією, як правило, починаються через 12–24 години після останньої дози кофеїну.</string>
     <string name="recovery_caffeine_sleep_title">Ніч без кофеїну</string>
@@ -99,6 +123,8 @@
     <string name="recovery_sugar_metabolic_text">У дослідженні за участю дітей з ожирінням і метаболічним синдромом заміна більшої частини доданого цукру крохмалем на 9 днів знизила діастолічний тиск, рівень жирів у крові та рівень інсуліну без зменшення калорійності.</string>
     <string name="recovery_sugar_blood_title">Тиск і жири крові</string>
     <string name="recovery_sugar_blood_text">У клінічних дослідженнях за меншого споживання цукру рівень жирів у крові був нижчим. У дослідженнях тривалістю від восьми тижнів нижчим був і артеріальний тиск.</string>
+    <string name="recovery_sugar_liver_title">Жиру в печінці менше</string>
+    <string name="recovery_sugar_liver_text" formatted="false">У клінічному дослідженні за участю хлопців-підлітків із жировою хворобою печінки вісім тижнів дієти з дуже низьким вмістом вільних цукрів знизили вміст жиру в печінці з 25% до 17%.</string>
     <string name="recovery_sugar_sweetness_title">Солодке здається солодшим</string>
     <string name="recovery_sugar_sweetness_text" formatted="false">У невеликому дослідженні люди на дієті зі зниженим вмістом цукру до другого місяця оцінювали пудинги з низьким вмістом цукру як солодші, а до третього — приблизно на 40% солодші.</string>
     <string name="recovery_sugar_cravings_title">Потяг слабшає</string>

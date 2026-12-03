@@ -45,8 +45,12 @@
     <string name="recovery_nicotine_lungs_text" formatted="false">3 से 9 महीनों के बीच, फेफड़ों की कार्यक्षमता लगभग 10% बेहतर होने के साथ खाँसी और साँस फूलना कम होता है।</string>
     <string name="recovery_nicotine_heart_title">दिल का जोखिम आधा</string>
     <string name="recovery_nicotine_heart_text">आपको दिल का दौरा पड़ने का जोखिम अब धूम्रपान करने वाले व्यक्ति की तुलना में आधा है।</string>
+    <string name="recovery_nicotine_stroke_title">स्ट्रोक का जोखिम घटता है</string>
+    <string name="recovery_nicotine_stroke_text">धूम्रपान छोड़ने के 5 से 15 साल के बीच, आपको स्ट्रोक होने का जोखिम घटकर उतना रह जाता है जितना कभी धूम्रपान न करने वाले व्यक्ति का होता है।</string>
     <string name="recovery_nicotine_lung_cancer_title">फेफड़ों के कैंसर का जोखिम आधा</string>
     <string name="recovery_nicotine_lung_cancer_text">फेफड़ों के कैंसर से आपकी मृत्यु का जोखिम अब धूम्रपान करने वाले व्यक्ति की तुलना में आधा है।</string>
+    <string name="recovery_nicotine_cancers_title">और कैंसरों का जोखिम घटता है</string>
+    <string name="recovery_nicotine_cancers_text">आपको मुँह, गले, भोजन नली, मूत्राशय, गर्भाशय ग्रीवा (सर्विक्स) और अग्न्याशय (पैंक्रियाज़) के कैंसर का जोखिम कम हो गया है।</string>
     <string name="recovery_nicotine_heart_normal_title">दिल का जोखिम फिर सामान्य</string>
     <string name="recovery_nicotine_heart_normal_text">आपको दिल का दौरा पड़ने का जोखिम अब उतना ही है जितना कभी धूम्रपान न करने वाले व्यक्ति का होता है।</string>
     <string name="recovery_alcohol_onset_title">छोड़ने के लक्षण शुरू हो सकते हैं</string>
@@ -63,22 +67,42 @@
     <string name="recovery_alcohol_liver_text">अगर आप पीना बंद कर दें, तो शराब से हुआ फ़ैटी लिवर आम तौर पर ठीक हो सकता है। इसमें महीनों लग सकते हैं।</string>
     <string name="recovery_alcohol_cortex_title">कॉर्टेक्स ठीक होता है</string>
     <string name="recovery_alcohol_cortex_text">शराब सेवन विकार (अल्कोहल यूज़ डिसऑर्डर) वाले लोगों में, शराब के बिना लगभग सात महीनों में मस्तिष्क का कॉर्टेक्स मापे गए ज़्यादातर हिस्सों में मोटा हुआ।</string>
+    <string name="recovery_alcohol_cognition_title">सोचने की क्षमता लौटती है</string>
+    <string name="recovery_alcohol_cognition_text">62 अध्ययनों की एक समीक्षा में पाया गया कि शराब के बिना एक साल बाद याददाश्त, ध्यान और सोचने-समझने की दूसरी क्षमताओं पर शराब की निर्भरता के असर काफ़ी हद तक मिट चुके थे।</string>
     <string name="recovery_alcohol_cancer_title">कैंसर का जोखिम घटता है</string>
     <string name="recovery_alcohol_cancer_text">विश्व स्वास्थ्य संगठन (WHO) की कैंसर एजेंसी द्वारा समीक्षा किए गए अध्ययनों में, मुँह और भोजन नली के कैंसर का जोखिम छोड़ने के लगभग पाँच साल बाद से कम था, और 15 से 20 साल बाद और भी कम।</string>
     <string name="recovery_cannabis_onset_title">छोड़ने के लक्षण शुरू हो सकते हैं</string>
     <string name="recovery_cannabis_onset_text">नियमित इस्तेमाल के बाद, चिड़चिड़ापन, बेचैनी, ख़राब नींद और कम भूख जैसे छोड़ने के लक्षण आम तौर पर 24 से 48 घंटों के भीतर शुरू होते हैं।</string>
     <string name="recovery_cannabis_receptors_start_title">रिसेप्टर ठीक होने लगते हैं</string>
     <string name="recovery_cannabis_receptors_start_text">मस्तिष्क के स्कैन के एक छोटे अध्ययन में, कैनाबिनॉइड (CB1) रिसेप्टर कैनबिस के बिना सिर्फ़ दो दिन बाद ठीक होने लगे।</string>
+    <string name="recovery_cannabis_thinking_title">सोच साफ़ होती है</string>
+    <string name="recovery_cannabis_thinking_text">किशोरों और युवा वयस्कों के 69 अध्ययनों में, कैनबिस के बार-बार इस्तेमाल का सोचने-समझने की क्षमताओं पर असर छोटा था, और जिन अध्ययनों में कैनबिस के बिना 72 घंटे से ज़्यादा रहना ज़रूरी था, उनमें यह असर मापने लायक नहीं रहा।</string>
     <string name="recovery_cannabis_peak_title">लक्षणों का चरम गुज़र जाता है</string>
     <string name="recovery_cannabis_peak_text">छोड़ने के ज़्यादातर लक्षण दूसरे से छठे दिन के बीच चरम पर होते हैं।</string>
     <string name="recovery_cannabis_memory_title">याददाश्त बेहतर होती है</string>
     <string name="recovery_cannabis_memory_text">नियमित इस्तेमाल करने वाले युवाओं के एक अध्ययन में, कैनबिस के बिना एक हफ़्ते बाद नई जानकारी सीखने और याद रखने की क्षमता बेहतर हुई।</string>
     <string name="recovery_cannabis_physical_title">शारीरिक लक्षण शांत होते हैं</string>
     <string name="recovery_cannabis_physical_text">भारी इस्तेमाल करने वालों के एक अध्ययन में, कम भूख, पेट दर्द और कँपकँपी जैसे छोड़ने के शारीरिक असर ज़्यादातर 4 से 14 दिन रहे।</string>
+    <string name="recovery_cannabis_sleep_adjusts_title">नींद अभी एडजस्ट हो रही है</string>
+    <string name="recovery_cannabis_sleep_adjusts_text">भारी इस्तेमाल करने वालों के एक स्लीप-लैब अध्ययन में, कैनबिस के बिना पहले दो हफ़्तों में नींद कम होती गई और ज़्यादा बार टूटने लगी। नींद में परेशानी छोड़ने के लक्षणों का एक आम हिस्सा है।</string>
     <string name="recovery_cannabis_eases_title">छोड़ने के लक्षण हल्के पड़ते हैं</string>
     <string name="recovery_cannabis_eases_text">छोड़ने के ज़्यादातर लक्षण लगभग दो से तीन हफ़्तों में हल्के पड़ जाते हैं। भारी इस्तेमाल के बाद कुछ लक्षण ज़्यादा समय तक रह सकते हैं।</string>
+    <string name="recovery_cannabis_working_memory_title">वर्किंग मेमोरी बेहतर होती है</string>
+    <string name="recovery_cannabis_working_memory_text">इस्तेमाल करने वाले किशोरों के एक छोटे अध्ययन में, कैनबिस के बिना दो हफ़्ते बाद शब्दों की सूचियाँ सीखना बेहतर हुआ और तीन हफ़्ते बाद शाब्दिक वर्किंग मेमोरी। ध्यान वाले कामों में सटीकता अब भी पीछे थी।</string>
+    <string name="recovery_cannabis_coordination_title">तालमेल बेहतर होता है</string>
+    <string name="recovery_cannabis_coordination_text">रोज़ इस्तेमाल करने वालों के एक अध्ययन में, कैनबिस के बिना तीन हफ़्तों में ट्रैकिंग और एक साथ कई चीज़ों पर ध्यान देने की क्षमताएँ बेहतर हुईं, लेकिन अभी तुलना समूह के बराबर नहीं पहुँची थीं।</string>
+    <string name="recovery_cannabis_cognition_title">सोच पर स्थायी असर नहीं</string>
+    <string name="recovery_cannabis_cognition_text">13 अध्ययनों की एक समीक्षा में, कैनबिस के बिना कम से कम 25 दिन बाद जाँचे गए लोगों में सोचने-समझने की क्षमताओं पर कोई मापने लायक असर नहीं मिला।</string>
     <string name="recovery_cannabis_receptors_title">रिसेप्टर फिर सामान्य</string>
     <string name="recovery_cannabis_receptors_text">मस्तिष्क के स्कैन के छोटे अध्ययनों में, CB1 रिसेप्टर का स्तर लगभग चार हफ़्तों बाद इस्तेमाल न करने वालों के स्तर पर लौट आया था।</string>
+    <string name="recovery_cannabis_sleep_mood_title">नींद और मूड बेहतर होते हैं</string>
+    <string name="recovery_cannabis_sleep_mood_text">इस्तेमाल करने वाले किशोरों के एक अध्ययन में, कैनबिस के बिना 28 दिन पूरे होने तक उदास मूड और ख़राब नींद में राहत आ चुकी थी।</string>
+    <string name="recovery_cannabis_anxiety_title">चिंता और उदासी कम</string>
+    <string name="recovery_cannabis_anxiety_text">302 वयस्कों के 12 हफ़्तों के एक उपचार परीक्षण में, जिन लोगों ने कैनबिस का इस्तेमाल घटाया, उनकी चिंता, अवसाद और नींद की गुणवत्ता में सुधार हुआ।</string>
+    <string name="recovery_cannabis_lungs_title">खाँसी और घरघराहट कम</string>
+    <string name="recovery_cannabis_lungs_text">1,037 युवा वयस्कों पर 20 साल तक नज़र रखने वाले एक अध्ययन में, कैनबिस का इस्तेमाल घटाने या छोड़ने के बाद सुबह की खाँसी, बलगम और घरघराहट घटकर इस्तेमाल न करने वालों के स्तर पर आ गई।</string>
+    <string name="recovery_cannabis_hippocampus_title">हिप्पोकैम्पस ठीक होता है</string>
+    <string name="recovery_cannabis_hippocampus_text">मस्तिष्क के स्कैन के एक अध्ययन में, लंबे समय तक इस्तेमाल करने वाले जो लोग औसतन 29 महीनों से इस्तेमाल बंद कर चुके थे, उनका हिप्पोकैम्पस, जो याददाश्त के लिए मस्तिष्क का एक अहम हिस्सा है, आकार में उन लोगों जैसा था जिन्होंने कभी कैनबिस का इस्तेमाल नहीं किया था।</string>
     <string name="recovery_caffeine_onset_title">छोड़ने के लक्षण शुरू हो सकते हैं</string>
     <string name="recovery_caffeine_onset_text">सिरदर्द, थकान और ध्यान लगाने में परेशानी आम तौर पर आख़िरी बार कैफ़ीन लेने के 12 से 24 घंटे बाद शुरू होती है।</string>
     <string name="recovery_caffeine_sleep_title">कैफ़ीन के बिना एक रात</string>
@@ -95,6 +119,8 @@
     <string name="recovery_sugar_metabolic_text">मोटापे और मेटाबॉलिक सिंड्रोम वाले बच्चों के एक अध्ययन में, 9 दिनों तक ज़्यादातर मिलाई गई चीनी (एडेड शुगर) की जगह स्टार्च देने से, कैलोरी घटाए बिना, डायस्टोलिक ब्लड प्रेशर, खून में वसा और इंसुलिन का स्तर कम हुआ।</string>
     <string name="recovery_sugar_blood_title">ब्लड प्रेशर और वसा</string>
     <string name="recovery_sugar_blood_text">परीक्षणों में, कम चीनी खाने से खून में वसा कम हुई। आठ हफ़्ते या उससे लंबे परीक्षणों में ब्लड प्रेशर भी कम था।</string>
+    <string name="recovery_sugar_liver_title">लिवर की वसा घटती है</string>
+    <string name="recovery_sugar_liver_text" formatted="false">फ़ैटी लिवर रोग वाले किशोर लड़कों के एक परीक्षण में, आठ हफ़्तों तक बहुत कम मुक्त शर्करा (फ़्री शुगर) वाले आहार से लिवर की वसा 25% से घटकर 17% रह गई।</string>
     <string name="recovery_sugar_sweetness_title">मिठास ज़्यादा महसूस होती है</string>
     <string name="recovery_sugar_sweetness_text" formatted="false">एक छोटे परीक्षण में, कम चीनी वाले आहार पर रहे लोगों ने दूसरे महीने तक कम चीनी वाले पुडिंग को ज़्यादा मीठा आँका, और तीसरे महीने तक लगभग 40% ज़्यादा मीठा।</string>
     <string name="recovery_sugar_cravings_title">तलब कम होती है</string>

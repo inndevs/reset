@@ -49,8 +49,12 @@
     <string name="recovery_nicotine_lungs_text" formatted="false">Między 3. a 9. miesiącem kaszel i duszność słabną, ponieważ czynność płuc poprawia się o około 10%.</string>
     <string name="recovery_nicotine_heart_title">Ryzyko zawału o połowę mniejsze</string>
     <string name="recovery_nicotine_heart_text">Ryzyko zawału serca jest teraz u Ciebie o połowę mniejsze niż u osoby palącej.</string>
+    <string name="recovery_nicotine_stroke_title">Ryzyko udaru maleje</string>
+    <string name="recovery_nicotine_stroke_text">W okresie od 5 do 15 lat po rzuceniu palenia ryzyko udaru mózgu spada u Ciebie do poziomu jak u osoby, która nigdy nie paliła.</string>
     <string name="recovery_nicotine_lung_cancer_title">Ryzyko raka płuca o połowę mniejsze</string>
     <string name="recovery_nicotine_lung_cancer_text">Ryzyko zgonu z powodu raka płuca jest teraz u Ciebie o połowę mniejsze niż u osoby palącej.</string>
+    <string name="recovery_nicotine_cancers_title">Ryzyko kolejnych nowotworów maleje</string>
+    <string name="recovery_nicotine_cancers_text">Ryzyko raka jamy ustnej, gardła, przełyku, pęcherza moczowego, szyjki macicy i trzustki zmniejszyło się u Ciebie.</string>
     <string name="recovery_nicotine_heart_normal_title">Ryzyko zawału wraca do normy</string>
     <string name="recovery_nicotine_heart_normal_text">Ryzyko zawału serca jest teraz u Ciebie takie samo jak u osoby, która nigdy nie paliła.</string>
     <string name="recovery_alcohol_onset_title">Objawy odstawienia mogą się zacząć</string>
@@ -67,22 +71,42 @@
     <string name="recovery_alcohol_liver_text">Alkoholowe stłuszczenie wątroby zazwyczaj może się cofnąć, jeśli przestaniesz pić. Może to potrwać miesiące.</string>
     <string name="recovery_alcohol_cortex_title">Kora mózgowa się odbudowuje</string>
     <string name="recovery_alcohol_cortex_text">U osób z zaburzeniem używania alkoholu kora mózgowa pogrubiła się w większości mierzonych obszarów w ciągu około siedmiu miesięcy bez alkoholu.</string>
+    <string name="recovery_alcohol_cognition_title">Sprawność umysłowa wraca</string>
+    <string name="recovery_alcohol_cognition_text">Przegląd 62 badań wykazał, że wpływ uzależnienia od alkoholu na pamięć, uwagę i inne zdolności poznawcze w dużej mierze ustąpił po roku bez alkoholu.</string>
     <string name="recovery_alcohol_cancer_title">Ryzyko raka maleje</string>
     <string name="recovery_alcohol_cancer_text">W badaniach przeanalizowanych przez agencję WHO do spraw badań nad rakiem ryzyko raka jamy ustnej i przełyku było niższe od około pięciu lat po zaprzestaniu picia, a jeszcze niższe po 15 do 20 latach.</string>
     <string name="recovery_cannabis_onset_title">Objawy odstawienia mogą się zacząć</string>
     <string name="recovery_cannabis_onset_text">Przy regularnym używaniu objawy odstawienia, takie jak drażliwość, niepokój, zły sen i słaby apetyt, zazwyczaj zaczynają się w ciągu 24 do 48 godzin.</string>
     <string name="recovery_cannabis_receptors_start_title">Receptory zaczynają się regenerować</string>
     <string name="recovery_cannabis_receptors_start_text">W małym badaniu z obrazowaniem mózgu receptory kannabinoidowe (CB1) zaczęły się regenerować już po dwóch dniach bez konopi.</string>
+    <string name="recovery_cannabis_thinking_title">Myślenie się rozjaśnia</string>
+    <string name="recovery_cannabis_thinking_text">W 69 badaniach z udziałem nastolatków i młodych dorosłych wpływ częstego używania konopi na zdolności poznawcze był niewielki i nie dawał się już zmierzyć w badaniach, które wymagały ponad 72 godzin bez konopi.</string>
     <string name="recovery_cannabis_peak_title">Szczyt objawów odstawienia mija</string>
     <string name="recovery_cannabis_peak_text">Większość objawów odstawienia osiąga szczyt między 2. a 6. dniem.</string>
     <string name="recovery_cannabis_memory_title">Pamięć się poprawia</string>
     <string name="recovery_cannabis_memory_text">W badaniu z udziałem młodych osób regularnie używających konopi zdolność uczenia się i zapamiętywania nowych informacji poprawiła się po tygodniu bez konopi.</string>
     <string name="recovery_cannabis_physical_title">Objawy fizyczne ustępują</string>
     <string name="recovery_cannabis_physical_text">W badaniu z udziałem osób intensywnie używających konopi fizyczne objawy odstawienia, takie jak słaby apetyt, ból brzucha i drżenie, trwały przeważnie od 4 do 14 dni.</string>
+    <string name="recovery_cannabis_sleep_adjusts_title">Sen wciąż się dostosowuje</string>
+    <string name="recovery_cannabis_sleep_adjusts_text">W badaniu w laboratorium snu z udziałem osób intensywnie używających konopi sen w pierwszych dwóch tygodniach bez konopi stawał się krótszy i bardziej przerywany. Kłopoty ze snem to częsty objaw odstawienia.</string>
     <string name="recovery_cannabis_eases_title">Objawy odstawienia łagodnieją</string>
     <string name="recovery_cannabis_eases_text">Większość objawów odstawienia łagodnieje w ciągu około dwóch do trzech tygodni. Po intensywnym używaniu niektóre mogą utrzymywać się dłużej.</string>
+    <string name="recovery_cannabis_working_memory_title">Pamięć robocza się poprawia</string>
+    <string name="recovery_cannabis_working_memory_text">W małym badaniu z udziałem nastolatków używających konopi uczenie się list słów poprawiło się po dwóch tygodniach bez konopi, a werbalna pamięć robocza po trzech. Dokładność w zadaniach na uwagę nadal pozostawała w tyle.</string>
+    <string name="recovery_cannabis_coordination_title">Koordynacja się poprawia</string>
+    <string name="recovery_cannabis_coordination_text">W badaniu z udziałem osób codziennie używających konopi zdolność śledzenia i podzielność uwagi poprawiały się w ciągu trzech tygodni bez konopi, ale nie dorównywały jeszcze wynikom grupy porównawczej.</string>
+    <string name="recovery_cannabis_cognition_title">Brak trwałego wpływu na myślenie</string>
+    <string name="recovery_cannabis_cognition_text">Przegląd 13 badań nie wykazał mierzalnego wpływu na zdolności poznawcze u osób badanych po co najmniej 25 dniach bez konopi.</string>
     <string name="recovery_cannabis_receptors_title">Receptory wracają do normy</string>
     <string name="recovery_cannabis_receptors_text">W małych badaniach z obrazowaniem mózgu poziom receptorów CB1 wrócił po około czterech tygodniach do wartości jak u osób nieużywających konopi.</string>
+    <string name="recovery_cannabis_sleep_mood_title">Sen i nastrój się poprawiają</string>
+    <string name="recovery_cannabis_sleep_mood_text">W badaniu z udziałem nastolatków używających konopi obniżony nastrój i problemy ze snem zmniejszyły się do końca 28 dni bez konopi.</string>
+    <string name="recovery_cannabis_anxiety_title">Mniej lęku i obniżonego nastroju</string>
+    <string name="recovery_cannabis_anxiety_text">W 12-tygodniowym badaniu klinicznym dotyczącym leczenia, z udziałem 302 dorosłych, u osób, które ograniczyły używanie konopi, zmniejszyło się nasilenie lęku i depresji oraz poprawiła się jakość snu.</string>
+    <string name="recovery_cannabis_lungs_title">Kaszel i świsty słabną</string>
+    <string name="recovery_cannabis_lungs_text">W badaniu, w którym przez 20 lat obserwowano 1037 młodych dorosłych, poranny kaszel, flegma i świszczący oddech zmniejszyły się do poziomu notowanego u osób nieużywających konopi, gdy uczestnicy ograniczyli używanie konopi lub z nich zrezygnowali.</string>
+    <string name="recovery_cannabis_hippocampus_title">Hipokamp się odbudowuje</string>
+    <string name="recovery_cannabis_hippocampus_text">W badaniu z obrazowaniem mózgu u osób długotrwale używających konopi, które nie używały ich średnio od 29 miesięcy, hipokamp, czyli obszar kluczowy dla pamięci, miał wielkość podobną jak u osób, które nigdy nie używały konopi.</string>
     <string name="recovery_caffeine_onset_title">Objawy odstawienia mogą się zacząć</string>
     <string name="recovery_caffeine_onset_text">Ból głowy, zmęczenie i trudności z koncentracją zazwyczaj zaczynają się od 12 do 24 godzin po ostatniej dawce kofeiny.</string>
     <string name="recovery_caffeine_sleep_title">Noc bez kofeiny</string>
@@ -99,6 +123,8 @@
     <string name="recovery_sugar_metabolic_text">W badaniu z udziałem dzieci z otyłością i zespołem metabolicznym zastąpienie większości cukru dodanego skrobią przez 9 dni obniżyło ciśnienie rozkurczowe, poziom tłuszczów we krwi i poziom insuliny bez ograniczania kalorii.</string>
     <string name="recovery_sugar_blood_title">Ciśnienie i tłuszcze we krwi</string>
     <string name="recovery_sugar_blood_text">W badaniach klinicznych mniejsze spożycie cukru oznaczało niższy poziom tłuszczów we krwi. W badaniach trwających osiem tygodni lub dłużej niższe było też ciśnienie krwi.</string>
+    <string name="recovery_sugar_liver_title">Mniej tłuszczu w wątrobie</string>
+    <string name="recovery_sugar_liver_text" formatted="false">W badaniu klinicznym z udziałem nastoletnich chłopców ze stłuszczeniową chorobą wątroby osiem tygodni diety o bardzo niskiej zawartości cukrów wolnych zmniejszyło zawartość tłuszczu w wątrobie z 25% do 17%.</string>
     <string name="recovery_sugar_sweetness_title">Słodki smak się nasila</string>
     <string name="recovery_sugar_sweetness_text" formatted="false">W małym badaniu osoby na diecie o obniżonej zawartości cukru oceniały budynie o niskiej zawartości cukru jako słodsze w drugim miesiącu, a w trzecim jako słodsze o około 40%.</string>
     <string name="recovery_sugar_cravings_title">Zachcianki słabną</string>

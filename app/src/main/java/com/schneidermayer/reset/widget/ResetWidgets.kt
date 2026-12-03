@@ -3,6 +3,8 @@ package com.schneidermayer.reset.widget
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
+import android.os.Build
 import android.os.SystemClock
 import android.util.TypedValue
 import android.view.View
@@ -15,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -45,6 +48,7 @@ import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
@@ -61,6 +65,8 @@ import com.schneidermayer.reset.R
 import com.schneidermayer.reset.data.ResetDatabase
 import com.schneidermayer.reset.data.RoomResetRepository
 import com.schneidermayer.reset.domain.Milestone
+import com.schneidermayer.reset.domain.RecoveryArea
+import com.schneidermayer.reset.domain.RecoveryStage
 import com.schneidermayer.reset.domain.SECONDS_PER_DAY
 import com.schneidermayer.reset.domain.TrackerProgress
 import com.schneidermayer.reset.domain.TrackerRecord
@@ -68,8 +74,10 @@ import com.schneidermayer.reset.domain.progress
 import com.schneidermayer.reset.domain.recoveryProgress
 import com.schneidermayer.reset.tracker.areaSymbol
 import com.schneidermayer.reset.tracker.glyphBitmap
+import com.schneidermayer.reset.tracker.recoveryText
 import com.schneidermayer.reset.tracker.recoveryTitle
 import com.schneidermayer.reset.tracker.ringBitmap
+import com.schneidermayer.reset.tracker.stageTimeParts
 import com.schneidermayer.reset.tracker.trackerColor
 import com.schneidermayer.reset.tracker.trackerSymbol
 import java.text.NumberFormat
@@ -78,9 +86,17 @@ import java.time.Instant
 import kotlin.math.roundToInt
 
 internal val widgetTrackerKey = stringPreferencesKey("tracker_id")
+
+/** A day and night colour pair that Glance and plain RemoteViews can both apply. */
+private class Tone(val day: Color, val night: Color) {
+    val provider: ColorProvider = AdaptiveColorProvider(day = day, night = night)
+}
+
 // Match the day and night resources used by the launcher previews and native clock.
-private val widgetForeground = AdaptiveColorProvider(day = Color(0xFF172A23), night = Color(0xFFF4F6EC))
-private val widgetSecondary = AdaptiveColorProvider(day = Color(0xFF465950), night = Color(0xFFBACFC3))
+private val foregroundTone = Tone(day = Color(0xFF172A23), night = Color(0xFFF4F6EC))
+private val secondaryTone = Tone(day = Color(0xFF465950), night = Color(0xFFBACFC3))
+private val widgetForeground = foregroundTone.provider
+private val widgetSecondary = secondaryTone.provider
 private val widgetAccent = AdaptiveColorProvider(day = Color(0xFF126752), night = Color(0xFFA2E8D0))
 private val widgetTrack = AdaptiveColorProvider(day = Color(0xFFCDDDD1), night = Color(0xFF355346))
 
@@ -145,6 +161,8 @@ internal object MultiOverviewWidget : ResetWidget() {
         val clockWidth = if (layout.stacked) beside else beside * 0.56f
         // One size for every clock, so the list reads as a column of equal entries.
         val clockSize = shown.minOf { clockSp(context, it, now, clockWidth, 14f) }
+        val scale = fontScale(context)
+        val head = if (layout.stacked) TILE_MIN else ROW_MIN
         Column(
             widgetSurface().padding(OVERVIEW_PADDING).clickable(actionStartActivity(trackerIntent(context))),
             verticalAlignment = Alignment.Vertical.CenterVertically
@@ -173,10 +191,15 @@ internal object MultiOverviewWidget : ResetWidget() {
                             row.forEachIndexed { column, record ->
                                 if (column > 0) Spacer(GlanceModifier.width(OVERVIEW_GAP))
                                 val cell = GlanceModifier.width(cellWidth).height(layout.rowHeight.dp)
-                                when {
-                                    record == null -> MoreCell(remaining, cell)
-                                    layout.stacked -> TrackerTile(record, now, cell, ring, inset, clockSize)
-                                    else -> TrackerRow(record, now, cell, ring, inset, clockSize)
+                                if (record == null) {
+                                    MoreCell(remaining, cell)
+                                } else {
+                                    // Height beyond the tracker's own line goes to its recovery stages.
+                                    val stages = stageViews(
+                                        context, record, now, layout.rowHeight - head - CELL_STAGE_INSET,
+                                        cellWidth.value - inset.value * 2, scale,
+                                    )
+                                    TrackerCell(record, now, cell, layout.stacked, head.dp, ring, inset, clockSize, stages)
                                 }
                             }
                         }
@@ -191,9 +214,8 @@ private val OVERVIEW_PADDING = 8.dp
 private val OVERVIEW_GAP = 4.dp
 private val OVERVIEW_HEADING = 24.dp
 private const val ROW_MIN = 30f
-private const val ROW_MAX = 40f
 private const val TILE_MIN = 42f
-private const val TILE_MAX = 52f
+private const val CELL_STAGE_INSET = 6f
 private const val TILE_MIN_WIDTH = 260f
 private const val ROW_MIN_WIDTH = 230f
 
@@ -223,8 +245,9 @@ internal fun overviewLayout(count: Int, width: Float, height: Float): OverviewLa
         val cells = (if (stacked) tileRows else rows) * columns
         val shown = if (count <= cells) count else (cells - 1).coerceAtLeast(1)
         val usedLines = (minOf(count, cells) + columns - 1) / columns
+        // Cells share the whole height, so a widget with few trackers has no empty band.
         val rowHeight = ((available - gap * (usedLines - 1)) / usedLines)
-            .coerceIn(if (stacked) TILE_MIN else ROW_MIN, if (stacked) TILE_MAX else ROW_MAX)
+            .coerceAtLeast(if (stacked) TILE_MIN else ROW_MIN)
         return OverviewLayout(columns, shown, rowHeight, heading, stacked)
     }
     // The heading gives way before a tracker does.
@@ -235,57 +258,71 @@ internal fun overviewLayout(count: Int, width: Float, height: Float): OverviewLa
     }
 }
 
+/**
+ * One tracker in the overview. A short cell is a single line, or a name above its
+ * clock when [stacked]. A taller cell keeps that line at the top and lists the
+ * tracker's recovery stages underneath.
+ */
 @Composable
-private fun TrackerRow(
+private fun TrackerCell(
     record: TrackerRecord,
     now: Instant,
     modifier: GlanceModifier,
+    stacked: Boolean,
+    head: Dp,
     ring: Dp,
     inset: Dp,
     clockSize: Float,
+    stages: RemoteViews?,
 ) {
     val context = LocalContext.current
-    Row(
-        modifier.background(ImageProvider(R.drawable.widget_row)).padding(horizontal = inset)
-            .clickable(actionStartActivity(trackerIntent(context, record))),
-        verticalAlignment = Alignment.Vertical.CenterVertically
-    ) {
-        ProgressGlyph(record, record.progress(now), ring)
-        Spacer(GlanceModifier.width(inset))
-        Text(
-            record.tracker.name,
-            GlanceModifier.defaultWeight(),
-            TextStyle(color = widgetForeground, fontSize = 13.sp, fontWeight = FontWeight.Medium),
-            maxLines = 1
+    val cell = modifier.background(ImageProvider(R.drawable.widget_row))
+        .clickable(actionStartActivity(trackerIntent(context, record)))
+    val line = GlanceModifier.fillMaxWidth().padding(horizontal = inset)
+    if (stages == null) {
+        TrackerLine(record, now, cell.padding(horizontal = inset), stacked, ring, inset, clockSize)
+        return
+    }
+    Column(cell) {
+        TrackerLine(record, now, line.height(head), stacked, ring, inset, clockSize)
+        AndroidRemoteViews(
+            stages,
+            GlanceModifier.fillMaxWidth().defaultWeight()
+                .padding(start = inset, end = inset, bottom = CELL_STAGE_INSET.dp),
         )
-        Spacer(GlanceModifier.width(6.dp))
-        ElapsedClock(record, now, clockSize)
     }
 }
 
 @Composable
-private fun TrackerTile(
+private fun TrackerLine(
     record: TrackerRecord,
     now: Instant,
     modifier: GlanceModifier,
+    stacked: Boolean,
     ring: Dp,
     inset: Dp,
     clockSize: Float,
 ) {
-    val context = LocalContext.current
-    Row(
-        modifier.background(ImageProvider(R.drawable.widget_row)).padding(horizontal = inset)
-            .clickable(actionStartActivity(trackerIntent(context, record))),
-        verticalAlignment = Alignment.Vertical.CenterVertically
-    ) {
+    Row(modifier, verticalAlignment = Alignment.Vertical.CenterVertically) {
         ProgressGlyph(record, record.progress(now), ring)
         Spacer(GlanceModifier.width(inset))
-        Column(GlanceModifier.defaultWeight()) {
+        if (stacked) {
+            Column(GlanceModifier.defaultWeight()) {
+                Text(
+                    record.tracker.name,
+                    style = TextStyle(color = widgetSecondary, fontSize = 11.sp, fontWeight = FontWeight.Medium),
+                    maxLines = 1
+                )
+                ElapsedClock(record, now, clockSize)
+            }
+        } else {
             Text(
                 record.tracker.name,
-                style = TextStyle(color = widgetSecondary, fontSize = 11.sp, fontWeight = FontWeight.Medium),
+                GlanceModifier.defaultWeight(),
+                TextStyle(color = widgetForeground, fontSize = 13.sp, fontWeight = FontWeight.Medium),
                 maxLines = 1
             )
+            Spacer(GlanceModifier.width(6.dp))
             ElapsedClock(record, now, clockSize)
         }
     }
@@ -329,11 +366,16 @@ private fun SingleTracker(
     val size = LocalSize.current
     val progress = record.progress(now)
     val base = widgetSurface(surface).clickable(actionStartActivity(trackerIntent(context, record)))
-    if (size.height < 76.dp) TrackerStrip(record, progress, now, base, size)
+    // One row for flat cells, and for wide ones that would leave half a panel empty.
+    val strip = size.height < 76.dp || (size.height < 130.dp && size.width >= 300.dp)
+    if (strip) TrackerStrip(record, progress, now, base, size)
     else TrackerPanel(record, progress, now, base, size)
 }
 
-/** One row for the shortest cells: progress ring, name, and a clock that fills the rest. */
+/**
+ * One row for the shortest cells: progress ring, name and clock. A strip wider than
+ * its clock needs shows the recovery stages beside it.
+ */
 @Composable
 private fun TrackerStrip(
     record: TrackerRecord,
@@ -342,30 +384,61 @@ private fun TrackerStrip(
     modifier: GlanceModifier,
     size: DpSize
 ) {
+    val context = LocalContext.current
+    val scale = fontScale(context)
     val padding = 10.dp
     val ring = (size.height.value - 20).coerceIn(26f, 40f).dp
     val full = size.width.value - padding.value * 2
     val beside = full - ring.value - 9
     val maxSp = ((size.height.value - 14 - 16) / LINE_HEIGHT).coerceIn(13f, 30f)
     // A ring is worth its width only while the clock beside it stays readable.
-    val showRing = clockSp(LocalContext.current, record, now, beside, maxSp) >= 15f
+    val showRing = clockSp(context, record, now, beside, maxSp) >= 15f
+    val clockRoom = if (showRing) beside else full
+    val em = clockEm(context, record, now)
+    var clockSize = clockSp(context, record, now, clockRoom, maxSp)
+    fun stageRoom(clock: Float) = clockRoom - (em * clock * scale + 6).coerceAtLeast(STRIP_NAME_MIN) - STRIP_STAGE_GAP
+    if (stageRoom(clockSize) < STRIP_STAGE_MIN && hasStages(record, progress)) {
+        // A slightly smaller clock is a fair price for a line of stages beside it.
+        val smaller = (clockRoom - STRIP_STAGE_GAP - STRIP_STAGE_MIN - 6) / em / scale
+        if (smaller >= maxOf(15f, clockSize * 0.62f)) clockSize = smaller
+    }
+    val clockWidth = (em * clockSize * scale + 6).coerceAtLeast(STRIP_NAME_MIN)
+    val stageWidth = stageRoom(clockSize)
+    val stages = if (stageWidth < STRIP_STAGE_MIN) null else
+        stageViews(context, record, now, size.height.value - STRIP_STAGE_INSET * 2, stageWidth, scale)
     Row(modifier.padding(horizontal = padding), verticalAlignment = Alignment.Vertical.CenterVertically) {
         if (showRing) {
             ProgressGlyph(record, progress, ring)
             Spacer(GlanceModifier.width(9.dp))
         }
-        Column(GlanceModifier.defaultWeight()) {
+        Column(if (stages == null) GlanceModifier.defaultWeight() else GlanceModifier.width(clockWidth.dp)) {
             Text(
                 record.tracker.name,
                 style = TextStyle(color = widgetSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold),
                 maxLines = 1
             )
-            ElapsedClock(record, now, if (showRing) beside else full, maxSp)
+            ElapsedClock(record, now, clockSize)
+        }
+        if (stages != null) {
+            Spacer(GlanceModifier.width(STRIP_STAGE_GAP.dp))
+            AndroidRemoteViews(
+                stages,
+                GlanceModifier.defaultWeight().fillMaxHeight().padding(vertical = STRIP_STAGE_INSET.dp),
+            )
         }
     }
 }
 
-/** Taller cells add the milestone bar, its label, and the latest recovery stage as height allows. */
+private const val STRIP_NAME_MIN = 76f
+private const val STRIP_STAGE_GAP = 12f
+private const val STRIP_STAGE_MIN = 150f
+private const val STRIP_STAGE_INSET = 7f
+
+/**
+ * Taller cells give the clock the size its width allows, then add one line of
+ * recovery stages, the milestone bar and its label while the clock stays readable.
+ * The stages take whatever height is left.
+ */
 @Composable
 private fun TrackerPanel(
     record: TrackerRecord,
@@ -375,21 +448,29 @@ private fun TrackerPanel(
     size: DpSize
 ) {
     val context = LocalContext.current
+    val scale = fontScale(context)
     val horizontal = if (size.width < 150.dp) 11.dp else 14.dp
     val vertical = if (size.height < 110.dp) 9.dp else 12.dp
     val ring = (size.height.value * 0.19f).coerceIn(24f, 40f).dp
-    val recovery = recoveryProgress(record.tracker.category, progress.elapsedSeconds)
-    val stage = recovery.latest ?: recovery.next
-
-    // Spend height in order of importance and leave the rest to the clock.
-    var free = size.height.value - vertical.value * 2 - ring.value - 4
-    fun take(cost: Float, clockFloor: Float): Boolean = (free - cost >= clockFloor).also { if (it) free -= cost }
-    val hasMilestones = record.milestones.isNotEmpty()
-    val showBar = hasMilestones && take(13f, 26f)
-    val showLabel = take(18f, 30f)
-    val showStage = stage != null && take(23f, 36f)
     val width = size.width.value - horizontal.value * 2
-    val maxSp = (free / LINE_HEIGHT).coerceIn(14f, 46f)
+    val hasMilestones = record.milestones.isNotEmpty()
+
+    // Heights in dp. The clock keeps at least `floor` whatever else is shown.
+    val wanted = clockSp(context, record, now, width, PANEL_CLOCK_MAX) * scale * LINE_HEIGHT
+    val floor = maxOf(24f, wanted * 0.62f)
+    var free = size.height.value - vertical.value * 2 - ring.value - 4
+    fun take(cost: Float): Boolean = (free - cost >= floor).also { if (it) free -= cost }
+    val stageLine = STAGE_LINE * scale + STAGE_GAP
+    val roomForStages = hasStages(record, progress) && take(stageLine)
+    val showBar = hasMilestones && take(13f)
+    val showLabel = take(18f)
+    val stages = if (!roomForStages) null else {
+        val clock = minOf(wanted, free)
+        stageViews(context, record, now, stageLine - STAGE_GAP + free - clock, width, scale).also { free = clock }
+    }
+    // Without stages the clock keeps the whole height, as far as its width allows.
+    val clockSize = if (stages != null) free / LINE_HEIGHT / scale
+    else clockSp(context, record, now, width, (free / LINE_HEIGHT).coerceIn(14f, 46f))
 
     Column(modifier.padding(horizontal = horizontal, vertical = vertical)) {
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Vertical.CenterVertically) {
@@ -406,10 +487,11 @@ private fun TrackerPanel(
                 PercentLabel(progress)
             }
         }
-        Spacer(GlanceModifier.defaultWeight())
-        ElapsedClock(record, now, width, maxSp)
-        Spacer(GlanceModifier.defaultWeight())
+        if (stages == null) Spacer(GlanceModifier.defaultWeight()) else Spacer(GlanceModifier.height(2.dp))
+        ElapsedClock(record, now, clockSize)
+        if (stages == null) Spacer(GlanceModifier.defaultWeight())
         if (showBar) {
+            if (stages != null) Spacer(GlanceModifier.height(5.dp))
             LinearProgressIndicator(
                 progress.milestoneFraction,
                 GlanceModifier.fillMaxWidth().height(6.dp).cornerRadius(3.dp),
@@ -439,25 +521,119 @@ private fun TrackerPanel(
                 }
             }
         }
-        if (showStage) {
-            Row(
-                GlanceModifier.fillMaxWidth().padding(top = 7.dp),
-                verticalAlignment = Alignment.Vertical.CenterVertically
-            ) {
-                TintedBitmap(glyphBitmap(areaSymbol(stage.area), pixels(context, 14.dp)), 14.dp, accentColor(record))
-                Spacer(GlanceModifier.width(5.dp))
-                Text(
-                    context.getString(recoveryTitle(stage)),
-                    GlanceModifier.defaultWeight(),
-                    TextStyle(
-                        color = if (recovery.latest != null) widgetForeground else widgetSecondary,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium
-                    ),
-                    maxLines = 1
-                )
+        if (stages != null) {
+            AndroidRemoteViews(stages, GlanceModifier.fillMaxWidth().defaultWeight().padding(top = STAGE_GAP.dp))
+        }
+    }
+}
+
+private const val PANEL_CLOCK_MAX = 40f
+private const val STAGE_LINE = 19f
+private const val STAGE_TEXT_LINE = 14.5f
+private const val STAGE_GAP = 5f
+private const val STAGE_TEXT_MIN_WIDTH = 150f
+private const val STAGE_NEXT_MIN_WIDTH = 190f
+private const val STAGE_TEXT_MAX_LINES = 4
+
+/**
+ * Which recovery stages a block shows: [pages] the launcher turns, each with [rows]
+ * rows, and each stage with [textLines] of description.
+ */
+internal data class StagePlan(val pages: List<List<RecoveryStage>>, val rows: Int, val textLines: Int)
+
+/**
+ * Fits the stages reached so far and the one due next into [height] dp. When they do
+ * not fit on one page they are split into equal pages, newest first. Rows that end up
+ * with height to spare add lines of description.
+ */
+internal fun stagePlan(stages: List<RecoveryStage>, reached: Int, height: Float, width: Float, scale: Float): StagePlan? {
+    val capacity = (height / (STAGE_LINE * scale)).toInt()
+    // The coming stage needs a second line and room for its time to stand apart from
+    // the reached ones. Without that the block turns through the reached stages alone.
+    val reachedOnly = reached > 0 && (capacity == 1 || width < STAGE_NEXT_MIN_WIDTH)
+    val items = stages.take(if (reachedOnly) reached else reached + 1)
+    if (items.isEmpty() || capacity < 1) return null
+    val pageCount = (items.size + capacity - 1) / capacity
+    val rows = (items.size + pageCount - 1) / pageCount
+    val spare = height / rows - STAGE_LINE * scale
+    // A single line would cut nearly every description short, so text starts at two.
+    val textLines = (spare / (STAGE_TEXT_LINE * scale)).toInt().coerceAtMost(STAGE_TEXT_MAX_LINES)
+        .takeIf { it >= 2 && width >= STAGE_TEXT_MIN_WIDTH } ?: 0
+    val pages = items.asReversed().chunked(rows) { it.asReversed().toList() }
+    return StagePlan(pages, rows, textLines)
+}
+
+private fun hasStages(record: TrackerRecord, progress: TrackerProgress): Boolean =
+    record.activeSession != null && recoveryProgress(record.tracker.category, progress.elapsedSeconds).stages.isNotEmpty()
+
+/**
+ * The recovery stages of [record] as launcher views, or null when [height] dp cannot
+ * hold a line. Reached stages take the tracker colour. The stage due next is muted
+ * and says when it comes.
+ */
+private fun stageViews(
+    context: Context,
+    record: TrackerRecord,
+    now: Instant,
+    height: Float,
+    width: Float,
+    scale: Float,
+): RemoteViews? {
+    val progress = record.progress(now)
+    if (!hasStages(record, progress)) return null
+    val recovery = recoveryProgress(record.tracker.category, progress.elapsedSeconds)
+    val plan = stagePlan(recovery.stages, recovery.reachedCount, height, width, scale) ?: return null
+    val accent = accentTone(record)
+    val icons = RecoveryArea.entries.associateWith { glyphBitmap(areaSymbol(it), pixels(context, 15.dp)) }
+    val layout = if (plan.textLines > 0) R.layout.widget_stage_detail else R.layout.widget_stage_row
+    fun row(stage: RecoveryStage): RemoteViews {
+        val reached = stage.afterSeconds <= progress.elapsedSeconds
+        return RemoteViews(context.packageName, layout).apply {
+            setImageViewBitmap(R.id.widget_stage_icon, icons.getValue(stage.area))
+            setTone(context, R.id.widget_stage_icon, "setColorFilter", if (reached) accent else secondaryTone)
+            setTextViewText(R.id.widget_stage_title, context.getString(recoveryTitle(stage)))
+            setTone(context, R.id.widget_stage_title, "setTextColor", if (reached) foregroundTone else secondaryTone)
+            if (reached) {
+                setViewVisibility(R.id.widget_stage_time, View.GONE)
+            } else {
+                val (quantity, plural) = stageTimeParts(stage.afterSeconds)
+                setTextViewText(R.id.widget_stage_time, widgetQuantity(context, plural, quantity))
+            }
+            if (plan.textLines > 0) {
+                setTextViewText(R.id.widget_stage_text, context.getString(recoveryText(stage)))
+                setInt(R.id.widget_stage_text, "setMaxLines", plan.textLines)
             }
         }
+    }
+    // The launcher applies an update to the views it already holds, so each container
+    // is emptied before it is filled. Otherwise every refresh would add the rows again.
+    fun page(stages: List<RecoveryStage>) = RemoteViews(context.packageName, R.layout.widget_stage_page).apply {
+        removeAllViews(R.id.widget_stage_page)
+        stages.forEach { addView(R.id.widget_stage_page, row(it)) }
+        // Empty rows keep a shorter last page on the same lines as the full ones.
+        repeat(plan.rows - stages.size) {
+            val blank = RemoteViews(context.packageName, layout)
+            blank.setViewVisibility(R.id.widget_stage_row, View.INVISIBLE)
+            addView(R.id.widget_stage_page, blank)
+        }
+    }
+    // A flipper with one page would fade that page out and in again, so one page is shown as it is.
+    val single = plan.pages.singleOrNull()
+    if (single != null) return page(single)
+    return RemoteViews(context.packageName, R.layout.widget_stage_flipper).apply {
+        removeAllViews(R.id.widget_stage_flipper)
+        plan.pages.forEach { addView(R.id.widget_stage_flipper, page(it)) }
+    }
+}
+
+/** Applies a colour that follows the launcher's light or dark theme where the platform supports it. */
+private fun RemoteViews.setTone(context: Context, viewId: Int, method: String, tone: Tone) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        setColorInt(viewId, method, tone.day.toArgb(), tone.night.toArgb())
+    } else {
+        val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+            Configuration.UI_MODE_NIGHT_YES
+        setInt(viewId, method, (if (night) tone.night else tone.day).toArgb())
     }
 }
 
@@ -549,6 +725,12 @@ private const val DIGIT_EM = 0.58f
 
 /** Largest text size at which the day count and the ticking clock fit [availableWidth] dp. */
 private fun clockSp(context: Context, record: TrackerRecord, now: Instant, availableWidth: Float, maxSp: Float): Float {
+    val scale = fontScale(context)
+    return minOf(maxSp / scale, availableWidth / clockEm(context, record, now) / scale).coerceAtLeast(9f)
+}
+
+/** Width of the day count and the ticking clock, in multiples of the text size. */
+private fun clockEm(context: Context, record: TrackerRecord, now: Instant): Float {
     val start = record.activeSession?.startedAt ?: now
     val seconds = if (start <= now) Duration.between(start, now).seconds else 0L
     val days = seconds / SECONDS_PER_DAY
@@ -571,8 +753,7 @@ private fun clockSp(context: Context, record: TrackerRecord, now: Instant, avail
             }.toDouble()
         }.toFloat()
     }
-    val scale = context.resources.configuration.fontScale.coerceAtLeast(0.5f)
-    return minOf(maxSp / scale, availableWidth / em / scale).coerceAtLeast(9f)
+    return em
 }
 
 @Composable
@@ -601,10 +782,14 @@ private fun widgetSurface(@DrawableRes drawable: Int = R.drawable.widget_surface
     .appWidgetBackground()
     .cornerRadius(22.dp)
 
-private fun accentColor(record: TrackerRecord): ColorProvider {
+private fun accentTone(record: TrackerRecord): Tone {
     val accent = trackerColor(record.tracker.color)
-    return AdaptiveColorProvider(day = lerp(accent, Color.Black, 0.12f), night = lerp(accent, Color.White, 0.38f))
+    return Tone(day = lerp(accent, Color.Black, 0.12f), night = lerp(accent, Color.White, 0.38f))
 }
+
+private fun accentColor(record: TrackerRecord): ColorProvider = accentTone(record).provider
+
+private fun fontScale(context: Context): Float = context.resources.configuration.fontScale.coerceAtLeast(0.5f)
 
 private fun pixels(context: Context, size: Dp): Int =
     (size.value * context.resources.displayMetrics.density).roundToInt().coerceAtLeast(1)

@@ -43,8 +43,12 @@
     <string name="recovery_nicotine_lungs_text" formatted="false">在第 3 到 9 个月之间，随着肺功能提高约 10%，咳嗽和气短会减轻。</string>
     <string name="recovery_nicotine_heart_title">心脏病发作风险减半</string>
     <string name="recovery_nicotine_heart_text">你心脏病发作的风险现在是吸烟者的一半。</string>
+    <string name="recovery_nicotine_stroke_title">中风风险下降</string>
+    <string name="recovery_nicotine_stroke_text">戒烟后 5 到 15 年之间，你中风的风险会降到与从未吸过烟的人相同的水平。</string>
     <string name="recovery_nicotine_lung_cancer_title">肺癌风险减半</string>
     <string name="recovery_nicotine_lung_cancer_text">你死于肺癌的风险现在是吸烟者的一半。</string>
+    <string name="recovery_nicotine_cancers_title">更多癌症风险下降</string>
+    <string name="recovery_nicotine_cancers_text">你患口腔癌、咽喉癌、食管癌、膀胱癌、宫颈癌和胰腺癌的风险已经降低。</string>
     <string name="recovery_nicotine_heart_normal_title">心脏病发作风险恢复正常</string>
     <string name="recovery_nicotine_heart_normal_text">你心脏病发作的风险现在与从未吸过烟的人相同。</string>
     <string name="recovery_alcohol_onset_title">戒断症状可能出现</string>
@@ -61,22 +65,42 @@
     <string name="recovery_alcohol_liver_text">酒精引起的脂肪肝在停止饮酒后通常可以恢复。这可能需要数月时间。</string>
     <string name="recovery_alcohol_cortex_title">大脑皮层恢复</string>
     <string name="recovery_alcohol_cortex_text">在酒精使用障碍患者中，约七个月不饮酒期间，所测量的大多数脑区的大脑皮层都有所增厚。</string>
+    <string name="recovery_alcohol_cognition_title">思维能力恢复</string>
+    <string name="recovery_alcohol_cognition_text">一项对 62 项研究的综述发现，一年不饮酒后，酒精依赖对记忆力、注意力和其他思维能力的影响已基本消退。</string>
     <string name="recovery_alcohol_cancer_title">癌症风险下降</string>
     <string name="recovery_alcohol_cancer_text">在世卫组织下属的国际癌症研究机构审阅的研究中，口腔癌和食管癌的风险在戒酒约五年后开始降低，15 到 20 年后更低。</string>
     <string name="recovery_cannabis_onset_title">戒断症状可能出现</string>
     <string name="recovery_cannabis_onset_text">如果经常使用，易怒、坐立不安、睡眠不佳和食欲下降等戒断症状一般会在 24 到 48 小时内开始出现。</string>
     <string name="recovery_cannabis_receptors_start_title">受体开始恢复</string>
     <string name="recovery_cannabis_receptors_start_text">在一项小型脑部扫描研究中，停用大麻仅两天后，大麻素（CB1）受体就开始恢复。</string>
+    <string name="recovery_cannabis_thinking_title">思维更清晰</string>
+    <string name="recovery_cannabis_thinking_text">在针对青少年和年轻成人的 69 项研究中，频繁使用大麻对思维能力的影响较小，而在要求停用大麻超过 72 小时的研究中，这种影响已无法测出。</string>
     <string name="recovery_cannabis_peak_title">戒断高峰已过</string>
     <string name="recovery_cannabis_peak_text">大多数戒断症状在第 2 到 6 天之间达到高峰。</string>
     <string name="recovery_cannabis_memory_title">记忆力改善</string>
     <string name="recovery_cannabis_memory_text">在一项针对年轻的经常使用者的研究中，停用大麻一周后，学习和记住新信息的能力有所提高。</string>
     <string name="recovery_cannabis_physical_title">身体症状平复</string>
     <string name="recovery_cannabis_physical_text">在一项针对重度使用者的研究中，食欲下降、胃痛和发抖等身体上的戒断反应大多持续 4 到 14 天。</string>
+    <string name="recovery_cannabis_sleep_adjusts_title">睡眠仍在调整</string>
+    <string name="recovery_cannabis_sleep_adjusts_text">在一项针对重度使用者的睡眠实验室研究中，停用大麻的头两周里，睡眠时间变短，也更容易中断。睡眠困难是戒断中的常见症状。</string>
     <string name="recovery_cannabis_eases_title">戒断症状缓解</string>
     <string name="recovery_cannabis_eases_text">大多数戒断症状会在大约两到三周内缓解。重度使用后，有些症状可能持续更久。</string>
+    <string name="recovery_cannabis_working_memory_title">工作记忆改善</string>
+    <string name="recovery_cannabis_working_memory_text">在一项针对青少年使用者的小型研究中，停用大麻两周后，词表学习有所改善，三周后言语工作记忆也有所改善。注意力任务的准确度仍然落后。</string>
+    <string name="recovery_cannabis_coordination_title">协调能力改善</string>
+    <string name="recovery_cannabis_coordination_text">在一项针对每日使用者的研究中，停用大麻的三周内，追踪能力和分配注意力的能力有所提高，但尚未赶上对照组。</string>
+    <string name="recovery_cannabis_cognition_title">对思维无持久影响</string>
+    <string name="recovery_cannabis_cognition_text">一项对 13 项研究的综述发现，在停用大麻至少 25 天后接受测试的人身上，未发现对思维能力有可测出的影响。</string>
     <string name="recovery_cannabis_receptors_title">受体恢复正常</string>
     <string name="recovery_cannabis_receptors_text">在几项小型脑部扫描研究中，CB1 受体水平在大约四周后恢复到非使用者的水平。</string>
+    <string name="recovery_cannabis_sleep_mood_title">睡眠和情绪改善</string>
+    <string name="recovery_cannabis_sleep_mood_text">在一项针对青少年使用者的研究中，到停用大麻 28 天结束时，情绪低落和睡眠不佳已有所缓解。</string>
+    <string name="recovery_cannabis_anxiety_title">焦虑和情绪低落减轻</string>
+    <string name="recovery_cannabis_anxiety_text">在一项有 302 名成年人参加、为期 12 周的治疗试验中，减少大麻使用的人在焦虑、抑郁和睡眠质量方面都有改善。</string>
+    <string name="recovery_cannabis_lungs_title">咳嗽和喘鸣缓解</string>
+    <string name="recovery_cannabis_lungs_text">在一项对 1,037 名年轻成人随访 20 年的研究中，人们减少或停用大麻后，晨起咳嗽、咳痰和喘鸣降到了非使用者的水平。</string>
+    <string name="recovery_cannabis_hippocampus_title">海马体恢复</string>
+    <string name="recovery_cannabis_hippocampus_text">在一项脑部扫描研究中，平均已停用 29 个月的长期使用者，其海马体（对记忆至关重要的脑区）大小与从未使用过大麻的人相近。</string>
     <string name="recovery_caffeine_onset_title">戒断症状可能出现</string>
     <string name="recovery_caffeine_onset_text">头痛、疲倦和难以集中注意力一般在最后一次摄入咖啡因后 12 到 24 小时开始出现。</string>
     <string name="recovery_caffeine_sleep_title">没有咖啡因的一夜</string>
@@ -93,6 +117,8 @@
     <string name="recovery_sugar_metabolic_text">在一项针对患有肥胖和代谢综合征的儿童的研究中，把大部分添加糖换成淀粉 9 天后，在不减少热量的情况下，舒张压、血脂和胰岛素水平均有所下降。</string>
     <string name="recovery_sugar_blood_title">血压和血脂</string>
     <string name="recovery_sugar_blood_text">在试验中，少吃糖意味着血脂更低。在为期八周或更长的试验中，血压也更低。</string>
+    <string name="recovery_sugar_liver_title">肝脏脂肪减少</string>
+    <string name="recovery_sugar_liver_text" formatted="false">在一项针对患有脂肪肝的青春期男孩的试验中，采用游离糖含量极低的饮食八周后，肝脏脂肪从 25% 降至 17%。</string>
     <string name="recovery_sugar_sweetness_title">甜味更明显</string>
     <string name="recovery_sugar_sweetness_text" formatted="false">在一项小型试验中，采用低糖饮食的人到第二个月时觉得低糖布丁更甜，到第三个月时觉得甜了约 40%。</string>
     <string name="recovery_sugar_cravings_title">渴望减轻</string>

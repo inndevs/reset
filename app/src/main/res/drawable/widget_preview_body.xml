@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The body symbol of a recovery stage, drawn for the widget picker previews. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12,20.2 C6,16 3.2,12.6 3.2,9 C3.2,6.3 5.3,4.4 7.7,4.4 C9.5,4.4 11.1,5.4 12,7 C12.9,5.4 14.5,4.4 16.3,4.4 C18.7,4.4 20.8,6.3 20.8,9 C20.8,12.6 18,16 12,20.2 Z"
+        android:strokeColor="@color/widget_accent"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.85" />
+</vector>

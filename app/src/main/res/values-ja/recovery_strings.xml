@@ -43,8 +43,12 @@
     <string name="recovery_nicotine_lungs_text" formatted="false">3～9 か月のあいだに、肺機能が約 10% 改善し、せきや息切れが和らぎます。</string>
     <string name="recovery_nicotine_heart_title">心臓発作のリスクが半減</string>
     <string name="recovery_nicotine_heart_text">心臓発作のリスクが、喫煙している人の半分になっています。</string>
+    <string name="recovery_nicotine_stroke_title">脳卒中のリスクが下がる</string>
+    <string name="recovery_nicotine_stroke_text">禁煙後 5～15 年のあいだに、脳卒中のリスクが、一度も喫煙したことのない人と同じ水準まで下がります。</string>
     <string name="recovery_nicotine_lung_cancer_title">肺がんのリスクが半減</string>
     <string name="recovery_nicotine_lung_cancer_text">肺がんで亡くなるリスクが、喫煙している人の半分になっています。</string>
+    <string name="recovery_nicotine_cancers_title">ほかのがんのリスクも下がる</string>
+    <string name="recovery_nicotine_cancers_text">口腔、のど、食道、膀胱、子宮頸部、膵臓のがんになるリスクが下がっています。</string>
     <string name="recovery_nicotine_heart_normal_title">心臓発作のリスクが通常の水準に</string>
     <string name="recovery_nicotine_heart_normal_text">心臓発作のリスクが、一度も喫煙したことのない人と同じになっています。</string>
     <string name="recovery_alcohol_onset_title">離脱症状が始まることも</string>
@@ -61,22 +65,42 @@
     <string name="recovery_alcohol_liver_text">アルコールによる脂肪肝は、飲酒をやめれば通常は回復が可能です。回復には数か月かかることがあります。</string>
     <string name="recovery_alcohol_cortex_title">大脳皮質が回復</string>
     <string name="recovery_alcohol_cortex_text">アルコール使用障害のある人では、約 7 か月間お酒を飲まないあいだに、測定した領域のほとんどで大脳皮質が厚くなりました。</string>
+    <string name="recovery_alcohol_cognition_title">思考力が回復</string>
+    <string name="recovery_alcohol_cognition_text">62 件の研究をまとめたレビューでは、アルコール依存症が記憶力、注意力などの思考力に及ぼす影響は、1 年間お酒を飲まなかった後にはおおむね薄れていました。</string>
     <string name="recovery_alcohol_cancer_title">がんのリスクが下がる</string>
     <string name="recovery_alcohol_cancer_text">WHO のがん専門機関が検討した研究では、口腔がんと食道がんのリスクは、やめてから約 5 年以降に低くなり、15～20 年後にはさらに低くなっていました。</string>
     <string name="recovery_cannabis_onset_title">離脱症状が始まることも</string>
     <string name="recovery_cannabis_onset_text">常用していた場合、いらだち、落ち着きのなさ、眠りの質の低下、食欲の低下などの離脱症状が、一般的に 24～48 時間以内に始まります。</string>
     <string name="recovery_cannabis_receptors_start_title">受容体が回復し始める</string>
     <string name="recovery_cannabis_receptors_start_text">小規模な脳画像研究では、大麻をやめてわずか 2 日でカンナビノイド（CB1）受容体が回復し始めました。</string>
+    <string name="recovery_cannabis_thinking_title">思考がクリアになる</string>
+    <string name="recovery_cannabis_thinking_text">10 代と若い成人を対象とした 69 件の研究全体では、大麻を頻繁に使用することによる思考力への影響は小さく、72 時間を超えて大麻をやめることを条件とした研究では、測定できなくなっていました。</string>
     <string name="recovery_cannabis_peak_title">離脱症状のピークを越える</string>
     <string name="recovery_cannabis_peak_text">ほとんどの離脱症状は 2～6 日目にピークを迎えます。</string>
     <string name="recovery_cannabis_memory_title">記憶力が向上</string>
     <string name="recovery_cannabis_memory_text">若い常用者を対象とした研究では、大麻を 1 週間やめた後、新しい情報を学んで記憶する力が向上しました。</string>
     <string name="recovery_cannabis_physical_title">身体症状が落ち着く</string>
     <string name="recovery_cannabis_physical_text">多量使用者を対象とした研究では、食欲の低下、腹痛、ふるえなどの身体的な離脱症状は、おおむね 4～14 日間続きました。</string>
+    <string name="recovery_cannabis_sleep_adjusts_title">睡眠はまだ調整中</string>
+    <string name="recovery_cannabis_sleep_adjusts_text">多量使用者を対象とした睡眠検査室での研究では、大麻をやめてから最初の 2 週間に、睡眠が短くなり、途切れやすくなりました。眠りにくさは、離脱症状としてよくみられます。</string>
     <string name="recovery_cannabis_eases_title">離脱症状が和らぐ</string>
     <string name="recovery_cannabis_eases_text">ほとんどの離脱症状は約 2～3 週間以内に和らぎます。多量に使用していた場合、一部の症状はそれより長く続くことがあります。</string>
+    <string name="recovery_cannabis_working_memory_title">ワーキングメモリが向上</string>
+    <string name="recovery_cannabis_working_memory_text">10 代の使用者を対象とした小規模な研究では、大麻をやめて 2 週間後に単語リストの学習が、3 週間後に言語性ワーキングメモリが向上しました。注意力の課題での正確さには、まだ遅れが残っていました。</string>
+    <string name="recovery_cannabis_coordination_title">協調運動が改善</string>
+    <string name="recovery_cannabis_coordination_text">毎日使用していた人を対象とした研究では、大麻をやめた 3 週間のあいだに、動く目標を追う能力と、複数のことに同時に注意を向ける能力が向上しましたが、比較対照群にはまだ追いついていませんでした。</string>
+    <string name="recovery_cannabis_cognition_title">思考力への影響は残らない</string>
+    <string name="recovery_cannabis_cognition_text">13 件の研究をまとめたレビューでは、大麻を少なくとも 25 日間やめた後に検査を受けた人には、思考力への測定可能な影響は見られませんでした。</string>
     <string name="recovery_cannabis_receptors_title">受容体が通常の水準に</string>
     <string name="recovery_cannabis_receptors_text">小規模な脳画像研究では、約 4 週間後に CB1 受容体の量が非使用者と同じ水準に戻っていました。</string>
+    <string name="recovery_cannabis_sleep_mood_title">睡眠と気分が改善</string>
+    <string name="recovery_cannabis_sleep_mood_text">10 代の使用者を対象とした研究では、大麻をやめた 28 日間の終わりまでに、気分の落ち込みと眠りの質の低下が和らいでいました。</string>
+    <string name="recovery_cannabis_anxiety_title">不安と気分の落ち込みが減る</string>
+    <string name="recovery_cannabis_anxiety_text">成人 302 人が参加した 12 週間の治療試験では、大麻の使用を減らした人は、不安、抑うつ、睡眠の質が改善しました。</string>
+    <string name="recovery_cannabis_lungs_title">せきと喘鳴が和らぐ</string>
+    <string name="recovery_cannabis_lungs_text">若い成人 1,037 人を 20 年間追跡した研究では、大麻を減らすかやめた後、朝のせき、たん、喘鳴（ゼーゼーする呼吸）が非使用者と同じ水準まで減りました。</string>
+    <string name="recovery_cannabis_hippocampus_title">海馬が回復</string>
+    <string name="recovery_cannabis_hippocampus_text">脳画像研究では、平均 29 か月間やめていた長期使用者の海馬（記憶の中心となる領域）の大きさは、大麻を一度も使用したことのない人と同程度でした。</string>
     <string name="recovery_caffeine_onset_title">離脱症状が始まることも</string>
     <string name="recovery_caffeine_onset_text">頭痛、疲労感、集中しにくさは、一般的に、最後にカフェインをとってから 12～24 時間後に始まります。</string>
     <string name="recovery_caffeine_sleep_title">カフェインなしの夜</string>
@@ -93,6 +117,8 @@
     <string name="recovery_sugar_metabolic_text">肥満とメタボリックシンドロームのある子どもを対象とした研究では、添加糖類の大部分を 9 日間でんぷんに置き換えたところ、カロリーを減らさなくても拡張期血圧、血中脂質、インスリン値が下がりました。</string>
     <string name="recovery_sugar_blood_title">血圧と血中脂質</string>
     <string name="recovery_sugar_blood_text">臨床試験では、糖類の摂取を減らすと血中脂質が低くなりました。8 週間以上の試験では、血圧も低くなりました。</string>
+    <string name="recovery_sugar_liver_title">肝臓の脂肪が減る</string>
+    <string name="recovery_sugar_liver_text" formatted="false">脂肪肝のある思春期の男子を対象とした試験では、遊離糖類をごく少なくした食事を 8 週間続けたところ、肝臓の脂肪が 25% から 17% に減りました。</string>
     <string name="recovery_sugar_sweetness_title">甘みを強く感じる</string>
     <string name="recovery_sugar_sweetness_text" formatted="false">小規模な試験では、糖類を控えた食事を続けた人は、2 か月目までに低糖のプリンをより甘いと評価し、3 か月目までには約 40% 甘いと評価しました。</string>
     <string name="recovery_sugar_cravings_title">欲求が和らぐ</string>

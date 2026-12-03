@@ -43,8 +43,12 @@
     <string name="recovery_nicotine_lungs_text" formatted="false">Trong khoảng từ 3 đến 9 tháng, ho và khó thở giảm bớt khi chức năng phổi cải thiện khoảng 10%.</string>
     <string name="recovery_nicotine_heart_title">Nguy cơ đau tim giảm một nửa</string>
     <string name="recovery_nicotine_heart_text">Nguy cơ bị nhồi máu cơ tim của bạn hiện chỉ bằng một nửa so với người hút thuốc.</string>
+    <string name="recovery_nicotine_stroke_title">Nguy cơ đột quỵ giảm</string>
+    <string name="recovery_nicotine_stroke_text">Trong khoảng từ 5 đến 15 năm sau khi bỏ thuốc, nguy cơ đột quỵ của bạn giảm xuống ngang với người chưa từng hút thuốc.</string>
     <string name="recovery_nicotine_lung_cancer_title">Nguy cơ ung thư phổi giảm một nửa</string>
     <string name="recovery_nicotine_lung_cancer_text">Nguy cơ tử vong vì ung thư phổi của bạn hiện chỉ bằng một nửa so với người hút thuốc.</string>
+    <string name="recovery_nicotine_cancers_title">Nguy cơ ung thư khác cũng giảm</string>
+    <string name="recovery_nicotine_cancers_text">Nguy cơ mắc ung thư miệng, họng, thực quản, bàng quang, cổ tử cung và tuyến tụy của bạn đã giảm.</string>
     <string name="recovery_nicotine_heart_normal_title">Nguy cơ đau tim về mức bình thường</string>
     <string name="recovery_nicotine_heart_normal_text">Nguy cơ bị nhồi máu cơ tim của bạn hiện ngang với người chưa từng hút thuốc.</string>
     <string name="recovery_alcohol_onset_title">Triệu chứng cai có thể bắt đầu</string>
@@ -61,22 +65,42 @@
     <string name="recovery_alcohol_liver_text">Gan nhiễm mỡ do rượu thường có thể hồi phục nếu bạn ngừng uống. Việc này có thể mất nhiều tháng.</string>
     <string name="recovery_alcohol_cortex_title">Vỏ não hồi phục</string>
     <string name="recovery_alcohol_cortex_text">Ở những người mắc rối loạn sử dụng rượu, vỏ não đã dày lên ở hầu hết các vùng được đo trong khoảng bảy tháng không uống rượu.</string>
+    <string name="recovery_alcohol_cognition_title">Tư duy hồi phục</string>
+    <string name="recovery_alcohol_cognition_text">Một tổng quan gồm 62 nghiên cứu cho thấy ảnh hưởng của phụ thuộc rượu lên trí nhớ, sự chú ý và các kỹ năng tư duy khác phần lớn đã mờ đi sau một năm không uống rượu.</string>
     <string name="recovery_alcohol_cancer_title">Nguy cơ ung thư giảm</string>
     <string name="recovery_alcohol_cancer_text">Trong các nghiên cứu được cơ quan nghiên cứu ung thư của WHO xem xét, nguy cơ ung thư miệng và ung thư thực quản thấp hơn kể từ khoảng năm năm sau khi ngừng uống, và còn thấp hơn nữa sau 15 đến 20 năm.</string>
     <string name="recovery_cannabis_onset_title">Triệu chứng cai có thể bắt đầu</string>
     <string name="recovery_cannabis_onset_text">Khi dùng thường xuyên, các triệu chứng cai như cáu kỉnh, bồn chồn, ngủ kém và chán ăn thường bắt đầu trong vòng 24 đến 48 giờ.</string>
     <string name="recovery_cannabis_receptors_start_title">Thụ thể bắt đầu hồi phục</string>
     <string name="recovery_cannabis_receptors_start_text">Trong một nghiên cứu chụp não quy mô nhỏ, các thụ thể cannabinoid (CB1) bắt đầu hồi phục chỉ sau hai ngày không dùng cần sa.</string>
+    <string name="recovery_cannabis_thinking_title">Đầu óc minh mẫn hơn</string>
+    <string name="recovery_cannabis_thinking_text">Qua 69 nghiên cứu trên thanh thiếu niên và người trưởng thành trẻ tuổi, ảnh hưởng của việc dùng cần sa thường xuyên lên kỹ năng tư duy là nhỏ, và không còn đo được trong các nghiên cứu yêu cầu hơn 72 giờ không dùng cần sa.</string>
     <string name="recovery_cannabis_peak_title">Qua đỉnh điểm triệu chứng cai</string>
     <string name="recovery_cannabis_peak_text">Phần lớn triệu chứng cai lên đến đỉnh điểm trong khoảng từ ngày thứ 2 đến ngày thứ 6.</string>
     <string name="recovery_cannabis_memory_title">Trí nhớ cải thiện</string>
     <string name="recovery_cannabis_memory_text">Trong một nghiên cứu trên những người trẻ dùng thường xuyên, khả năng học và ghi nhớ thông tin mới đã cải thiện sau một tuần không dùng cần sa.</string>
     <string name="recovery_cannabis_physical_title">Triệu chứng thể chất dịu đi</string>
     <string name="recovery_cannabis_physical_text">Trong một nghiên cứu trên những người dùng nhiều, các biểu hiện cai về thể chất như chán ăn, đau bụng và run rẩy phần lớn kéo dài 4 đến 14 ngày.</string>
+    <string name="recovery_cannabis_sleep_adjusts_title">Giấc ngủ vẫn đang điều chỉnh</string>
+    <string name="recovery_cannabis_sleep_adjusts_text">Trong một nghiên cứu tại phòng thí nghiệm giấc ngủ trên những người dùng nhiều, giấc ngủ trở nên ngắn hơn và chập chờn hơn trong hai tuần đầu không dùng cần sa. Khó ngủ là một biểu hiện thường gặp khi cai.</string>
     <string name="recovery_cannabis_eases_title">Triệu chứng cai dịu đi</string>
     <string name="recovery_cannabis_eases_text">Phần lớn triệu chứng cai dịu đi trong khoảng hai đến ba tuần. Sau khi dùng nhiều, một số triệu chứng có thể kéo dài hơn.</string>
+    <string name="recovery_cannabis_working_memory_title">Trí nhớ làm việc cải thiện</string>
+    <string name="recovery_cannabis_working_memory_text">Trong một nghiên cứu quy mô nhỏ trên người dùng ở tuổi thiếu niên, khả năng học các danh sách từ đã cải thiện sau hai tuần không dùng cần sa, còn trí nhớ làm việc bằng lời nói cải thiện sau ba tuần. Độ chính xác trong các bài kiểm tra sự chú ý vẫn chưa theo kịp.</string>
+    <string name="recovery_cannabis_coordination_title">Khả năng phối hợp cải thiện</string>
+    <string name="recovery_cannabis_coordination_text">Trong một nghiên cứu trên những người dùng hằng ngày, kỹ năng bám theo mục tiêu và phân chia sự chú ý đã cải thiện qua ba tuần không dùng cần sa, nhưng vẫn chưa bắt kịp nhóm đối chứng.</string>
+    <string name="recovery_cannabis_cognition_title">Tư duy không bị ảnh hưởng lâu dài</string>
+    <string name="recovery_cannabis_cognition_text">Một tổng quan gồm 13 nghiên cứu không tìm thấy ảnh hưởng nào đo được lên kỹ năng tư duy ở những người được kiểm tra sau ít nhất 25 ngày không dùng cần sa.</string>
     <string name="recovery_cannabis_receptors_title">Thụ thể trở lại bình thường</string>
     <string name="recovery_cannabis_receptors_text">Trong các nghiên cứu chụp não quy mô nhỏ, mức thụ thể CB1 đã trở về ngang với người không dùng sau khoảng bốn tuần.</string>
+    <string name="recovery_cannabis_sleep_mood_title">Giấc ngủ, tâm trạng cải thiện</string>
+    <string name="recovery_cannabis_sleep_mood_text">Trong một nghiên cứu trên người dùng ở tuổi thiếu niên, tâm trạng buồn bã và giấc ngủ kém đã dịu đi vào cuối 28 ngày không dùng cần sa.</string>
+    <string name="recovery_cannabis_anxiety_title">Bớt lo âu và buồn bã</string>
+    <string name="recovery_cannabis_anxiety_text">Trong một thử nghiệm điều trị kéo dài 12 tuần với 302 người trưởng thành, những người giảm dùng cần sa đã thấy lo âu, trầm cảm và chất lượng giấc ngủ cải thiện.</string>
+    <string name="recovery_cannabis_lungs_title">Ho và thở khò khè dịu đi</string>
+    <string name="recovery_cannabis_lungs_text">Trong một nghiên cứu theo dõi 1.037 người trưởng thành trẻ tuổi suốt 20 năm, ho buổi sáng, đờm và thở khò khè đã giảm về ngang mức của người không dùng sau khi họ giảm hoặc bỏ cần sa.</string>
+    <string name="recovery_cannabis_hippocampus_title">Hồi hải mã hồi phục</string>
+    <string name="recovery_cannabis_hippocampus_text">Trong một nghiên cứu chụp não, những người dùng lâu năm đã ngừng trung bình 29 tháng có hồi hải mã, một vùng giữ vai trò trung tâm đối với trí nhớ, với kích thước tương đương của những người chưa từng dùng cần sa.</string>
     <string name="recovery_caffeine_onset_title">Triệu chứng cai có thể bắt đầu</string>
     <string name="recovery_caffeine_onset_text">Đau đầu, mệt mỏi và khó tập trung thường bắt đầu từ 12 đến 24 giờ sau lần dùng caffeine cuối cùng.</string>
     <string name="recovery_caffeine_sleep_title">Một đêm không caffeine</string>
@@ -93,6 +117,8 @@
     <string name="recovery_sugar_metabolic_text">Trong một nghiên cứu trên trẻ em bị béo phì và hội chứng chuyển hóa, việc thay phần lớn đường bổ sung bằng tinh bột trong 9 ngày đã làm giảm huyết áp tâm trương, mỡ máu và mức insulin mà không cắt giảm calo.</string>
     <string name="recovery_sugar_blood_title">Huyết áp và mỡ máu</string>
     <string name="recovery_sugar_blood_text">Trong các thử nghiệm, ăn ít đường hơn đi kèm với mỡ máu thấp hơn. Trong các thử nghiệm kéo dài từ tám tuần trở lên, huyết áp cũng thấp hơn.</string>
+    <string name="recovery_sugar_liver_title">Mỡ gan giảm</string>
+    <string name="recovery_sugar_liver_text" formatted="false">Trong một thử nghiệm trên các bé trai tuổi thiếu niên mắc bệnh gan nhiễm mỡ, tám tuần theo chế độ ăn rất ít đường tự do đã làm mỡ gan giảm từ 25% xuống 17%.</string>
     <string name="recovery_sugar_sweetness_title">Vị ngọt đậm hơn</string>
     <string name="recovery_sugar_sweetness_text" formatted="false">Trong một thử nghiệm nhỏ, những người theo chế độ ăn ít đường hơn đánh giá các món pudding ít đường là ngọt hơn vào tháng thứ hai, và ngọt hơn khoảng 40% vào tháng thứ ba.</string>
     <string name="recovery_sugar_cravings_title">Cơn thèm dịu đi</string>

@@ -18,7 +18,9 @@ internal fun recoveryTitle(stage: RecoveryStage): Int = when (stage) {
     RecoveryStage.NICOTINE_RECEPTORS -> R.string.recovery_nicotine_receptors_title
     RecoveryStage.NICOTINE_LUNGS -> R.string.recovery_nicotine_lungs_title
     RecoveryStage.NICOTINE_HEART -> R.string.recovery_nicotine_heart_title
+    RecoveryStage.NICOTINE_STROKE -> R.string.recovery_nicotine_stroke_title
     RecoveryStage.NICOTINE_LUNG_CANCER -> R.string.recovery_nicotine_lung_cancer_title
+    RecoveryStage.NICOTINE_CANCERS -> R.string.recovery_nicotine_cancers_title
     RecoveryStage.NICOTINE_HEART_NORMAL -> R.string.recovery_nicotine_heart_normal_title
     RecoveryStage.ALCOHOL_ONSET -> R.string.recovery_alcohol_onset_title
     RecoveryStage.ALCOHOL_PEAK -> R.string.recovery_alcohol_peak_title
@@ -27,14 +29,24 @@ internal fun recoveryTitle(stage: RecoveryStage): Int = when (stage) {
     RecoveryStage.ALCOHOL_ENERGY -> R.string.recovery_alcohol_energy_title
     RecoveryStage.ALCOHOL_LIVER -> R.string.recovery_alcohol_liver_title
     RecoveryStage.ALCOHOL_CORTEX -> R.string.recovery_alcohol_cortex_title
+    RecoveryStage.ALCOHOL_COGNITION -> R.string.recovery_alcohol_cognition_title
     RecoveryStage.ALCOHOL_CANCER -> R.string.recovery_alcohol_cancer_title
     RecoveryStage.CANNABIS_ONSET -> R.string.recovery_cannabis_onset_title
     RecoveryStage.CANNABIS_RECEPTORS_START -> R.string.recovery_cannabis_receptors_start_title
+    RecoveryStage.CANNABIS_THINKING -> R.string.recovery_cannabis_thinking_title
     RecoveryStage.CANNABIS_PEAK -> R.string.recovery_cannabis_peak_title
     RecoveryStage.CANNABIS_MEMORY -> R.string.recovery_cannabis_memory_title
     RecoveryStage.CANNABIS_PHYSICAL -> R.string.recovery_cannabis_physical_title
+    RecoveryStage.CANNABIS_SLEEP_ADJUSTS -> R.string.recovery_cannabis_sleep_adjusts_title
     RecoveryStage.CANNABIS_EASES -> R.string.recovery_cannabis_eases_title
+    RecoveryStage.CANNABIS_WORKING_MEMORY -> R.string.recovery_cannabis_working_memory_title
+    RecoveryStage.CANNABIS_COORDINATION -> R.string.recovery_cannabis_coordination_title
+    RecoveryStage.CANNABIS_COGNITION -> R.string.recovery_cannabis_cognition_title
     RecoveryStage.CANNABIS_RECEPTORS -> R.string.recovery_cannabis_receptors_title
+    RecoveryStage.CANNABIS_SLEEP_MOOD -> R.string.recovery_cannabis_sleep_mood_title
+    RecoveryStage.CANNABIS_ANXIETY -> R.string.recovery_cannabis_anxiety_title
+    RecoveryStage.CANNABIS_LUNGS -> R.string.recovery_cannabis_lungs_title
+    RecoveryStage.CANNABIS_HIPPOCAMPUS -> R.string.recovery_cannabis_hippocampus_title
     RecoveryStage.CAFFEINE_ONSET -> R.string.recovery_caffeine_onset_title
     RecoveryStage.CAFFEINE_SLEEP -> R.string.recovery_caffeine_sleep_title
     RecoveryStage.CAFFEINE_PEAK -> R.string.recovery_caffeine_peak_title
@@ -43,6 +55,7 @@ internal fun recoveryTitle(stage: RecoveryStage): Int = when (stage) {
     RecoveryStage.SUGAR_TEETH -> R.string.recovery_sugar_teeth_title
     RecoveryStage.SUGAR_METABOLIC -> R.string.recovery_sugar_metabolic_title
     RecoveryStage.SUGAR_BLOOD -> R.string.recovery_sugar_blood_title
+    RecoveryStage.SUGAR_LIVER -> R.string.recovery_sugar_liver_title
     RecoveryStage.SUGAR_SWEETNESS -> R.string.recovery_sugar_sweetness_title
     RecoveryStage.SUGAR_CRAVINGS -> R.string.recovery_sugar_cravings_title
     RecoveryStage.SOCIAL_WELLBEING -> R.string.recovery_social_wellbeing_title
@@ -73,7 +86,9 @@ internal fun recoveryText(stage: RecoveryStage): Int = when (stage) {
     RecoveryStage.NICOTINE_RECEPTORS -> R.string.recovery_nicotine_receptors_text
     RecoveryStage.NICOTINE_LUNGS -> R.string.recovery_nicotine_lungs_text
     RecoveryStage.NICOTINE_HEART -> R.string.recovery_nicotine_heart_text
+    RecoveryStage.NICOTINE_STROKE -> R.string.recovery_nicotine_stroke_text
     RecoveryStage.NICOTINE_LUNG_CANCER -> R.string.recovery_nicotine_lung_cancer_text
+    RecoveryStage.NICOTINE_CANCERS -> R.string.recovery_nicotine_cancers_text
     RecoveryStage.NICOTINE_HEART_NORMAL -> R.string.recovery_nicotine_heart_normal_text
     RecoveryStage.ALCOHOL_ONSET -> R.string.recovery_alcohol_onset_text
     RecoveryStage.ALCOHOL_PEAK -> R.string.recovery_alcohol_peak_text
@@ -82,14 +97,24 @@ internal fun recoveryText(stage: RecoveryStage): Int = when (stage) {
     RecoveryStage.ALCOHOL_ENERGY -> R.string.recovery_alcohol_energy_text
     RecoveryStage.ALCOHOL_LIVER -> R.string.recovery_alcohol_liver_text
     RecoveryStage.ALCOHOL_CORTEX -> R.string.recovery_alcohol_cortex_text
+    RecoveryStage.ALCOHOL_COGNITION -> R.string.recovery_alcohol_cognition_text
     RecoveryStage.ALCOHOL_CANCER -> R.string.recovery_alcohol_cancer_text
     RecoveryStage.CANNABIS_ONSET -> R.string.recovery_cannabis_onset_text
     RecoveryStage.CANNABIS_RECEPTORS_START -> R.string.recovery_cannabis_receptors_start_text
+    RecoveryStage.CANNABIS_THINKING -> R.string.recovery_cannabis_thinking_text
     RecoveryStage.CANNABIS_PEAK -> R.string.recovery_cannabis_peak_text
     RecoveryStage.CANNABIS_MEMORY -> R.string.recovery_cannabis_memory_text
     RecoveryStage.CANNABIS_PHYSICAL -> R.string.recovery_cannabis_physical_text
+    RecoveryStage.CANNABIS_SLEEP_ADJUSTS -> R.string.recovery_cannabis_sleep_adjusts_text
     RecoveryStage.CANNABIS_EASES -> R.string.recovery_cannabis_eases_text
+    RecoveryStage.CANNABIS_WORKING_MEMORY -> R.string.recovery_cannabis_working_memory_text
+    RecoveryStage.CANNABIS_COORDINATION -> R.string.recovery_cannabis_coordination_text
+    RecoveryStage.CANNABIS_COGNITION -> R.string.recovery_cannabis_cognition_text
     RecoveryStage.CANNABIS_RECEPTORS -> R.string.recovery_cannabis_receptors_text
+    RecoveryStage.CANNABIS_SLEEP_MOOD -> R.string.recovery_cannabis_sleep_mood_text
+    RecoveryStage.CANNABIS_ANXIETY -> R.string.recovery_cannabis_anxiety_text
+    RecoveryStage.CANNABIS_LUNGS -> R.string.recovery_cannabis_lungs_text
+    RecoveryStage.CANNABIS_HIPPOCAMPUS -> R.string.recovery_cannabis_hippocampus_text
     RecoveryStage.CAFFEINE_ONSET -> R.string.recovery_caffeine_onset_text
     RecoveryStage.CAFFEINE_SLEEP -> R.string.recovery_caffeine_sleep_text
     RecoveryStage.CAFFEINE_PEAK -> R.string.recovery_caffeine_peak_text
@@ -98,6 +123,7 @@ internal fun recoveryText(stage: RecoveryStage): Int = when (stage) {
     RecoveryStage.SUGAR_TEETH -> R.string.recovery_sugar_teeth_text
     RecoveryStage.SUGAR_METABOLIC -> R.string.recovery_sugar_metabolic_text
     RecoveryStage.SUGAR_BLOOD -> R.string.recovery_sugar_blood_text
+    RecoveryStage.SUGAR_LIVER -> R.string.recovery_sugar_liver_text
     RecoveryStage.SUGAR_SWEETNESS -> R.string.recovery_sugar_sweetness_text
     RecoveryStage.SUGAR_CRAVINGS -> R.string.recovery_sugar_cravings_text
     RecoveryStage.SOCIAL_WELLBEING -> R.string.recovery_social_wellbeing_text

@@ -47,8 +47,12 @@
     <string name="recovery_nicotine_lungs_text" formatted="false">Between 3 and 9 months, coughing and shortness of breath ease as lung function improves by about 10%.</string>
     <string name="recovery_nicotine_heart_title">Heart risk halved</string>
     <string name="recovery_nicotine_heart_text">Your risk of a heart attack is now half that of someone who smokes.</string>
+    <string name="recovery_nicotine_stroke_title">Stroke risk falls</string>
+    <string name="recovery_nicotine_stroke_text">Between 5 and 15 years after quitting, your risk of a stroke falls to that of someone who has never smoked.</string>
     <string name="recovery_nicotine_lung_cancer_title">Lung cancer risk halved</string>
     <string name="recovery_nicotine_lung_cancer_text">Your risk of dying from lung cancer is now half that of someone who smokes.</string>
+    <string name="recovery_nicotine_cancers_title">More cancer risks fall</string>
+    <string name="recovery_nicotine_cancers_text">Your risk of cancer of the mouth, throat, oesophagus, bladder, cervix and pancreas has decreased.</string>
     <string name="recovery_nicotine_heart_normal_title">Heart risk back to normal</string>
     <string name="recovery_nicotine_heart_normal_text">Your risk of a heart attack is now the same as that of someone who has never smoked.</string>
     <string name="recovery_alcohol_onset_title">Withdrawal can begin</string>
@@ -65,22 +69,42 @@
     <string name="recovery_alcohol_liver_text">Fatty liver caused by alcohol can usually recover if you stop drinking. This can take months.</string>
     <string name="recovery_alcohol_cortex_title">Cortex recovers</string>
     <string name="recovery_alcohol_cortex_text">In people with alcohol use disorder, the brain\'s cortex thickened in most regions measured over about seven months without alcohol.</string>
+    <string name="recovery_alcohol_cognition_title">Thinking recovers</string>
+    <string name="recovery_alcohol_cognition_text">A review of 62 studies found that the effects of alcohol dependence on memory, attention and other thinking skills had largely faded after a year without alcohol.</string>
     <string name="recovery_alcohol_cancer_title">Cancer risk falls</string>
     <string name="recovery_alcohol_cancer_text">In studies reviewed by the WHO cancer agency, the risk of mouth and oesophageal cancer was lower from about five years after stopping, and lower still after 15 to 20 years.</string>
     <string name="recovery_cannabis_onset_title">Withdrawal can begin</string>
     <string name="recovery_cannabis_onset_text">With regular use, withdrawal symptoms such as irritability, restlessness, poor sleep and low appetite typically start within 24 to 48 hours.</string>
     <string name="recovery_cannabis_receptors_start_title">Receptors start to recover</string>
     <string name="recovery_cannabis_receptors_start_text">In a small brain-scan study, cannabinoid (CB1) receptors started to recover after just two days without cannabis.</string>
+    <string name="recovery_cannabis_thinking_title">Thinking clears</string>
+    <string name="recovery_cannabis_thinking_text">Across 69 studies of teenagers and young adults, the effect of frequent cannabis use on thinking skills was small, and no longer measurable in studies that required more than 72 hours without cannabis.</string>
     <string name="recovery_cannabis_peak_title">Withdrawal peak passes</string>
     <string name="recovery_cannabis_peak_text">Most withdrawal symptoms peak between days 2 and 6.</string>
     <string name="recovery_cannabis_memory_title">Memory improves</string>
     <string name="recovery_cannabis_memory_text">In a study of young regular users, the ability to learn and remember new information improved after one week without cannabis.</string>
     <string name="recovery_cannabis_physical_title">Physical symptoms settle</string>
     <string name="recovery_cannabis_physical_text">In a study of heavy users, physical withdrawal effects such as low appetite, stomach pain and shakiness mostly lasted 4 to 14 days.</string>
+    <string name="recovery_cannabis_sleep_adjusts_title">Sleep is still adjusting</string>
+    <string name="recovery_cannabis_sleep_adjusts_text">In a sleep-lab study of heavy users, sleep became shorter and more broken over the first two weeks without cannabis. Trouble sleeping is a common part of withdrawal.</string>
     <string name="recovery_cannabis_eases_title">Withdrawal eases</string>
     <string name="recovery_cannabis_eases_text">Most withdrawal symptoms ease within about two to three weeks. After heavy use, some can last longer.</string>
+    <string name="recovery_cannabis_working_memory_title">Working memory improves</string>
+    <string name="recovery_cannabis_working_memory_text">In a small study of teenage users, learning word lists improved after two weeks without cannabis and verbal working memory after three. Accuracy on attention tasks still lagged.</string>
+    <string name="recovery_cannabis_coordination_title">Coordination improves</string>
+    <string name="recovery_cannabis_coordination_text">In a study of daily users, tracking and divided-attention skills improved over three weeks without cannabis, but had not yet caught up with the comparison group.</string>
+    <string name="recovery_cannabis_cognition_title">No lasting effect on thinking</string>
+    <string name="recovery_cannabis_cognition_text">A review of 13 studies found no measurable effect on thinking skills in people tested after at least 25 days without cannabis.</string>
     <string name="recovery_cannabis_receptors_title">Receptors back to normal</string>
     <string name="recovery_cannabis_receptors_text">In small brain-scan studies, CB1 receptor levels were back to those of non-users after about four weeks.</string>
+    <string name="recovery_cannabis_sleep_mood_title">Sleep and mood improve</string>
+    <string name="recovery_cannabis_sleep_mood_text">In a study of teenage users, low mood and poor sleep had eased by the end of 28 days without cannabis.</string>
+    <string name="recovery_cannabis_anxiety_title">Less anxiety and low mood</string>
+    <string name="recovery_cannabis_anxiety_text">In a 12-week treatment trial with 302 adults, those who cut down on cannabis saw their anxiety, depression and sleep quality improve.</string>
+    <string name="recovery_cannabis_lungs_title">Cough and wheeze ease</string>
+    <string name="recovery_cannabis_lungs_text">In a study that followed 1,037 young adults for 20 years, morning cough, phlegm and wheeze fell to the level of non-users after people cut down or quit cannabis.</string>
+    <string name="recovery_cannabis_hippocampus_title">Hippocampus recovers</string>
+    <string name="recovery_cannabis_hippocampus_text">In a brain-scan study, long-term users who had stopped for 29 months on average had a hippocampus, a region central to memory, similar in size to that of people who had never used cannabis.</string>
     <string name="recovery_caffeine_onset_title">Withdrawal can begin</string>
     <string name="recovery_caffeine_onset_text">Headache, tiredness and trouble concentrating typically begin 12 to 24 hours after the last caffeine.</string>
     <string name="recovery_caffeine_sleep_title">A night without caffeine</string>
@@ -97,6 +121,8 @@
     <string name="recovery_sugar_metabolic_text">In a study of children with obesity and metabolic syndrome, swapping most added sugar for starch for 9 days lowered diastolic blood pressure, blood fats and insulin levels without cutting calories.</string>
     <string name="recovery_sugar_blood_title">Blood pressure and fats</string>
     <string name="recovery_sugar_blood_text">In trials, eating less sugar meant lower blood fats. In trials of eight weeks or more, blood pressure was lower too.</string>
+    <string name="recovery_sugar_liver_title">Liver fat drops</string>
+    <string name="recovery_sugar_liver_text" formatted="false">In a trial of adolescent boys with fatty liver disease, eight weeks on a diet very low in free sugars cut liver fat from 25% to 17%.</string>
     <string name="recovery_sugar_sweetness_title">Sweetness intensifies</string>
     <string name="recovery_sugar_sweetness_text" formatted="false">In a small trial, people on a lower-sugar diet rated low-sugar puddings as sweeter by the second month, and about 40% sweeter by the third.</string>
     <string name="recovery_sugar_cravings_title">Cravings ease</string>

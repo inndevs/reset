@@ -45,8 +45,12 @@
     <string name="recovery_nicotine_lungs_text" formatted="false">৩ থেকে ৯ মাসের মধ্যে ফুসফুসের কার্যক্ষমতা প্রায় ১০% বাড়ে, ফলে কাশি ও শ্বাসকষ্ট কমে আসে।</string>
     <string name="recovery_nicotine_heart_title">হার্ট অ্যাটাকের ঝুঁকি অর্ধেক</string>
     <string name="recovery_nicotine_heart_text">আপনার হার্ট অ্যাটাকের ঝুঁকি এখন একজন ধূমপায়ীর ঝুঁকির অর্ধেক।</string>
+    <string name="recovery_nicotine_stroke_title">স্ট্রোকের ঝুঁকি কমে</string>
+    <string name="recovery_nicotine_stroke_text">ধূমপান ছাড়ার ৫ থেকে ১৫ বছরের মধ্যে আপনার স্ট্রোকের ঝুঁকি কমে এমন একজনের সমান হয়, যিনি কখনো ধূমপান করেননি।</string>
     <string name="recovery_nicotine_lung_cancer_title">ফুসফুসের ক্যানসারের ঝুঁকি অর্ধেক</string>
     <string name="recovery_nicotine_lung_cancer_text">ফুসফুসের ক্যানসারে আপনার মৃত্যুর ঝুঁকি এখন একজন ধূমপায়ীর ঝুঁকির অর্ধেক।</string>
+    <string name="recovery_nicotine_cancers_title">আরও ক্যানসারের ঝুঁকি কমে</string>
+    <string name="recovery_nicotine_cancers_text">আপনার মুখ, গলা, খাদ্যনালি, মূত্রথলি, জরায়ুমুখ ও অগ্ন্যাশয়ের ক্যানসারের ঝুঁকি কমেছে।</string>
     <string name="recovery_nicotine_heart_normal_title">হার্ট অ্যাটাকের ঝুঁকি আবার স্বাভাবিক</string>
     <string name="recovery_nicotine_heart_normal_text">আপনার হার্ট অ্যাটাকের ঝুঁকি এখন এমন একজনের সমান, যিনি কখনো ধূমপান করেননি।</string>
     <string name="recovery_alcohol_onset_title">প্রত্যাহারের উপসর্গ শুরু হতে পারে</string>
@@ -63,22 +67,42 @@
     <string name="recovery_alcohol_liver_text">মদ্যপান বন্ধ করলে অ্যালকোহলজনিত ফ্যাটি লিভার সাধারণত সেরে উঠতে পারে। এতে কয়েক মাস লাগতে পারে।</string>
     <string name="recovery_alcohol_cortex_title">কর্টেক্স সেরে ওঠে</string>
     <string name="recovery_alcohol_cortex_text">অ্যালকোহল ব্যবহারজনিত ব্যাধিতে (অ্যালকোহল ইউজ ডিজঅর্ডার) আক্রান্ত মানুষের ক্ষেত্রে, অ্যালকোহল ছাড়া প্রায় সাত মাসে মস্তিষ্কের কর্টেক্স পরিমাপ করা বেশির ভাগ অংশে পুরু হয়েছিল।</string>
+    <string name="recovery_alcohol_cognition_title">চিন্তাশক্তি ফিরে আসে</string>
+    <string name="recovery_alcohol_cognition_text">৬২টি গবেষণার এক পর্যালোচনায় দেখা গেছে, অ্যালকোহল ছাড়া এক বছর পর স্মৃতিশক্তি, মনোযোগ ও চিন্তা করার অন্যান্য দক্ষতার ওপর অ্যালকোহল নির্ভরতার প্রভাব অনেকটাই মিলিয়ে গিয়েছিল।</string>
     <string name="recovery_alcohol_cancer_title">ক্যানসারের ঝুঁকি কমে</string>
     <string name="recovery_alcohol_cancer_text">বিশ্ব স্বাস্থ্য সংস্থার (WHO) ক্যানসার গবেষণা সংস্থার পর্যালোচনা করা গবেষণাগুলোতে, বন্ধ করার প্রায় পাঁচ বছর পর থেকে মুখ ও খাদ্যনালির ক্যানসারের ঝুঁকি কম ছিল, আর ১৫ থেকে ২০ বছর পর আরও কম।</string>
     <string name="recovery_cannabis_onset_title">প্রত্যাহারের উপসর্গ শুরু হতে পারে</string>
     <string name="recovery_cannabis_onset_text">নিয়মিত ব্যবহারের ক্ষেত্রে, খিটখিটে মেজাজ, অস্থিরতা, ঘুমের সমস্যা ও ক্ষুধামান্দ্যের মতো প্রত্যাহারের উপসর্গ সাধারণত ২৪ থেকে ৪৮ ঘণ্টার মধ্যে শুরু হয়।</string>
     <string name="recovery_cannabis_receptors_start_title">রিসেপ্টর সেরে উঠতে শুরু করে</string>
     <string name="recovery_cannabis_receptors_start_text">মস্তিষ্কের স্ক্যান নিয়ে একটি ছোট গবেষণায়, ক্যানাবিস ছাড়া মাত্র দুই দিন পরই ক্যানাবিনয়েড (CB1) রিসেপ্টর সেরে উঠতে শুরু করেছিল।</string>
+    <string name="recovery_cannabis_thinking_title">চিন্তা পরিষ্কার হয়</string>
+    <string name="recovery_cannabis_thinking_text">কিশোর ও তরুণ প্রাপ্তবয়স্কদের নিয়ে ৬৯টি গবেষণায়, ঘন ঘন ক্যানাবিস ব্যবহারের ফলে চিন্তা করার দক্ষতার ওপর প্রভাব ছিল সামান্য, আর যেসব গবেষণায় ৭২ ঘণ্টার বেশি ক্যানাবিস ছাড়া থাকা আবশ্যক ছিল, সেগুলোতে তা আর পরিমাপযোগ্য ছিল না।</string>
     <string name="recovery_cannabis_peak_title">প্রত্যাহারের চরম পর্যায় পার হয়</string>
     <string name="recovery_cannabis_peak_text">প্রত্যাহারের বেশির ভাগ উপসর্গ দ্বিতীয় থেকে ষষ্ঠ দিনের মধ্যে চরমে পৌঁছায়।</string>
     <string name="recovery_cannabis_memory_title">স্মৃতিশক্তি ভালো হয়</string>
     <string name="recovery_cannabis_memory_text">নিয়মিত ব্যবহারকারী তরুণদের নিয়ে এক গবেষণায়, ক্যানাবিস ছাড়া এক সপ্তাহ পর নতুন তথ্য শেখা ও মনে রাখার ক্ষমতা ভালো হয়েছিল।</string>
     <string name="recovery_cannabis_physical_title">শারীরিক উপসর্গ কমে আসে</string>
     <string name="recovery_cannabis_physical_text">অতিমাত্রায় ব্যবহারকারীদের নিয়ে এক গবেষণায়, ক্ষুধামান্দ্য, পেটব্যথা ও কাঁপুনির মতো প্রত্যাহারের শারীরিক প্রভাব বেশির ভাগ ক্ষেত্রে ৪ থেকে ১৪ দিন ছিল।</string>
+    <string name="recovery_cannabis_sleep_adjusts_title">ঘুম এখনো মানিয়ে নিচ্ছে</string>
+    <string name="recovery_cannabis_sleep_adjusts_text">অতিমাত্রায় ব্যবহারকারীদের নিয়ে স্লিপ ল্যাবে করা এক গবেষণায়, ক্যানাবিস ছাড়া প্রথম দুই সপ্তাহে ঘুম আরও কম ও বেশি ভাঙা ভাঙা হয়েছিল। ঘুমের সমস্যা প্রত্যাহারের উপসর্গের একটি সাধারণ অংশ।</string>
     <string name="recovery_cannabis_eases_title">প্রত্যাহারের উপসর্গ হালকা হয়</string>
     <string name="recovery_cannabis_eases_text">প্রত্যাহারের বেশির ভাগ উপসর্গ প্রায় দুই থেকে তিন সপ্তাহের মধ্যে হালকা হয়ে আসে। অতিমাত্রায় ব্যবহারের পর কিছু উপসর্গ আরও বেশি দিন থাকতে পারে।</string>
+    <string name="recovery_cannabis_working_memory_title">ওয়ার্কিং মেমোরি ভালো হয়</string>
+    <string name="recovery_cannabis_working_memory_text">কিশোর ব্যবহারকারীদের নিয়ে একটি ছোট গবেষণায়, ক্যানাবিস ছাড়া দুই সপ্তাহ পর শব্দের তালিকা শেখা ভালো হয়েছিল, আর তিন সপ্তাহ পর মৌখিক ওয়ার্কিং মেমোরি (কার্যকরী স্মৃতি)। মনোযোগের কাজে নির্ভুলতা তখনো পিছিয়ে ছিল।</string>
+    <string name="recovery_cannabis_coordination_title">সমন্বয় ভালো হয়</string>
+    <string name="recovery_cannabis_coordination_text">প্রতিদিন ব্যবহারকারীদের নিয়ে এক গবেষণায়, ক্যানাবিস ছাড়া তিন সপ্তাহে ট্র্যাকিং ও একসঙ্গে একাধিক বিষয়ে মনোযোগ দেওয়ার দক্ষতা ভালো হয়েছিল, তবে তখনো তুলনা দলের সমান হয়নি।</string>
+    <string name="recovery_cannabis_cognition_title">চিন্তায় স্থায়ী প্রভাব নেই</string>
+    <string name="recovery_cannabis_cognition_text">১৩টি গবেষণার এক পর্যালোচনায়, ক্যানাবিস ছাড়া অন্তত ২৫ দিন পর পরীক্ষা করা মানুষের চিন্তা করার দক্ষতার ওপর কোনো পরিমাপযোগ্য প্রভাব পাওয়া যায়নি।</string>
     <string name="recovery_cannabis_receptors_title">রিসেপ্টর আবার স্বাভাবিক</string>
     <string name="recovery_cannabis_receptors_text">মস্তিষ্কের স্ক্যান নিয়ে ছোট কয়েকটি গবেষণায়, প্রায় চার সপ্তাহ পর CB1 রিসেপ্টরের মাত্রা যাঁরা ব্যবহার করেন না তাঁদের মাত্রায় ফিরে এসেছিল।</string>
+    <string name="recovery_cannabis_sleep_mood_title">ঘুম ও মেজাজ ভালো হয়</string>
+    <string name="recovery_cannabis_sleep_mood_text">কিশোর ব্যবহারকারীদের নিয়ে এক গবেষণায়, ক্যানাবিস ছাড়া ২৮ দিনের শেষে মন খারাপ ও ঘুমের সমস্যা কমে এসেছিল।</string>
+    <string name="recovery_cannabis_anxiety_title">উদ্বেগ ও মন খারাপ কমে</string>
+    <string name="recovery_cannabis_anxiety_text">৩০২ জন প্রাপ্তবয়স্ককে নিয়ে ১২ সপ্তাহের এক চিকিৎসা ট্রায়ালে, যাঁরা ক্যানাবিস ব্যবহার কমিয়েছিলেন, তাঁদের উদ্বেগ, বিষণ্নতা ও ঘুমের মান ভালো হয়েছিল।</string>
+    <string name="recovery_cannabis_lungs_title">কাশি ও সাঁই সাঁই শব্দ কমে</string>
+    <string name="recovery_cannabis_lungs_text">১,০৩৭ জন তরুণ প্রাপ্তবয়স্ককে ২০ বছর ধরে পর্যবেক্ষণ করা এক গবেষণায়, ক্যানাবিস কমানো বা ছেড়ে দেওয়ার পর সকালের কাশি, কফ ও শ্বাসের সাঁই সাঁই শব্দ কমে যাঁরা ব্যবহার করেন না তাঁদের মাত্রায় নেমে এসেছিল।</string>
+    <string name="recovery_cannabis_hippocampus_title">হিপোক্যাম্পাস সেরে ওঠে</string>
+    <string name="recovery_cannabis_hippocampus_text">মস্তিষ্কের স্ক্যান নিয়ে এক গবেষণায়, দীর্ঘদিনের যে ব্যবহারকারীরা গড়ে ২৯ মাস ধরে ব্যবহার বন্ধ রেখেছিলেন, তাঁদের হিপোক্যাম্পাস, অর্থাৎ স্মৃতির জন্য মস্তিষ্কের একটি গুরুত্বপূর্ণ অংশ, আকারে তাঁদের মতোই ছিল যাঁরা কখনো ক্যানাবিস ব্যবহার করেননি।</string>
     <string name="recovery_caffeine_onset_title">প্রত্যাহারের উপসর্গ শুরু হতে পারে</string>
     <string name="recovery_caffeine_onset_text">শেষবার ক্যাফেইন নেওয়ার ১২ থেকে ২৪ ঘণ্টা পর সাধারণত মাথাব্যথা, ক্লান্তি ও মনোযোগ দিতে অসুবিধা শুরু হয়।</string>
     <string name="recovery_caffeine_sleep_title">ক্যাফেইন ছাড়া একটি রাত</string>
@@ -95,6 +119,8 @@
     <string name="recovery_sugar_metabolic_text">স্থূলতা ও মেটাবলিক সিনড্রোমে আক্রান্ত শিশুদের নিয়ে এক গবেষণায়, ৯ দিন ধরে বেশির ভাগ যোগ করা চিনির বদলে শ্বেতসার (স্টার্চ) দেওয়ায় ক্যালরি না কমিয়েই ডায়াস্টোলিক রক্তচাপ, রক্তের চর্বি ও ইনসুলিনের মাত্রা কমেছিল।</string>
     <string name="recovery_sugar_blood_title">রক্তচাপ ও রক্তের চর্বি</string>
     <string name="recovery_sugar_blood_text">বিভিন্ন ট্রায়ালে, চিনি কম খাওয়ায় রক্তের চর্বি কম ছিল। আট সপ্তাহ বা তার বেশি সময়ের ট্রায়ালে রক্তচাপও কম ছিল।</string>
+    <string name="recovery_sugar_liver_title">লিভারের চর্বি কমে</string>
+    <string name="recovery_sugar_liver_text" formatted="false">ফ্যাটি লিভার রোগে আক্রান্ত কিশোর ছেলেদের নিয়ে এক ট্রায়ালে, আট সপ্তাহ ধরে খুব কম ফ্রি সুগারযুক্ত (মুক্ত চিনি) খাদ্যাভ্যাসে লিভারের চর্বি ২৫% থেকে কমে ১৭% হয়েছিল।</string>
     <string name="recovery_sugar_sweetness_title">মিষ্টি স্বাদ তীব্র হয়</string>
     <string name="recovery_sugar_sweetness_text" formatted="false">একটি ছোট ট্রায়ালে, কম চিনির খাদ্যাভ্যাসে থাকা মানুষেরা দ্বিতীয় মাস নাগাদ কম চিনির পুডিংকে বেশি মিষ্টি বলে মূল্যায়ন করেছেন, আর তৃতীয় মাস নাগাদ প্রায় ৪০% বেশি মিষ্টি।</string>
     <string name="recovery_sugar_cravings_title">তীব্র আকাঙ্ক্ষা কমে</string>

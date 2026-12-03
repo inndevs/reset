@@ -43,8 +43,12 @@
     <string name="recovery_nicotine_lungs_text" formatted="false">Antara 3 dan 9 bulan, batuk dan sesak napas berkurang seiring fungsi paru-paru membaik sekitar 10%.</string>
     <string name="recovery_nicotine_heart_title">Risiko serangan jantung berkurang separuh</string>
     <string name="recovery_nicotine_heart_text">Risiko serangan jantung Anda kini separuh dari risiko orang yang merokok.</string>
+    <string name="recovery_nicotine_stroke_title">Risiko stroke turun</string>
+    <string name="recovery_nicotine_stroke_text">Antara 5 dan 15 tahun setelah berhenti, risiko stroke Anda turun hingga setara dengan orang yang tidak pernah merokok.</string>
     <string name="recovery_nicotine_lung_cancer_title">Risiko kanker paru berkurang separuh</string>
     <string name="recovery_nicotine_lung_cancer_text">Risiko Anda meninggal akibat kanker paru-paru kini separuh dari risiko orang yang merokok.</string>
+    <string name="recovery_nicotine_cancers_title">Risiko kanker lain juga turun</string>
+    <string name="recovery_nicotine_cancers_text">Risiko Anda terkena kanker mulut, tenggorokan, kerongkongan, kandung kemih, leher rahim, dan pankreas telah menurun.</string>
     <string name="recovery_nicotine_heart_normal_title">Risiko serangan jantung kembali normal</string>
     <string name="recovery_nicotine_heart_normal_text">Risiko serangan jantung Anda kini sama dengan orang yang tidak pernah merokok.</string>
     <string name="recovery_alcohol_onset_title">Gejala putus zat dapat muncul</string>
@@ -61,22 +65,42 @@
     <string name="recovery_alcohol_liver_text">Perlemakan hati akibat alkohol biasanya dapat pulih jika Anda berhenti minum. Proses ini bisa memakan waktu berbulan-bulan.</string>
     <string name="recovery_alcohol_cortex_title">Korteks pulih</string>
     <string name="recovery_alcohol_cortex_text">Pada orang dengan gangguan penggunaan alkohol, korteks otak menebal di sebagian besar area yang diukur selama sekitar tujuh bulan tanpa alkohol.</string>
+    <string name="recovery_alcohol_cognition_title">Kemampuan berpikir pulih</string>
+    <string name="recovery_alcohol_cognition_text">Sebuah tinjauan terhadap 62 studi menemukan bahwa dampak ketergantungan alkohol pada daya ingat, perhatian, dan kemampuan berpikir lainnya sebagian besar telah memudar setelah setahun tanpa alkohol.</string>
     <string name="recovery_alcohol_cancer_title">Risiko kanker turun</string>
     <string name="recovery_alcohol_cancer_text">Dalam studi-studi yang ditinjau oleh badan kanker WHO, risiko kanker mulut dan kanker kerongkongan lebih rendah sejak sekitar lima tahun setelah berhenti, dan lebih rendah lagi setelah 15 hingga 20 tahun.</string>
     <string name="recovery_cannabis_onset_title">Gejala putus zat dapat muncul</string>
     <string name="recovery_cannabis_onset_text">Pada pemakaian rutin, gejala putus zat seperti mudah marah, gelisah, sulit tidur, dan nafsu makan menurun umumnya muncul dalam 24 hingga 48 jam.</string>
     <string name="recovery_cannabis_receptors_start_title">Reseptor mulai pulih</string>
     <string name="recovery_cannabis_receptors_start_text">Dalam sebuah studi pemindaian otak berskala kecil, reseptor kanabinoid (CB1) mulai pulih setelah dua hari saja tanpa ganja.</string>
+    <string name="recovery_cannabis_thinking_title">Pikiran lebih jernih</string>
+    <string name="recovery_cannabis_thinking_text">Dari 69 studi terhadap remaja dan dewasa muda, dampak pemakaian ganja yang sering pada kemampuan berpikir tergolong kecil, dan tidak lagi terukur dalam studi yang mensyaratkan lebih dari 72 jam tanpa ganja.</string>
     <string name="recovery_cannabis_peak_title">Puncak gejala putus zat terlewati</string>
     <string name="recovery_cannabis_peak_text">Sebagian besar gejala putus zat memuncak antara hari ke-2 dan ke-6.</string>
     <string name="recovery_cannabis_memory_title">Daya ingat membaik</string>
     <string name="recovery_cannabis_memory_text">Dalam sebuah studi terhadap pengguna rutin berusia muda, kemampuan mempelajari dan mengingat informasi baru membaik setelah satu minggu tanpa ganja.</string>
     <string name="recovery_cannabis_physical_title">Gejala fisik mereda</string>
     <string name="recovery_cannabis_physical_text">Dalam sebuah studi terhadap pengguna berat, efek fisik putus zat seperti nafsu makan menurun, sakit perut, dan gemetar sebagian besar berlangsung 4 hingga 14 hari.</string>
+    <string name="recovery_cannabis_sleep_adjusts_title">Tidur masih menyesuaikan diri</string>
+    <string name="recovery_cannabis_sleep_adjusts_text">Dalam sebuah studi laboratorium tidur terhadap pengguna berat, tidur menjadi lebih singkat dan lebih sering terputus selama dua minggu pertama tanpa ganja. Sulit tidur adalah bagian yang umum dari gejala putus zat.</string>
     <string name="recovery_cannabis_eases_title">Gejala putus zat mereda</string>
     <string name="recovery_cannabis_eases_text">Sebagian besar gejala putus zat mereda dalam sekitar dua sampai tiga minggu. Setelah pemakaian berat, beberapa gejala bisa berlangsung lebih lama.</string>
+    <string name="recovery_cannabis_working_memory_title">Memori kerja membaik</string>
+    <string name="recovery_cannabis_working_memory_text">Dalam sebuah studi berskala kecil terhadap pengguna remaja, kemampuan mempelajari daftar kata membaik setelah dua minggu tanpa ganja dan memori kerja verbal setelah tiga minggu. Ketepatan dalam tugas perhatian masih tertinggal.</string>
+    <string name="recovery_cannabis_coordination_title">Koordinasi membaik</string>
+    <string name="recovery_cannabis_coordination_text">Dalam sebuah studi terhadap pengguna harian, kemampuan mengikuti target bergerak dan membagi perhatian membaik selama tiga minggu tanpa ganja, tetapi belum menyamai kelompok pembanding.</string>
+    <string name="recovery_cannabis_cognition_title">Efek pada pikiran tak menetap</string>
+    <string name="recovery_cannabis_cognition_text">Sebuah tinjauan terhadap 13 studi tidak menemukan dampak yang terukur pada kemampuan berpikir pada orang yang diuji setelah setidaknya 25 hari tanpa ganja.</string>
     <string name="recovery_cannabis_receptors_title">Reseptor kembali normal</string>
     <string name="recovery_cannabis_receptors_text">Dalam studi-studi pemindaian otak berskala kecil, kadar reseptor CB1 kembali setara dengan bukan pengguna setelah sekitar empat minggu.</string>
+    <string name="recovery_cannabis_sleep_mood_title">Tidur dan suasana hati membaik</string>
+    <string name="recovery_cannabis_sleep_mood_text">Dalam sebuah studi terhadap pengguna remaja, suasana hati yang murung dan tidur yang buruk telah mereda pada akhir 28 hari tanpa ganja.</string>
+    <string name="recovery_cannabis_anxiety_title">Cemas dan murung berkurang</string>
+    <string name="recovery_cannabis_anxiety_text">Dalam sebuah uji coba pengobatan selama 12 minggu dengan 302 orang dewasa, mereka yang mengurangi pemakaian ganja mengalami perbaikan pada kecemasan, depresi, dan kualitas tidur.</string>
+    <string name="recovery_cannabis_lungs_title">Batuk dan mengi mereda</string>
+    <string name="recovery_cannabis_lungs_text">Dalam sebuah studi yang mengikuti 1.037 dewasa muda selama 20 tahun, batuk pagi, dahak, dan mengi turun hingga setara dengan bukan pengguna setelah mereka mengurangi atau berhenti memakai ganja.</string>
+    <string name="recovery_cannabis_hippocampus_title">Hipokampus pulih</string>
+    <string name="recovery_cannabis_hippocampus_text">Dalam sebuah studi pemindaian otak, pengguna jangka panjang yang telah berhenti rata-rata selama 29 bulan memiliki hipokampus, area otak yang berperan penting bagi daya ingat, dengan ukuran serupa dengan orang yang tidak pernah memakai ganja.</string>
     <string name="recovery_caffeine_onset_title">Gejala putus zat dapat muncul</string>
     <string name="recovery_caffeine_onset_text">Sakit kepala, rasa lelah, dan sulit berkonsentrasi umumnya muncul 12 hingga 24 jam setelah asupan kafein terakhir.</string>
     <string name="recovery_caffeine_sleep_title">Semalam tanpa kafein</string>
@@ -93,6 +117,8 @@
     <string name="recovery_sugar_metabolic_text">Dalam sebuah studi terhadap anak-anak dengan obesitas dan sindrom metabolik, mengganti sebagian besar gula tambahan dengan pati selama 9 hari menurunkan tekanan darah diastolik, lemak darah, dan kadar insulin tanpa mengurangi kalori.</string>
     <string name="recovery_sugar_blood_title">Tekanan dan lemak darah</string>
     <string name="recovery_sugar_blood_text">Dalam berbagai uji coba, makan lebih sedikit gula berarti lemak darah lebih rendah. Dalam uji coba yang berlangsung delapan minggu atau lebih, tekanan darah juga lebih rendah.</string>
+    <string name="recovery_sugar_liver_title">Lemak hati turun</string>
+    <string name="recovery_sugar_liver_text" formatted="false">Dalam sebuah uji coba terhadap remaja laki-laki dengan penyakit perlemakan hati, delapan minggu menjalani pola makan yang sangat rendah gula bebas menurunkan lemak hati dari 25% menjadi 17%.</string>
     <string name="recovery_sugar_sweetness_title">Rasa manis makin terasa</string>
     <string name="recovery_sugar_sweetness_text" formatted="false">Dalam sebuah uji coba kecil, orang yang menjalani pola makan lebih rendah gula menilai puding rendah gula terasa lebih manis pada bulan kedua, dan sekitar 40% lebih manis pada bulan ketiga.</string>
     <string name="recovery_sugar_cravings_title">Keinginan kuat mereda</string>

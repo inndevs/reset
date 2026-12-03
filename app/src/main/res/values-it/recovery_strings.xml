@@ -47,8 +47,12 @@
     <string name="recovery_nicotine_lungs_text" formatted="false">Tra i 3 e i 9 mesi, tosse e fiato corto si attenuano man mano che la funzione polmonare migliora di circa il 10%.</string>
     <string name="recovery_nicotine_heart_title">Rischio cardiaco dimezzato</string>
     <string name="recovery_nicotine_heart_text">Il tuo rischio di infarto è ora la metà di quello di chi fuma.</string>
+    <string name="recovery_nicotine_stroke_title">Il rischio di ictus cala</string>
+    <string name="recovery_nicotine_stroke_text">Tra 5 e 15 anni dopo aver smesso, il tuo rischio di ictus scende a quello di chi non ha mai fumato.</string>
     <string name="recovery_nicotine_lung_cancer_title">Rischio di tumore al polmone dimezzato</string>
     <string name="recovery_nicotine_lung_cancer_text">Il tuo rischio di morire di tumore al polmone è ora la metà di quello di chi fuma.</string>
+    <string name="recovery_nicotine_cancers_title">Calano altri rischi di tumore</string>
+    <string name="recovery_nicotine_cancers_text">Il tuo rischio di tumore di bocca, gola, esofago, vescica, collo dell’utero e pancreas è diminuito.</string>
     <string name="recovery_nicotine_heart_normal_title">Rischio cardiaco tornato normale</string>
     <string name="recovery_nicotine_heart_normal_text">Il tuo rischio di infarto è ora uguale a quello di chi non ha mai fumato.</string>
     <string name="recovery_alcohol_onset_title">Può iniziare l’astinenza</string>
@@ -65,22 +69,42 @@
     <string name="recovery_alcohol_liver_text">Il fegato grasso causato dall’alcol di solito può regredire se smetti di bere. Possono volerci mesi.</string>
     <string name="recovery_alcohol_cortex_title">La corteccia recupera</string>
     <string name="recovery_alcohol_cortex_text">In persone con disturbo da uso di alcol, la corteccia cerebrale si è ispessita nella maggior parte delle regioni misurate nell’arco di circa sette mesi senza alcol.</string>
+    <string name="recovery_alcohol_cognition_title">Le capacità cognitive recuperano</string>
+    <string name="recovery_alcohol_cognition_text">Una revisione di 62 studi ha rilevato che gli effetti della dipendenza da alcol su memoria, attenzione e altre capacità cognitive erano in gran parte svaniti dopo un anno senza alcol.</string>
     <string name="recovery_alcohol_cancer_title">Il rischio di tumore cala</string>
     <string name="recovery_alcohol_cancer_text">Negli studi esaminati dall’agenzia dell’OMS per la ricerca sul cancro, il rischio di tumore della bocca e dell’esofago era più basso a partire da circa cinque anni dopo aver smesso, e ancora più basso dopo 15–20 anni.</string>
     <string name="recovery_cannabis_onset_title">Può iniziare l’astinenza</string>
     <string name="recovery_cannabis_onset_text">Con un uso regolare, sintomi di astinenza come irritabilità, irrequietezza, sonno disturbato e scarso appetito iniziano in genere entro 24–48 ore.</string>
     <string name="recovery_cannabis_receptors_start_title">I recettori iniziano a recuperare</string>
     <string name="recovery_cannabis_receptors_start_text">In un piccolo studio di imaging cerebrale, i recettori dei cannabinoidi (CB1) hanno iniziato a recuperare dopo appena due giorni senza cannabis.</string>
+    <string name="recovery_cannabis_thinking_title">Le idee si schiariscono</string>
+    <string name="recovery_cannabis_thinking_text">In 69 studi su adolescenti e giovani adulti, l’effetto dell’uso frequente di cannabis sulle capacità cognitive era piccolo, e non era più misurabile negli studi che richiedevano più di 72 ore senza cannabis.</string>
     <string name="recovery_cannabis_peak_title">Il picco dell’astinenza passa</string>
     <string name="recovery_cannabis_peak_text">La maggior parte dei sintomi di astinenza raggiunge il picco tra il giorno 2 e il giorno 6.</string>
     <string name="recovery_cannabis_memory_title">La memoria migliora</string>
     <string name="recovery_cannabis_memory_text">In uno studio su giovani consumatori abituali, la capacità di apprendere e ricordare nuove informazioni è migliorata dopo una settimana senza cannabis.</string>
     <string name="recovery_cannabis_physical_title">I sintomi fisici si placano</string>
     <string name="recovery_cannabis_physical_text">In uno studio su forti consumatori, gli effetti fisici dell’astinenza, come scarso appetito, mal di stomaco e tremori, sono durati per lo più da 4 a 14 giorni.</string>
+    <string name="recovery_cannabis_sleep_adjusts_title">Il sonno si assesta ancora</string>
+    <string name="recovery_cannabis_sleep_adjusts_text">In uno studio in laboratorio del sonno su forti consumatori, il sonno è diventato più breve e più frammentato nelle prime due settimane senza cannabis. I problemi di sonno sono una parte comune dell’astinenza.</string>
     <string name="recovery_cannabis_eases_title">L’astinenza si attenua</string>
     <string name="recovery_cannabis_eases_text">La maggior parte dei sintomi di astinenza si attenua nel giro di circa due o tre settimane. Dopo un uso intenso, alcuni possono durare più a lungo.</string>
+    <string name="recovery_cannabis_working_memory_title">La memoria di lavoro migliora</string>
+    <string name="recovery_cannabis_working_memory_text">In un piccolo studio su consumatori adolescenti, l’apprendimento di liste di parole è migliorato dopo due settimane senza cannabis e la memoria di lavoro verbale dopo tre. L’accuratezza nei compiti di attenzione restava ancora indietro.</string>
+    <string name="recovery_cannabis_coordination_title">La coordinazione migliora</string>
+    <string name="recovery_cannabis_coordination_text">In uno studio su consumatori quotidiani, le prestazioni nei compiti di inseguimento e di attenzione divisa sono migliorate nell’arco di tre settimane senza cannabis, ma non avevano ancora raggiunto quelle del gruppo di confronto.</string>
+    <string name="recovery_cannabis_cognition_title">Nessun effetto cognitivo duraturo</string>
+    <string name="recovery_cannabis_cognition_text">Una revisione di 13 studi non ha rilevato alcun effetto misurabile sulle capacità cognitive nelle persone valutate dopo almeno 25 giorni senza cannabis.</string>
     <string name="recovery_cannabis_receptors_title">Recettori tornati alla normalità</string>
     <string name="recovery_cannabis_receptors_text">In piccoli studi di imaging cerebrale, i livelli dei recettori CB1 erano tornati a quelli dei non consumatori dopo circa quattro settimane.</string>
+    <string name="recovery_cannabis_sleep_mood_title">Sonno e umore migliorano</string>
+    <string name="recovery_cannabis_sleep_mood_text">In uno studio su consumatori adolescenti, l’umore basso e il sonno disturbato si erano attenuati al termine di 28 giorni senza cannabis.</string>
+    <string name="recovery_cannabis_anxiety_title">Meno ansia e tristezza</string>
+    <string name="recovery_cannabis_anxiety_text">In uno studio clinico di trattamento di 12 settimane su 302 adulti, chi ha ridotto l’uso di cannabis ha visto migliorare ansia, depressione e qualità del sonno.</string>
+    <string name="recovery_cannabis_lungs_title">Tosse e sibili si attenuano</string>
+    <string name="recovery_cannabis_lungs_text">In uno studio che ha seguito 1037 giovani adulti per 20 anni, tosse mattutina, catarro e respiro sibilante sono scesi al livello dei non consumatori dopo che le persone avevano ridotto o interrotto l’uso di cannabis.</string>
+    <string name="recovery_cannabis_hippocampus_title">L’ippocampo recupera</string>
+    <string name="recovery_cannabis_hippocampus_text">In uno studio di imaging cerebrale, consumatori di lunga data che avevano smesso in media da 29 mesi avevano un ippocampo, una regione centrale per la memoria, di dimensioni simili a quello di chi non aveva mai usato cannabis.</string>
     <string name="recovery_caffeine_onset_title">Può iniziare l’astinenza</string>
     <string name="recovery_caffeine_onset_text">Mal di testa, stanchezza e difficoltà di concentrazione iniziano in genere da 12 a 24 ore dopo l’ultima assunzione di caffeina.</string>
     <string name="recovery_caffeine_sleep_title">Una notte senza caffeina</string>
@@ -97,6 +121,8 @@
     <string name="recovery_sugar_metabolic_text">In uno studio su bambini con obesità e sindrome metabolica, sostituire la maggior parte degli zuccheri aggiunti con amido per 9 giorni ha ridotto la pressione diastolica, i grassi nel sangue e i livelli di insulina senza tagliare le calorie.</string>
     <string name="recovery_sugar_blood_title">Pressione e grassi nel sangue</string>
     <string name="recovery_sugar_blood_text">Negli studi clinici, mangiare meno zucchero ha comportato livelli più bassi di grassi nel sangue. Negli studi di otto settimane o più, anche la pressione sanguigna era più bassa.</string>
+    <string name="recovery_sugar_liver_title">Il grasso nel fegato cala</string>
+    <string name="recovery_sugar_liver_text" formatted="false">In uno studio clinico su adolescenti maschi con malattia da fegato grasso, otto settimane di dieta a bassissimo contenuto di zuccheri liberi hanno ridotto il grasso nel fegato dal 25% al 17%.</string>
     <string name="recovery_sugar_sweetness_title">Il dolce si sente di più</string>
     <string name="recovery_sugar_sweetness_text" formatted="false">In un piccolo studio clinico, le persone che seguivano una dieta a ridotto contenuto di zuccheri hanno giudicato più dolci dei budini poco zuccherati già dal secondo mese, e più dolci di circa il 40% dal terzo.</string>
     <string name="recovery_sugar_cravings_title">Le voglie si attenuano</string>
