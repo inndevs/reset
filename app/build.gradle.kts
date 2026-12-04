@@ -7,15 +7,16 @@ plugins {
 }
 
 android {
-    namespace = "com.schneidermayer.reset"
+    namespace = "com.inndevs.reset"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.schneidermayer.reset"
+        applicationId = "com.inndevs.reset"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.4.0"
+        versionCode = 8
+        versionName = "0.5.0"
+        testInstrumentationRunner = "com.inndevs.reset.ResetTestRunner"
     }
 
     bundle {
@@ -59,4 +60,9 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
     debugImplementation(libs.compose.tooling)
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("com.google.dagger:hilt-android-testing:${libs.versions.hilt.get()}")
+    kspAndroidTest(libs.hilt.compiler)
 }

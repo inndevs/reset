@@ -1,0 +1,34 @@
+APP NAME (30/30)
+RESET: Smetti di fumare e bere
+
+SHORT DESCRIPTION (73/80, unchanged)
+Conta il tempo senza alcol, nicotina e altre abitudini. Funziona offline.
+
+FULL DESCRIPTION (2011/4000)
+RESET è un contatore di sobrietà e astinenza per alcol, nicotina, cannabis, caffeina, zucchero, social media, gioco d’azzardo o un’abitudine tutta tua. Usalo per smettere di fumare o di svapare, restare sobrio, ridurre lo zucchero o prenderti una pausa dai social media. Ogni abitudine ha il suo timer in tempo reale, il suo obiettivo e i suoi traguardi, e il riepilogo li mostra tutti insieme.
+
+CONTA I GIORNI
+• Imposta la data e l’ora di inizio e segui i progressi verso i tuoi obiettivi.
+• Crea tutti i monitoraggi che ti servono.
+• Inizia un nuovo periodo quando vuoi. I periodi precedenti e le note restano nella cronologia.
+
+SCOPRI COSA TI RESTITUISCONO
+• Scopri cosa descrive la ricerca per corpo, cervello e mente in ogni fase dopo aver smesso, con una fonte per ogni voce.
+• Vedi il risparmio stimato, il tempo risparmiato e il consumo evitato.
+• Rivedi il tuo periodo più lungo, le ripartenze e i traguardi nelle statistiche e nella cronologia.
+• Aggiungi voci di diario alla cronologia di qualsiasi monitoraggio.
+
+SULLA SCHERMATA HOME
+• Tre widget ridimensionabili tengono un timer in tempo reale sulla schermata Home: Avanzamento, Riepilogo e Compatto.
+• Elencano le fasi che hai raggiunto e quella che viene dopo.
+
+PROGETTATO PER LA PRIVACY
+• RESET funziona offline e non richiede l’accesso a Internet.
+• I monitoraggi, la cronologia e le note restano sul tuo dispositivo, a meno che tu non scelga di esportarli.
+• Nessun account, annuncio o abbonamento.
+• Esporta o ripristina un backup in formato JSON, oppure esporta la cronologia in CSV.
+• Il codice sorgente è pubblico su GitHub.
+
+Disponibile in 20 lingue, con tema chiaro e scuro.
+
+RESET non è un dispositivo medico e non è destinato a diagnosticare, trattare, curare o prevenire patologie. Consulta un professionista sanitario qualificato per un parere medico, una diagnosi o un trattamento. Smettere improvvisamente di bere dopo un consumo intenso e prolungato può causare un’astinenza pericolosa. Chiedi un parere medico prima di smettere.

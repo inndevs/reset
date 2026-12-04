@@ -6,13 +6,14 @@ plugins {
 }
 
 android {
-    namespace = "com.schneidermayer.reset.data"
+    namespace = "com.inndevs.reset.data"
     compileSdk = 36
     defaultConfig {
         minSdk = 26
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     sourceSets.getByName("androidTest").assets.srcDir("schemas")
+    sourceSets.getByName("test").resources.srcDir(rootProject.file("test-fixtures"))
 }
 
 kotlin {

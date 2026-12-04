@@ -1,0 +1,132 @@
+package com.inndevs.reset
+
+import android.content.Intent
+import androidx.annotation.StringRes
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
+import androidx.room.Room
+import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
+import com.inndevs.reset.data.ResetDatabase
+import com.inndevs.reset.data.RoomResetRepository
+import com.inndevs.reset.domain.Category
+import com.inndevs.reset.domain.ResetRepository
+import com.inndevs.reset.domain.TrackerDraft
+import com.inndevs.reset.widget.WidgetUpdates
+import dagger.hilt.android.testing.BindValue
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.UninstallModules
+import java.time.Instant
+import java.util.UUID
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Rule
+import org.junit.Test
+
+@HiltAndroidTest
+@UninstallModules(PersistenceModule::class)
+class TrackerLifecycleTest {
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val databaseName = "tracker-lifecycle-${UUID.randomUUID()}.db"
+    private val database = Room.databaseBuilder(context, ResetDatabase::class.java, databaseName).build()
+
+    @BindValue @JvmField
+    val repository: ResetRepository = RoomResetRepository(database)
+
+    @get:Rule(order = 0)
+    val hilt = HiltAndroidRule(this)
+
+    @get:Rule(order = 1)
+    val compose = createEmptyComposeRule()
+
+    @After
+    fun removeTestDatabase() {
+        database.close()
+        context.deleteDatabase(databaseName)
+    }
+
+    @Test
+    fun creatingTrackerAndRestartingKeepsThePreviousNoteAfterRelaunch() {
+        hilt.inject()
+        val name = "Evening walk"
+        val note = "Kept a reminder for the next period."
+        val trackerRow = hasText(name) and hasText(label(R.string.tracker_cat_nicotine)) and hasClickAction()
+
+        ActivityScenario.launch(MainActivity::class.java).use {
+            waitForText(label(R.string.add_tracker))
+            compose.onNodeWithText(label(R.string.add_tracker)).performClick()
+            compose.onNodeWithText(label(R.string.tracker_editor_name)).performTextReplacement(name)
+            // Text replacement can show the keyboard and move the submit buttons during inset animation.
+            compose.onNodeWithText(label(R.string.tracker_editor_create))
+                .performSemanticsAction(SemanticsActions.OnClick)
+
+            waitForText(label(R.string.your_trackers))
+            compose.onNode(trackerRow).performClick()
+            compose.onNodeWithText(label(R.string.tracker_restart)).performClick()
+            compose.onNodeWithText(label(R.string.tracker_restart_note)).performTextReplacement(note)
+            compose.onNode(
+                hasText(label(R.string.tracker_restart)) and hasClickAction() and hasAnyAncestor(isDialog()),
+            ).performSemanticsAction(SemanticsActions.OnClick)
+            waitForText(label(R.string.session_restarted))
+        }
+
+        ActivityScenario.launch(MainActivity::class.java).use {
+            waitForText(label(R.string.your_trackers))
+            compose.onNode(trackerRow).performClick()
+            compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollToIndex))
+                .performScrollToNode(hasText(note))
+            compose.onNodeWithText(note).assertIsDisplayed()
+        }
+
+        val stored = runBlocking { repository.snapshot().single() }
+        assertEquals(2, stored.sessions.size)
+        assertNotNull(stored.sessions.first().endedAt)
+        assertEquals(stored.sessions.first().endedAt, stored.activeSession?.startedAt)
+    }
+
+    @Test
+    fun tappingWidgetOpensTheSelectedTracker() {
+        hilt.inject()
+        val now = Instant.now()
+        val first = TrackerDraft(
+            name = "First tracker",
+            category = Category.CUSTOM,
+            icon = "spark",
+            color = "#886EFA",
+            startedAt = now.minusSeconds(600),
+        )
+        val selected = runBlocking {
+            repository.create(first, now)
+            repository.create(first.copy(name = "Selected tracker"), now)
+        }
+        val widgetIntent = Intent(context, MainActivity::class.java)
+            .putExtra(WidgetUpdates.EXTRA_TRACKER_ID, selected.toString())
+
+        ActivityScenario.launch<MainActivity>(widgetIntent).use {
+            waitForText(label(R.string.tracker_restart))
+            compose.onNodeWithText("Selected tracker").assertIsDisplayed()
+            compose.onNodeWithText("First tracker").assertDoesNotExist()
+        }
+    }
+
+    private fun label(@StringRes res: Int) = context.getString(res)
+
+    private fun waitForText(text: String) {
+        compose.waitUntil(10_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+    }
+}

@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>active_tracker_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld متتبّعات نشطة</string>
+			<key>many</key>
+			<string>%lld متتبّعًا نشطًا</string>
+			<key>one</key>
+			<string>%lld متتبّع نشط</string>
+			<key>other</key>
+			<string>%lld متتبّع نشط</string>
+			<key>two</key>
+			<string>%lld متتبّعان نشطان</string>
+			<key>zero</key>
+			<string>%lld متتبّع نشط</string>
+		</dict>
+	</dict>
+	<key>reached_milestone_count</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>تحقّقت %lld محطات</string>
+			<key>many</key>
+			<string>تحقّقت %lld محطةً</string>
+			<key>one</key>
+			<string>تحقّقت %lld محطة</string>
+			<key>other</key>
+			<string>تحقّقت %lld محطة</string>
+			<key>two</key>
+			<string>تحقّقت %lld محطتان</string>
+			<key>zero</key>
+			<string>تحقّقت %lld محطة</string>
+		</dict>
+	</dict>
+	<key>recovery_months</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld أشهر</string>
+			<key>many</key>
+			<string>%lld شهرًا</string>
+			<key>one</key>
+			<string>%lld شهر</string>
+			<key>other</key>
+			<string>%lld شهر</string>
+			<key>two</key>
+			<string>%lld شهران</string>
+			<key>zero</key>
+			<string>%lld شهر</string>
+		</dict>
+	</dict>
+	<key>recovery_weeks</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld أسابيع</string>
+			<key>many</key>
+			<string>%lld أسبوعًا</string>
+			<key>one</key>
+			<string>%lld أسبوع</string>
+			<key>other</key>
+			<string>%lld أسبوع</string>
+			<key>two</key>
+			<string>%lld أسبوعان</string>
+			<key>zero</key>
+			<string>%lld أسبوع</string>
+		</dict>
+	</dict>
+	<key>time_days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld أيام</string>
+			<key>many</key>
+			<string>%lld يومًا</string>
+			<key>one</key>
+			<string>%lld يوم</string>
+			<key>other</key>
+			<string>%lld يوم</string>
+			<key>two</key>
+			<string>%lld يومان</string>
+			<key>zero</key>
+			<string>%lld يوم</string>
+		</dict>
+	</dict>
+	<key>time_hours</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld ساعات</string>
+			<key>many</key>
+			<string>%lld ساعةً</string>
+			<key>one</key>
+			<string>%lld ساعة</string>
+			<key>other</key>
+			<string>%lld ساعة</string>
+			<key>two</key>
+			<string>%lld ساعتان</string>
+			<key>zero</key>
+			<string>%lld ساعة</string>
+		</dict>
+	</dict>
+	<key>time_minutes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld دقائق</string>
+			<key>many</key>
+			<string>%lld دقيقةً</string>
+			<key>one</key>
+			<string>%lld دقيقة</string>
+			<key>other</key>
+			<string>%lld دقيقة</string>
+			<key>two</key>
+			<string>%lld دقيقتان</string>
+			<key>zero</key>
+			<string>%lld دقيقة</string>
+		</dict>
+	</dict>
+	<key>time_seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld ثوانٍ</string>
+			<key>many</key>
+			<string>%lld ثانيةً</string>
+			<key>one</key>
+			<string>%lld ثانية</string>
+			<key>other</key>
+			<string>%lld ثانية</string>
+			<key>two</key>
+			<string>%lld ثانيتان</string>
+			<key>zero</key>
+			<string>%lld ثانية</string>
+		</dict>
+	</dict>
+	<key>tracker_days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld أيام</string>
+			<key>many</key>
+			<string>%lld يومًا</string>
+			<key>one</key>
+			<string>%lld يوم</string>
+			<key>other</key>
+			<string>%lld يوم</string>
+			<key>two</key>
+			<string>%lld يومان</string>
+			<key>zero</key>
+			<string>%lld يوم</string>
+		</dict>
+	</dict>
+	<key>tracker_hours</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld ساعات</string>
+			<key>many</key>
+			<string>%lld ساعةً</string>
+			<key>one</key>
+			<string>%lld ساعة</string>
+			<key>other</key>
+			<string>%lld ساعة</string>
+			<key>two</key>
+			<string>%lld ساعتان</string>
+			<key>zero</key>
+			<string>%lld ساعة</string>
+		</dict>
+	</dict>
+	<key>tracker_minutes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld دقائق</string>
+			<key>many</key>
+			<string>%lld دقيقةً</string>
+			<key>one</key>
+			<string>%lld دقيقة</string>
+			<key>other</key>
+			<string>%lld دقيقة</string>
+			<key>two</key>
+			<string>%lld دقيقتان</string>
+			<key>zero</key>
+			<string>%lld دقيقة</string>
+		</dict>
+	</dict>
+	<key>tracker_seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld ثوانٍ</string>
+			<key>many</key>
+			<string>%lld ثانيةً</string>
+			<key>one</key>
+			<string>%lld ثانية</string>
+			<key>other</key>
+			<string>%lld ثانية</string>
+			<key>two</key>
+			<string>%lld ثانيتان</string>
+			<key>zero</key>
+			<string>%lld ثانية</string>
+		</dict>
+	</dict>
+	<key>tracker_years</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%lld سنوات</string>
+			<key>many</key>
+			<string>%lld سنةً</string>
+			<key>one</key>
+			<string>%lld سنة</string>
+			<key>other</key>
+			<string>%lld سنة</string>
+			<key>two</key>
+			<string>%lld سنتان</string>
+			<key>zero</key>
+			<string>%lld سنة</string>
+		</dict>
+	</dict>
+	<key>widget_elapsed_days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>%1$lld أيام</string>
+			<key>many</key>
+			<string>%1$lld يومًا</string>
+			<key>one</key>
+			<string>%1$lld يوم</string>
+			<key>other</key>
+			<string>%1$lld يوم</string>
+			<key>two</key>
+			<string>%1$lld يومان</string>
+			<key>zero</key>
+			<string>%1$lld يوم</string>
+		</dict>
+	</dict>
+	<key>widget_more</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@count@</string>
+		<key>count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>few</key>
+			<string>+%1$lld متتبّعات</string>
+			<key>many</key>
+			<string>+%1$lld متتبّعًا</string>
+			<key>one</key>
+			<string>+%1$lld متتبّع</string>
+			<key>other</key>
+			<string>+%1$lld متتبّع</string>
+			<key>two</key>
+			<string>+%1$lld متتبّعان</string>
+			<key>zero</key>
+			<string>+%1$lld متتبّع</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

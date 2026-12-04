@@ -1,0 +1,34 @@
+APP NAME (30/30)
+RESET: Quit & Sobriety Tracker
+
+SHORT DESCRIPTION (78/80, unchanged)
+Track time away from alcohol, nicotine, and other habits. Private and offline.
+
+FULL DESCRIPTION (1785/4000)
+RESET is a quit and sobriety tracker for alcohol, nicotine, cannabis, caffeine, sugar, social media, gambling, or a habit of your own. Use it to quit smoking or vaping, stay sober, cut back on sugar, or take a break from social media. Each habit gets its own live timer, goal, and milestones, and the dashboard shows them together.
+
+COUNT THE DAYS
+• Set your own start date and time and follow progress towards your goals.
+• Create as many trackers as you need.
+• Start a new session whenever you need to. Previous sessions and notes stay in your history.
+
+SEE WHAT THEY GIVE BACK
+• See what research describes for your body, brain, and mind at each stage after stopping, with a source for every entry.
+• See estimated savings, time saved, and consumption avoided.
+• Review your longest session, restarts, and milestones in the statistics and on the timeline.
+• Add journal entries to the timeline of any tracker.
+
+ON YOUR HOME SCREEN
+• Three resizable widgets keep a live timer on your home screen: Progress, Overview, and Compact.
+• They list the stages you have reached and the one that comes next.
+
+PRIVATE BY DESIGN
+• RESET works offline and does not request Internet access.
+• Your trackers, history, and notes stay on your device unless you choose to export them.
+• No accounts, ads, or subscriptions.
+• Export or restore a JSON backup, or export your session history as CSV.
+• The source code is public on GitHub.
+
+Available in 20 languages, with light and dark themes.
+
+RESET is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. Consult a qualified healthcare professional for medical advice, diagnosis, or treatment. Suddenly stopping after prolonged heavy drinking can cause dangerous withdrawal. Seek medical advice before you stop.

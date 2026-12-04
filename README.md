@@ -2,9 +2,9 @@
 
 <img src="brand/reset-wordmark.svg" alt="RESET wordmark" width="218" height="64">
 
-RESET is a native Android app for tracking abstinence across substances and habits. It works offline and stores trackers, sessions, and journal entries on the device.
+RESET tracks abstinence across substances and habits. It works offline and stores trackers, sessions, and journal entries on the device. The Android app is available on Google Play. The native [iPhone app](ios/) is available to build from source.
 
-[**Get it on Google Play**](https://play.google.com/store/apps/details?id=com.schneidermayer.reset) · [Signed APK](https://github.com/inndevs/reset/releases/latest) · [Product website](https://inndevs.com/reset/) · Android 8.0+ · 20 languages
+[**Current Google Play release**](https://play.google.com/store/apps/details?id=com.schneidermayer.reset) · [Signed APK](https://github.com/inndevs/reset/releases/latest) · [Product website](https://inndevs.com/reset/) · Android 8.0+ · 20 languages
 
 <table>
   <tr>
@@ -29,7 +29,15 @@ RESET is a native Android app for tracking abstinence across substances and habi
   </tr>
 </table>
 
-Install RESET from Google Play. To install it without Google Play, download the APK from the latest GitHub release, open it on your Android device, and follow the system installation prompts. Later GitHub releases signed with the same key can update an APK installation in place.
+Install RESET from Google Play. To install it without Google Play, download the APK from the latest GitHub release, open it on your Android device, and follow the system installation prompts. APK releases with the same application ID and signing key can update an installation in place.
+
+## Moving to the new Android package
+
+Android version 0.5.0 introduces `com.inndevs.reset`. Android installs it separately from [RESET 0.4.0 and earlier](https://play.google.com/store/apps/details?id=com.schneidermayer.reset).
+
+1. In the previous app, open **Settings → Data and privacy → Export JSON backup** and save the file.
+2. In the new app, open **Settings → Data and privacy → Import JSON backup** and select that file. Importing replaces the tracker data in the new app.
+3. Check your trackers, sessions, and journal entries in the new app before removing the previous installation. Add your Home Screen widgets again and choose any display settings you want to carry over.
 
 ## Using RESET
 
@@ -52,7 +60,7 @@ Use JDK 17 and the Android SDK with platform 36 and Build Tools 35.0.0.
 ./gradlew :app:assembleDebug :domain:test :data:testDebugUnitTest :app:lintDebug :data:lintDebug
 ```
 
-With an emulator or device attached, run the Android repository tests with `./gradlew :data:connectedDebugAndroidTest`. The build output is in `app/build/outputs/apk/`.
+With an emulator or device attached, run the Android app and repository tests with `./gradlew :app:connectedDebugAndroidTest :data:connectedDebugAndroidTest`. The build output is in `app/build/outputs/apk/`.
 
 - `app` contains the Compose features, navigation, preferences, and Glance widgets.
 - `domain` contains tracker and session models and the time, milestone, and statistics calculations.
@@ -61,3 +69,7 @@ With an emulator or device attached, run the Android repository tests with `./gr
 For a signed release build, set `RESET_RELEASE_STORE` to the PKCS#12 keystore path and `RESET_RELEASE_PASSWORD` to its password. The signing alias is `reset`. Build with `./gradlew :app:assembleRelease`.
 
 For Google Play, set those variables to the Play upload keystore and its password, then run `./gradlew :app:bundleRelease`. Use the original app-signing keystore for standalone APKs. The [Play listing assets](store/google-play/) include the localized descriptions, release notes, and graphics.
+
+## iPhone
+
+Open `ios/RESET.xcodeproj` in Xcode. The iPhone app uses SwiftUI and WidgetKit and targets iOS 17 and later. It can restore a version 1 JSON backup exported from the Android app. See the [iOS build and release instructions](ios/README.md) for simulator tests, signing, and App Store materials.

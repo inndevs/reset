@@ -1,0 +1,34 @@
+APP NAME (30/30)
+RESET : Sobriété & arrêt tabac
+
+SHORT DESCRIPTION (70/80, unchanged)
+Suivez le temps sans alcool, nicotine et autres habitudes. Hors ligne.
+
+FULL DESCRIPTION (2222/4000)
+RESET est un compteur de sobriété et un suivi d’abstinence pour l’alcool, la nicotine, le cannabis, la caféine, le sucre, les réseaux sociaux, les jeux d’argent ou une habitude de votre choix. Utilisez-le pour arrêter de fumer ou de vapoter, rester sobre, réduire le sucre ou faire une pause loin des réseaux sociaux. Chaque habitude a son propre chronomètre en direct, son objectif et ses jalons, et le tableau de bord les réunit tous.
+
+COMPTEZ LES JOURS
+• Choisissez la date et l’heure de début et suivez votre progression vers vos objectifs.
+• Créez autant de suivis que nécessaire.
+• Commencez une nouvelle période à tout moment. Vos périodes précédentes et vos notes restent dans l’historique.
+
+DÉCOUVREZ CE QU’ILS VOUS RENDENT
+• Découvrez ce que la recherche décrit pour votre corps, votre cerveau et votre esprit à chaque étape après l’arrêt, avec une source pour chaque entrée.
+• Consultez les économies estimées, le temps gagné et la consommation évitée.
+• Retrouvez votre période la plus longue, vos reprises et vos jalons dans les statistiques et dans la chronologie.
+• Ajoutez des entrées de journal à la chronologie de n’importe quel suivi.
+
+SUR VOTRE ÉCRAN D’ACCUEIL
+• Trois widgets redimensionnables affichent un chronomètre en direct sur votre écran d’accueil : Progression, Vue d’ensemble et Compact.
+• Ils indiquent les étapes que vous avez atteintes et celle qui vient ensuite.
+
+CONFIDENTIEL DÈS LA CONCEPTION
+• RESET fonctionne hors ligne et ne demande aucun accès à Internet.
+• Vos suivis, votre historique et vos notes restent sur votre appareil, sauf si vous choisissez de les exporter.
+• Sans compte, publicité ni abonnement.
+• Exportez ou restaurez une sauvegarde JSON, ou exportez votre historique au format CSV.
+• Le code source est public sur GitHub.
+
+Disponible en 20 langues, avec un thème clair et un thème sombre.
+
+RESET n’est pas un dispositif médical et ne permet pas de diagnostiquer, traiter, guérir ou prévenir une maladie. Consultez un professionnel de santé qualifié pour obtenir un avis médical, un diagnostic ou un traitement. Arrêter brusquement de boire après une consommation importante et prolongée peut provoquer un sevrage dangereux. Demandez un avis médical avant d’arrêter.

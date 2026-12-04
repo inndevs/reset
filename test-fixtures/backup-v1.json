@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "trackers": [
+    {
+      "tracker": {
+        "id": "10000000-0000-0000-0000-000000000001",
+        "name": "=Zucker, \"Kaffee\"",
+        "category": "CUSTOM",
+        "icon": "sun",
+        "color": "#886EFA",
+        "createdAt": "2026-10-25T01:30:00.123Z",
+        "targetAt": "2026-10-25T00:30:00.123Z",
+        "dailyConsumption": 2.5,
+        "consumptionUnit": "Stück",
+        "dailyCost": "1.20",
+        "currency": "EUR",
+        "sortOrder": 0,
+        "archivedAt": "2026-10-25T01:30:00.123Z",
+        "dailyLostTime": "PT45M0.5S"
+      },
+      "sessions": [
+        {
+          "id": "20000000-0000-0000-0000-000000000001",
+          "trackerId": "10000000-0000-0000-0000-000000000001",
+          "startedAt": "2026-10-25T00:30:00.123Z",
+          "endedAt": "2026-10-25T01:30:00.123Z",
+          "note": "Erste Zeile\nZweite Zeile"
+        },
+        {
+          "id": "20000000-0000-0000-0000-000000000002",
+          "trackerId": "10000000-0000-0000-0000-000000000001",
+          "startedAt": "2026-10-25T01:30:00.123Z"
+        }
+      ],
+      "milestones": [
+        {
+          "id": "30000000-0000-0000-0000-000000000001",
+          "trackerId": "10000000-0000-0000-0000-000000000001",
+          "durationSeconds": 3600,
+          "title": ""
+        }
+      ],
+      "journalEntries": [
+        {
+          "id": "40000000-0000-0000-0000-000000000001",
+          "trackerId": "10000000-0000-0000-0000-000000000001",
+          "createdAt": "2026-10-25T01:30:00.123Z",
+          "content": "Eintrag"
+        }
+      ]
+    }
+  ]
+}

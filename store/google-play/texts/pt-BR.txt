@@ -1,0 +1,34 @@
+APP NAME (29/30)
+RESET: Parar de fumar e beber
+
+SHORT DESCRIPTION (74/80, unchanged)
+Acompanhe o tempo sem álcool, nicotina e outros hábitos. Funciona offline.
+
+FULL DESCRIPTION (1940/4000)
+O RESET é um contador de sobriedade e abstinência para álcool, nicotina, cannabis, cafeína, açúcar, redes sociais, jogos de azar ou um hábito seu. Use para parar de fumar ou de usar vape, ficar sóbrio, reduzir o açúcar ou fazer uma pausa das redes sociais. Cada hábito tem seu próprio cronômetro em tempo real, sua meta e seus marcos, e o painel mostra todos juntos.
+
+CONTE OS DIAS
+• Defina a data e a hora de início e acompanhe o progresso em direção às suas metas.
+• Crie quantos acompanhamentos precisar.
+• Comece um novo período quando precisar. Os períodos anteriores e suas notas ficam no histórico.
+
+VEJA O QUE ELES DEVOLVEM
+• Veja o que as pesquisas descrevem para seu corpo, cérebro e mente em cada etapa depois de parar, com uma fonte para cada item.
+• Veja a economia estimada, o tempo economizado e o consumo evitado.
+• Confira seu período mais longo, seus reinícios e seus marcos nas estatísticas e na linha do tempo.
+• Adicione anotações de diário à linha do tempo de qualquer acompanhamento.
+
+NA SUA TELA INICIAL
+• Três widgets redimensionáveis mantêm um cronômetro em tempo real na sua tela inicial: Progresso, Visão geral e Compacto.
+• Eles listam as etapas que você já alcançou e a que vem a seguir.
+
+PRIVADO DESDE A CONCEPÇÃO
+• O RESET funciona offline e não solicita acesso à internet.
+• Seus acompanhamentos, histórico e notas ficam no aparelho, a menos que você escolha exportá-los.
+• Sem conta, anúncios ou assinaturas.
+• Exporte ou restaure um backup em JSON ou exporte seu histórico em CSV.
+• O código-fonte é público no GitHub.
+
+Disponível em 20 idiomas, com temas claro e escuro.
+
+O RESET não é um dispositivo médico e não diagnostica, trata, cura ou previne doenças. Consulte um profissional de saúde qualificado para obter orientação médica, diagnóstico ou tratamento. Parar de beber de repente após um consumo excessivo prolongado pode causar uma abstinência perigosa. Procure orientação médica antes de parar.

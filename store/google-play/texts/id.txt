@@ -1,0 +1,34 @@
+APP NAME (29/30)
+RESET: Stop Merokok & Alkohol
+
+SHORT DESCRIPTION (80/80, unchanged)
+Lacak waktu bebas alkohol, nikotin, dan kebiasaan lain. Tetap privat dan luring.
+
+FULL DESCRIPTION (2041/4000)
+RESET adalah pelacak dan penghitung hari bebas dari alkohol, nikotin, ganja, kafein, gula, media sosial, judi, atau kebiasaan Anda sendiri. Gunakan saat Anda ingin berhenti merokok atau vape, berhenti minum alkohol, mengurangi gula, atau rehat dari media sosial. Setiap kebiasaan memiliki penghitung waktu langsung, target, dan tonggak sendiri, dan semuanya tampil bersama di dasbor.
+
+HITUNG HARINYA
+• Tetapkan tanggal dan waktu mulai, lalu pantau progres menuju target.
+• Buat pelacak sebanyak yang Anda butuhkan.
+• Mulai sesi baru kapan pun diperlukan. Sesi sebelumnya dan catatan Anda tetap ada di riwayat.
+
+LIHAT APA YANG ANDA PEROLEH KEMBALI
+• Lihat apa yang dijelaskan penelitian tentang tubuh, otak, dan pikiran Anda pada setiap tahap setelah berhenti, lengkap dengan sumber untuk setiap entri.
+• Lihat perkiraan penghematan, waktu yang dihemat, dan konsumsi yang dihindari.
+• Tinjau sesi terpanjang, jumlah mulai ulang, dan tonggak di statistik dan linimasa.
+• Tambahkan entri jurnal ke linimasa pelacak mana pun.
+
+DI LAYAR UTAMA ANDA
+• Tiga widget yang ukurannya dapat diubah menampilkan penghitung waktu langsung di layar utama Anda: Progres, Ringkasan, dan Ringkas.
+• Widget ini mencantumkan tahap yang telah Anda capai dan tahap berikutnya.
+
+DIRANCANG UNTUK PRIVASI
+• RESET berfungsi secara luring dan tidak meminta akses internet.
+• Pelacak, riwayat, dan catatan tetap di perangkat Anda, kecuali Anda memilih untuk mengekspornya.
+• Tidak ada akun, iklan, atau langganan.
+• Ekspor atau pulihkan cadangan JSON, atau ekspor riwayat sesi sebagai CSV.
+• Kode sumbernya terbuka untuk umum di GitHub.
+
+Tersedia dalam 20 bahasa, dengan tema terang dan gelap.
+
+RESET bukan perangkat medis dan tidak mendiagnosis, menangani, menyembuhkan, atau mencegah kondisi medis apa pun. Untuk saran medis, diagnosis, atau perawatan, konsultasikan dengan tenaga kesehatan yang berkualifikasi. Berhenti mendadak setelah lama mengonsumsi alkohol secara berlebihan dapat memicu gejala putus alkohol yang berbahaya. Mintalah saran medis sebelum berhenti.

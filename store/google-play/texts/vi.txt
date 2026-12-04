@@ -1,0 +1,34 @@
+APP NAME (28/30)
+RESET: Bỏ thuốc lá, cai rượu
+
+SHORT DESCRIPTION (80/80, unchanged)
+Theo dõi thời gian kiêng rượu, nicotine và các thói quen khác. Dùng ngoại tuyến.
+
+FULL DESCRIPTION (2043/4000)
+RESET là ứng dụng đếm ngày và theo dõi quá trình cai thuốc lá, cai rượu hay kiêng bất kỳ thói quen nào: rượu bia, nicotine, cần sa, caffeine, đường, mạng xã hội, cờ bạc hoặc một thói quen của riêng bạn. Hãy dùng RESET khi bạn muốn bỏ thuốc lá hay thuốc lá điện tử, duy trì những ngày không rượu bia, giảm ăn đường hoặc tạm nghỉ mạng xã hội. Mỗi thói quen có bộ đếm thời gian trực tiếp, mục tiêu và cột mốc riêng, và tất cả cùng hiển thị trên trang tổng quan.
+
+ĐẾM TỪNG NGÀY
+• Chọn ngày giờ bắt đầu và theo dõi tiến độ đến mục tiêu.
+• Tạo bao nhiêu bộ theo dõi tùy ý.
+• Bắt đầu đợt mới bất cứ lúc nào. Các đợt trước và ghi chú vẫn được lưu trong lịch sử.
+
+XEM NHỮNG NGÀY ẤY MANG LẠI GÌ
+• Xem các nghiên cứu mô tả gì về cơ thể, não bộ và tinh thần của bạn ở từng giai đoạn sau khi ngừng, kèm nguồn cho mỗi mục.
+• Xem ước tính số tiền tiết kiệm, thời gian tiết kiệm được và lượng tránh dùng.
+• Xem lại đợt dài nhất, số lần bắt đầu lại và các cột mốc trong phần thống kê và trên dòng thời gian.
+• Thêm mục nhật ký vào dòng thời gian của bất kỳ bộ theo dõi nào.
+
+NGAY TRÊN MÀN HÌNH CHÍNH
+• Ba tiện ích có thể đổi kích thước giữ bộ đếm thời gian trực tiếp ngay trên màn hình chính: Tiến độ, Tổng quan và Thu gọn.
+• Chúng liệt kê các giai đoạn bạn đã đạt được và giai đoạn kế tiếp.
+
+RIÊNG TƯ NGAY TỪ THIẾT KẾ
+• RESET hoạt động ngoại tuyến và không yêu cầu quyền truy cập Internet.
+• Bộ theo dõi, lịch sử và ghi chú chỉ lưu trên thiết bị, trừ khi bạn chọn xuất dữ liệu.
+• Không có tài khoản, quảng cáo hay gói đăng ký.
+• Xuất hoặc khôi phục bản sao lưu JSON, hoặc xuất lịch sử các đợt dưới dạng CSV.
+• Mã nguồn được công khai trên GitHub.
+
+Hỗ trợ 20 ngôn ngữ, có giao diện sáng và tối.
+
+RESET không phải là thiết bị y tế và không dùng để chẩn đoán, điều trị, chữa khỏi hoặc phòng ngừa bất kỳ bệnh lý nào. Hãy trao đổi với chuyên gia y tế có chuyên môn nếu bạn cần tư vấn, chẩn đoán hoặc điều trị. Việc đột ngột ngừng uống sau thời gian dài uống nhiều rượu có thể gây triệu chứng cai rượu nguy hiểm. Hãy hỏi ý kiến chuyên gia y tế trước khi ngừng uống.

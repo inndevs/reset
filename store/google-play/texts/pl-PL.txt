@@ -1,0 +1,34 @@
+APP NAME (27/30)
+RESET: Rzuć palenie i picie
+
+SHORT DESCRIPTION (66/80, unchanged)
+Licz czas bez alkoholu, nikotyny i innych nawyków. Działa offline.
+
+FULL DESCRIPTION (2056/4000)
+RESET to licznik trzeźwości i abstynencji: liczy czas bez alkoholu, nikotyny, konopi, kofeiny, cukru, mediów społecznościowych, hazardu lub własnego nawyku. Korzystaj z niego, gdy chcesz rzucić palenie lub wapowanie, zachować trzeźwość, ograniczyć cukier albo zrobić sobie przerwę od mediów społecznościowych. Każdy nawyk ma własny licznik na żywo, cel i cele pośrednie, a wszystkie zobaczysz razem w przeglądzie.
+
+LICZ DNI
+• Ustaw własną datę i godzinę rozpoczęcia i śledź postępy w osiąganiu celu.
+• Twórz tyle liczników, ile potrzebujesz.
+• Zacznij nowy okres w dowolnym momencie. Poprzednie okresy i notatki pozostaną w historii.
+
+ZOBACZ, CO CI DAJĄ
+• Zobacz, co badania opisują w odniesieniu do ciała, mózgu i psychiki na każdym etapie po zerwaniu z nawykiem, ze źródłem przy każdym wpisie.
+• Sprawdź szacowane oszczędności, zaoszczędzony czas i uniknięte zużycie.
+• Przejrzyj najdłuższy okres, ponowne rozpoczęcia i cele pośrednie w statystykach i na osi czasu.
+• Dodawaj wpisy w dzienniku do osi czasu dowolnego licznika.
+
+NA EKRANIE GŁÓWNYM
+• Trzy widżety o zmiennym rozmiarze pokazują na ekranie głównym czas na żywo: Postęp, Przegląd i Kompaktowy.
+• Wyświetlają osiągnięte już etapy oraz ten, który będzie następny.
+
+PRYWATNOŚĆ Z ZAŁOŻENIA
+• RESET działa offline i nie prosi o dostęp do internetu.
+• Liczniki, historia i notatki pozostają na Twoim urządzeniu, chyba że zdecydujesz się je wyeksportować.
+• Bez kont, reklam i subskrypcji.
+• Eksportuj i przywracaj kopie zapasowe JSON albo zapisuj historię okresów w pliku CSV.
+• Kod źródłowy jest publicznie dostępny w serwisie GitHub.
+
+Aplikacja jest dostępna w 20 językach i ma jasny oraz ciemny motyw.
+
+RESET nie jest wyrobem medycznym i nie służy do diagnozowania, leczenia, wyleczenia ani zapobiegania chorobom. W sprawie porady medycznej, diagnozy lub leczenia skonsultuj się z wykwalifikowanym pracownikiem ochrony zdrowia. Nagłe zaprzestanie picia po długotrwałym spożywaniu dużych ilości alkoholu może wywołać niebezpieczne objawy odstawienia. Przed odstawieniem skonsultuj się z lekarzem.

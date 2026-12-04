@@ -8,3 +8,6 @@ local.properties
 *.jks
 *.keystore
 *.p12
+xcuserdata/
+*.xcarchive/
+*.ipa

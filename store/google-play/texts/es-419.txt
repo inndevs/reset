@@ -1,0 +1,34 @@
+APP NAME (29/30)
+RESET: Dejar de fumar y beber
+
+SHORT DESCRIPTION (76/80, unchanged)
+Mide el tiempo sin alcohol, nicotina y otros hábitos. Funciona sin conexión.
+
+FULL DESCRIPTION (2070/4000)
+RESET es un contador de sobriedad y abstinencia para el alcohol, la nicotina, el cannabis, la cafeína, el azúcar, las redes sociales, los juegos de azar o un hábito propio. Úsalo para dejar de fumar o de vapear, mantenerte sobrio, reducir el azúcar o tomarte un descanso de las redes sociales. Cada hábito tiene su propio temporizador en vivo, su objetivo y sus hitos, y el panel los muestra todos juntos.
+
+CUENTA LOS DÍAS
+• Elige la fecha y la hora de inicio y sigue el progreso hacia tus objetivos.
+• Crea todos los seguimientos que necesites.
+• Empieza un nuevo período cuando lo necesites. Los anteriores y tus notas quedan guardados en el historial.
+
+DESCUBRE LO QUE TE DEVUELVEN
+• Descubre qué describe la investigación sobre tu cuerpo, tu cerebro y tu mente en cada etapa después de dejarlo, con una fuente para cada entrada.
+• Consulta el ahorro estimado, el tiempo ahorrado y el consumo evitado.
+• Revisa tu período más largo, tus reinicios y tus hitos en las estadísticas y en la cronología.
+• Agrega entradas de diario a la cronología de cualquier seguimiento.
+
+EN TU PANTALLA DE INICIO
+• Tres widgets de tamaño ajustable mantienen un temporizador en vivo en tu pantalla de inicio: Progreso, Resumen y Compacto.
+• Muestran las etapas que has alcanzado y la que viene después.
+
+PRIVADO POR DISEÑO
+• RESET funciona sin conexión y no solicita acceso a Internet.
+• Tus seguimientos, tu historial y tus notas se guardan en tu dispositivo, a menos que decidas exportarlos.
+• Sin cuentas, anuncios ni suscripciones.
+• Exporta o restaura una copia de seguridad JSON, o exporta el historial en CSV.
+• El código fuente es público en GitHub.
+
+Disponible en 20 idiomas, con temas claro y oscuro.
+
+RESET no es un dispositivo médico y no diagnostica, trata, cura ni previene enfermedades. Consulta a un profesional de la salud calificado para recibir asesoramiento médico, un diagnóstico o un tratamiento. Dejar de beber de golpe tras un consumo elevado y prolongado puede causar un síndrome de abstinencia peligroso. Consulta a un profesional de la salud antes de dejarlo.

@@ -1,0 +1,34 @@
+APP NAME (27/30)
+RESET: Rauchfrei & Nüchtern
+
+SHORT DESCRIPTION (75/80, unchanged)
+Zähle die Zeit ohne Alkohol, Nikotin und andere Gewohnheiten. Auch offline.
+
+FULL DESCRIPTION (2104/4000)
+RESET ist ein Abstinenz-Tracker und Tagezähler für Alkohol, Nikotin, Cannabis, Koffein, Zucker, Social Media, Glücksspiel oder eine eigene Gewohnheit. Nutze ihn, um mit dem Rauchen oder Vapen aufzuhören, rauchfrei und nüchtern zu bleiben, weniger Zucker zu essen oder eine Social-Media-Pause einzulegen. Jede Gewohnheit hat ihren eigenen Live-Timer, ihr eigenes Ziel und eigene Meilensteine, und die Übersicht zeigt sie alle zusammen.
+
+ZÄHLE DIE TAGE
+• Lege dein Startdatum und deine Startzeit fest und verfolge deine Ziele.
+• Lege so viele Tracker an, wie du brauchst.
+• Beginne jederzeit eine neue Phase. Frühere Phasen und deine Notizen bleiben im Verlauf erhalten.
+
+SIEH, WAS SIE DIR ZURÜCKGEBEN
+• Sieh, was die Forschung für Körper, Gehirn und Psyche in jeder Etappe nach dem Aufhören beschreibt, mit einer Quelle zu jedem Eintrag.
+• Sieh deine geschätzte Ersparnis, die gewonnene Zeit und den vermiedenen Konsum.
+• Behalte deine längste Phase, deine Neustarts und Meilensteine in der Statistik und im Verlauf im Blick.
+• Füge dem Verlauf jedes Trackers Tagebucheinträge hinzu.
+
+AUF DEINEM STARTBILDSCHIRM
+• Drei in der Größe anpassbare Widgets halten einen Live-Timer auf deinem Startbildschirm: Fortschritt, Übersicht und Kompakt.
+• Sie zeigen die erreichten Etappen und die, die als Nächstes kommt.
+
+PRIVAT AUS PRINZIP
+• RESET funktioniert offline und fordert keinen Internetzugriff an.
+• Deine Tracker, dein Verlauf und deine Notizen bleiben auf deinem Gerät, bis du sie selbst exportierst.
+• Keine Konten, keine Werbung und keine Abos.
+• Sichere deine Daten als JSON, stelle sie wieder her oder exportiere deinen Verlauf als CSV.
+• Der Quellcode ist öffentlich auf GitHub.
+
+In 20 Sprachen verfügbar, mit hellem und dunklem Design.
+
+RESET ist kein Medizinprodukt und dient nicht zur Diagnose, Behandlung, Heilung oder Vorbeugung von Erkrankungen. Wende dich für medizinische Beratung, Diagnose oder Behandlung an qualifiziertes medizinisches Fachpersonal. Plötzlicher Verzicht nach längerem starkem Alkoholkonsum kann einen gefährlichen Entzug auslösen. Hole vor dem Aufhören ärztlichen Rat ein.

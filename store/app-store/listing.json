@@ -1,0 +1,14 @@
+{
+  "bundleId": "com.inndevs.reset",
+  "primaryLocale": "en-US",
+  "privacyPolicyUrl": "https://inndevs.com/reset/#privacy",
+  "supportUrl": "https://inndevs.com/#contact",
+  "marketingUrl": "https://inndevs.com/reset/",
+  "en-US": {
+    "name": "RESET: Quit & Sobriety Tracker",
+    "subtitle": "Private habit and quit timer",
+    "keywords": "abstinence,habit,timer,journal,smoking,vaping,alcohol,sober,cannabis,milestone,recovery,tracker",
+    "description": "RESET is a quit and sobriety tracker for alcohol, nicotine, cannabis, caffeine, sugar, social media, gambling, or a habit of your own. Each habit has its own live timer, goal, and milestones. See them together on the dashboard.\n\nCOUNT THE DAYS\n• Set your start date and time and follow progress toward your goals.\n• Start a new session whenever you need to. Previous sessions and notes stay in your history.\n\nSEE WHAT CHANGES\n• Explore what research describes for your body, brain, and mind after stopping. Each recovery stage links to its source.\n• See estimated savings, time saved, and consumption avoided. Review sessions, restarts, milestones, and journal entries in the timeline and statistics.\n\nON YOUR HOME SCREEN\n• See your elapsed time at a glance with Compact, Progress, or Overview widgets.\n\nPRIVATE BY DESIGN\n• RESET works offline. Trackers, history, and notes stay on your device unless you export them.\n• No accounts, ads, or subscriptions.\n• Export a JSON backup or CSV session history. Restore a RESET JSON backup from another device.\n\nAvailable in 20 languages, with light and dark themes.\n\nRESET is a personal tracking tool. Its recovery stages are general educational information and do not diagnose, treat, cure, or prevent any condition. Consult a qualified healthcare professional for advice. Suddenly stopping after prolonged heavy drinking can cause dangerous withdrawal. Seek medical advice before you stop."
+  },
+  "reviewNotes": "RESET opens to an empty dashboard and works offline without an account. Tap Add tracker to create a sample tracker. Choose Alcohol to see the withdrawal safety notice, or choose Nicotine to see the research-based recovery stages and links to their sources. Each stage describes general findings. Settings contains privacy information and file import and export. Compact, Progress, and Overview are Home Screen widgets."
+}

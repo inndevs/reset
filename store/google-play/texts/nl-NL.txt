@@ -1,0 +1,34 @@
+APP NAME (29/30)
+RESET: Rookvrij & alcoholvrij
+
+SHORT DESCRIPTION (72/80, unchanged)
+Tel de tijd zonder alcohol, nicotine of andere gewoontes. Werkt offline.
+
+FULL DESCRIPTION (1977/4000)
+RESET is een dagenteller om te stoppen en nuchter te blijven: voor alcohol, nicotine, cannabis, cafeïne, suiker, sociale media, gokken of een eigen gewoonte. Gebruik de app om te stoppen met roken of vapen, nuchter te blijven, te minderen met suiker of een pauze te nemen van sociale media. Elke gewoonte krijgt een eigen live teller, een doel en mijlpalen, en in het overzicht zie je ze allemaal bij elkaar.
+
+TEL DE DAGEN
+• Stel je eigen startdatum en -tijd in en volg je voortgang naar je doel.
+• Maak zoveel tellers aan als je nodig hebt.
+• Begin wanneer je wilt een nieuwe periode. Eerdere periodes en notities blijven in je geschiedenis staan.
+
+ZIE WAT ZE JE OPLEVEREN
+• Bekijk wat onderzoek beschrijft voor je lichaam, brein en geest in elke fase na het stoppen, met een bron bij elk item.
+• Bekijk je geschatte besparing, tijdsbesparing en vermeden gebruik.
+• Vind je langste periode, nieuwe starts en mijlpalen terug in de statistieken en op de tijdlijn.
+• Voeg dagboeknotities toe aan de tijdlijn van elke teller.
+
+OP JE STARTSCHERM
+• Drie widgets met aanpasbaar formaat zetten een live teller op je startscherm: Voortgang, Overzicht en Compact.
+• Ze tonen de fasen die je hebt bereikt en de fase die daarna komt.
+
+PRIVACY ALS UITGANGSPUNT
+• RESET werkt offline en vraagt geen internettoegang.
+• Je tellers, geschiedenis en notities blijven op je apparaat, tenzij je ze zelf exporteert.
+• Geen accounts, advertenties of abonnementen.
+• Exporteer of herstel een JSON-back-up, of exporteer je geschiedenis als CSV-bestand.
+• De broncode staat openbaar op GitHub.
+
+Beschikbaar in 20 talen, met een licht en een donker thema.
+
+RESET is geen medisch hulpmiddel en is niet bedoeld om aandoeningen te diagnosticeren, behandelen, genezen of voorkomen. Raadpleeg een bevoegde zorgverlener voor medisch advies, een diagnose of behandeling. Plotseling stoppen na langdurig veel drinken kan gevaarlijke ontwenningsverschijnselen veroorzaken. Vraag medisch advies voordat je stopt.

@@ -1,0 +1,34 @@
+APP NAME (30/30)
+RESET: Sigara ve Alkol Bırakma
+
+SHORT DESCRIPTION (78/80, unchanged)
+Alkol, nikotin ve diğer alışkanlıklardan uzak kaldığın süreyi çevrimdışı izle.
+
+FULL DESCRIPTION (1878/4000)
+RESET; alkol, nikotin, kenevir, kafein, şeker, sosyal medya, kumar veya kendi belirlediğin bir alışkanlık için bırakma ve ayıklık sayacıdır. Sigarayı veya elektronik sigarayı bırakmak, ayık kalmak, şekeri azaltmak ya da sosyal medyaya ara vermek için kullan. Her alışkanlığın kendi canlı sayacı, hedefi ve dönüm noktaları olur; gösterge paneli hepsini bir arada gösterir.
+
+GÜNLERİ SAY
+• Başlangıç tarihini ve saatini belirle, hedeflerine doğru ilerlemeni takip et.
+• İhtiyacın kadar sayaç oluştur.
+• İhtiyaç duyduğunda yeni bir dönem başlat. Önceki dönemler ve notların geçmişinde kalır.
+
+SANA KAZANDIRDIKLARINI GÖR
+• Araştırmaların, bıraktıktan sonraki her aşamada vücudun, beynin ve zihnin için neler tanımladığını her maddenin kaynağıyla birlikte gör.
+• Tahmini tasarrufu, zaman tasarrufunu ve kaçınılan kullanımı gör.
+• En uzun dönemini, yeniden başlatmalarını ve dönüm noktalarını istatistiklerde ve zaman çizelgesinde incele.
+• Dilediğin sayacın zaman çizelgesine günlük kayıtları ekle.
+
+ANA EKRANINDA
+• Yeniden boyutlandırılabilen üç widget, canlı sayacı ana ekranında tutar: İlerleme, Genel bakış ve Kompakt.
+• Widget’lar ulaştığın aşamaları ve sıradaki aşamayı listeler.
+
+GİZLİLİK ODAKLI TASARIM
+• RESET çevrimdışı çalışır ve internet erişimi istemez.
+• Sayaçların, geçmişin ve notların, sen dışa aktarmayı seçene kadar cihazında kalır.
+• Hesap, reklam veya abonelik yok.
+• JSON yedeğini dışa aktar veya geri yükle, ya da dönem geçmişini CSV olarak dışa aktar.
+• Kaynak kodu GitHub’da herkese açık.
+
+20 dilde, açık ve koyu temayla kullanılabilir.
+
+RESET tıbbi cihaz değildir ve herhangi bir tıbbi duruma tanı koymaz, tedavi etmez, iyileştirmez veya önlemez. Tıbbi tavsiye, tanı veya tedavi için yetkili bir sağlık uzmanına başvur. Uzun süre yoğun alkol tüketiminden sonra aniden bırakmak tehlikeli yoksunluk belirtilerine neden olabilir. Bırakmadan önce tıbbi görüş al.
