@@ -107,4 +107,6 @@
         <item quantity="many">%d de secondes</item>
         <item quantity="other">%d secondes</item>
     </plurals>
+    <string name="about">À propos</string>
+    <string name="recovery_sources">Sources sur le rétablissement</string>
 </resources>

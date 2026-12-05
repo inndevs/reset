@@ -15,7 +15,11 @@ data class TrackerProgress(
     val savedMoney: BigDecimal?,
     val avoidedConsumption: Double?,
     val savedTime: Duration? = null,
-)
+    val startDelaySeconds: Long = 0,
+) {
+    fun remainingSeconds(afterStartSeconds: Long): Long =
+        afterStartSeconds - elapsedSeconds + startDelaySeconds
+}
 
 enum class StatisticsPeriod {
     WEEK,
@@ -68,6 +72,7 @@ fun TrackerRecord.progress(now: Instant): TrackerProgress {
         savedMoney = tracker.savedMoney(elapsed),
         avoidedConsumption = tracker.avoidedConsumption(elapsed),
         savedTime = tracker.savedTime(elapsed),
+        startDelaySeconds = if (start != null && start > now) -Duration.between(start, now).seconds else 0,
     )
 }
 

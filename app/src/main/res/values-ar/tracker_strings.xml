@@ -29,7 +29,6 @@
     <string name="tracker_color_slate">رمادي أردوازي</string>
     <string name="tracker_editor_time">التواريخ</string>
     <string name="tracker_started">البداية</string>
-    <string name="tracker_editor_start_error">اختر وقت بدء لا يتجاوز الوقت الحالي.</string>
     <string name="tracker_editor_start_history_error">اختر وقت بدء عند نهاية الفترة السابقة أو بعدها.</string>
     <string name="tracker_editor_target">تاريخ الهدف</string>
     <string name="tracker_editor_set_target">إضافة تاريخ للهدف</string>
@@ -153,4 +152,7 @@
     <string name="tracker_unit_seconds">ثوانٍ</string>
     <string name="tracker_expanded">موسّع</string>
     <string name="tracker_collapsed">مطويّ</string>
+    <string name="tracker_delete">حذف المتتبّع</string>
+    <string name="tracker_delete_help">سيؤدي هذا إلى حذف المتتبّع نهائيًا، بما في ذلك جلساته ومحطاته وإدخالات يومياته.</string>
+    <string name="tracker_starts_at">يبدأ في %1$s</string>
 </resources>

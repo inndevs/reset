@@ -47,14 +47,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import com.inndevs.reset.DisplaySettings
 import com.inndevs.reset.R
 import com.inndevs.reset.ThemeMode
+import com.inndevs.reset.domain.RecoverySource
 import com.inndevs.reset.domain.TrackerRecord
 import com.inndevs.reset.tracker.TrackerGlyph
+import com.inndevs.reset.tracker.TrackerScreenBar
 import com.inndevs.reset.tracker.categoryLabel
 import com.inndevs.reset.tracker.trackerAccent
 import java.util.UUID
@@ -69,6 +70,7 @@ fun SettingsScreen(
     onSeconds: (Boolean) -> Unit,
     onEstimates: (Boolean) -> Unit,
     onOpen: (UUID) -> Unit,
+    onAbout: () -> Unit,
     onExport: (Uri, Boolean) -> Unit,
     onImport: (Uri) -> Unit,
     onDelete: () -> Unit,
@@ -172,19 +174,16 @@ fun SettingsScreen(
                     }
                 }
             }
-            item(key = "version") {
-                val context = LocalContext.current
-                val version = remember {
-                    runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
-                }
-                if (version != null) {
-                    Text(
-                        stringResource(R.string.app_version, version),
-                        Modifier.fillMaxWidth().padding(top = 10.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelMedium,
-                        textAlign = TextAlign.Center,
-                    )
+            item(key = "about") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                ) {
+                    Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                        SettingsAction(R.string.about, onClick = onAbout)
+                    }
                 }
             }
         }
@@ -215,6 +214,54 @@ fun SettingsScreen(
             },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
         )
+    }
+}
+
+@Composable
+internal fun AboutScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
+    val version = remember(context) {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
+    }
+
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        TrackerScreenBar(onBack = onBack, title = stringResource(R.string.about))
+        LazyColumn(
+            Modifier.widthIn(max = 740.dp).fillMaxWidth(),
+            contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 24.dp),
+        ) {
+            if (version != null) {
+                item {
+                    Text(
+                        stringResource(R.string.app_version, version),
+                        Modifier.padding(bottom = 16.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            item {
+                Text(
+                    stringResource(R.string.recovery_sources),
+                    Modifier.padding(bottom = 8.dp).semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+            items(RecoverySource.entries, key = { it.name }) { source ->
+                Row(
+                    Modifier.fillMaxWidth()
+                        .clickable(role = Role.Button) { runCatching { uriHandler.openUri(source.url) } }
+                        .heightIn(min = 48.dp)
+                        .padding(vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(source.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, Modifier.size(20.dp))
+                }
+                SettingsDivider()
+            }
+        }
     }
 }
 

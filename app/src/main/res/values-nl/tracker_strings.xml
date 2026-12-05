@@ -29,7 +29,6 @@
     <string name="tracker_color_slate">Leisteengrijs</string>
     <string name="tracker_editor_time">Datums</string>
     <string name="tracker_started">Begin</string>
-    <string name="tracker_editor_start_error">Kies een begintijd op of vóór dit moment.</string>
     <string name="tracker_editor_start_history_error">Kies een begintijd op of na het einde van de vorige periode.</string>
     <string name="tracker_editor_target">Streefdatum</string>
     <string name="tracker_editor_set_target">Streefdatum toevoegen</string>
@@ -133,4 +132,7 @@
     <string name="tracker_unit_seconds">Seconden</string>
     <string name="tracker_expanded">Uitgeklapt</string>
     <string name="tracker_collapsed">Ingeklapt</string>
+    <string name="tracker_delete">Tracker verwijderen</string>
+    <string name="tracker_delete_help">Hiermee verwijder je de tracker en alle bijbehorende sessies, mijlpalen en dagboeknotities definitief.</string>
+    <string name="tracker_starts_at">Begint op %1$s</string>
 </resources>

@@ -227,7 +227,7 @@ private struct TimelineEntry: Identifiable {
             let tracker = record.tracker
             let sessions = record.sessions.sorted { $0.startedAt < $1.startedAt }
             let stages = RecoveryCatalog.stages(for: tracker.category.rawValue)
-            for (index, session) in sessions.enumerated() {
+            for (index, session) in sessions.enumerated() where session.startedAt <= now {
                 let prefix = session.id.uuidString
                 result.append(TimelineEntry(id: "session/\(prefix)", date: session.startedAt, tracker: tracker,
                                             kind: index == 0 ? .start : .restart,

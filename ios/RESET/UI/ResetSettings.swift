@@ -65,8 +65,12 @@ struct ResetSettingsView: View {
                     }
                 }
             }
-            if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
-                Section { Text(L10n.text("app_version", version)).font(.footnote).foregroundStyle(.secondary) }
+            Section {
+                NavigationLink {
+                    ResetAboutView()
+                } label: {
+                    Label("about", systemImage: "info.circle")
+                }
             }
         }
         .scrollContentBackground(.hidden)
@@ -153,6 +157,26 @@ struct ResetSettingsView: View {
         let document: ResetFile
         let type: UTType
         let name: String
+    }
+}
+
+private struct ResetAboutView: View {
+    var body: some View {
+        List {
+            if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+                Section { Text(L10n.text("app_version", version)).foregroundStyle(.secondary) }
+            }
+            Section("recovery_sources") {
+                ForEach(RecoveryCatalog.sources, id: \.url) { source in
+                    Link(source.label, destination: source.url)
+                }
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(ResetColor.background)
+        .navigationTitle(L10n.text("about"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .tabBar)
     }
 }
 

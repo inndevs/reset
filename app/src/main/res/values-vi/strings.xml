@@ -95,4 +95,6 @@
     <plurals name="time_seconds">
         <item quantity="other">%d giây</item>
     </plurals>
+    <string name="about">Giới thiệu</string>
+    <string name="recovery_sources">Nguồn tham khảo về phục hồi</string>
 </resources>

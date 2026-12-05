@@ -30,7 +30,6 @@
     <string name="tracker_color_slate">Ardoise</string>
     <string name="tracker_editor_time">Dates</string>
     <string name="tracker_started">Début</string>
-    <string name="tracker_editor_start_error">Choisissez une date et une heure de début qui ne soient pas dans le futur.</string>
     <string name="tracker_editor_start_history_error">Choisissez un début qui coïncide avec la fin de la période précédente ou qui lui soit postérieur.</string>
     <string name="tracker_editor_target">Date de l’objectif</string>
     <string name="tracker_editor_set_target">Ajouter une date d’objectif</string>
@@ -139,4 +138,7 @@
     <string name="tracker_unit_seconds">Secondes</string>
     <string name="tracker_expanded">Développé</string>
     <string name="tracker_collapsed">Réduit</string>
+    <string name="tracker_delete">Supprimer le suivi</string>
+    <string name="tracker_delete_help">Cela supprime définitivement le suivi, ses sessions, ses étapes et ses entrées de journal.</string>
+    <string name="tracker_starts_at">Début prévu le %1$s</string>
 </resources>

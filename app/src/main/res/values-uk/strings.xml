@@ -112,4 +112,6 @@
         <item quantity="many">%d секунд</item>
         <item quantity="other">%d секунди</item>
     </plurals>
+    <string name="about">Про застосунок</string>
+    <string name="recovery_sources">Джерела про відновлення</string>
 </resources>

@@ -30,7 +30,6 @@
     <string name="tracker_color_slate">Ardesia</string>
     <string name="tracker_editor_time">Date</string>
     <string name="tracker_started">Inizio</string>
-    <string name="tracker_editor_start_error">Scegli una data e un’ora di inizio che non siano nel futuro.</string>
     <string name="tracker_editor_start_history_error">Scegli un inizio uguale o successivo alla fine del periodo precedente.</string>
     <string name="tracker_editor_target">Data dell’obiettivo</string>
     <string name="tracker_editor_set_target">Aggiungi data dell’obiettivo</string>
@@ -139,4 +138,7 @@
     <string name="tracker_unit_seconds">Secondi</string>
     <string name="tracker_expanded">Espanso</string>
     <string name="tracker_collapsed">Compresso</string>
+    <string name="tracker_delete">Elimina tracker</string>
+    <string name="tracker_delete_help">Questa azione elimina definitivamente il tracker, le sue sessioni, i traguardi e le voci di diario.</string>
+    <string name="tracker_starts_at">Inizia il %1$s</string>
 </resources>

@@ -4,19 +4,19 @@ enum class RecoveryArea { BODY, BRAIN, MIND }
 
 /** Published source behind a recovery stage. Labels are citations and stay untranslated. */
 enum class RecoverySource(val label: String, val url: String) {
-    WHO_TOBACCO("WHO", "https://www.who.int/news-room/questions-and-answers/item/tobacco-health-benefits-of-smoking-cessation"),
+    WHO_TOBACCO("WHO — Tobacco cessation", "https://www.who.int/news-room/questions-and-answers/item/tobacco-health-benefits-of-smoking-cessation"),
     NHS_WALES_SMOKING("NHS 111 Wales", "https://111.wales.nhs.uk/livewell/QuitSmokingTimeline/"),
     NCI_WITHDRAWAL("National Cancer Institute", "https://www.cancer.gov/about-cancer/causes-prevention/risk/tobacco/withdrawal-fact-sheet"),
-    NHS_WITHDRAWAL("NHS", "https://www.nhs.uk/better-health/quit-smoking/staying-smoke-free/managing-nicotine-withdrawal-symptoms/"),
+    NHS_WITHDRAWAL("NHS — Nicotine withdrawal", "https://www.nhs.uk/better-health/quit-smoking/staying-smoke-free/managing-nicotine-withdrawal-symptoms/"),
     TAYLOR_2014("Taylor et al., BMJ 2014", "https://doi.org/10.1136/bmj.g1151"),
     COSGROVE_2009("Cosgrove et al., Arch Gen Psychiatry 2009", "https://doi.org/10.1001/archgenpsychiatry.2009.41"),
-    NHS_SMOKING_BENEFITS("NHS", "https://www.nhs.uk/better-health/quit-smoking/why-quit-smoking/benefits-of-quitting-smoking/"),
-    NHS_ALCOHOL("NHS", "https://www.nhs.uk/conditions/alcohol-use-disorder/"),
+    NHS_SMOKING_BENEFITS("NHS — Benefits of quitting smoking", "https://www.nhs.uk/better-health/quit-smoking/why-quit-smoking/benefits-of-quitting-smoking/"),
+    NHS_ALCOHOL("NHS — Alcohol use disorder", "https://www.nhs.uk/conditions/alcohol-use-disorder/"),
     MEDLINEPLUS_ALCOHOL("MedlinePlus", "https://medlineplus.gov/ency/article/000764.htm"),
     VAN_EIJK_2013("van Eijk et al., Alcohol Clin Exp Res 2013", "https://doi.org/10.1111/j.1530-0277.2012.01853.x"),
     MEHTA_2018("Mehta et al., BMJ Open 2018", "https://doi.org/10.1136/bmjopen-2017-020673"),
     SUSSEX_2019("University of Sussex, 2019", "https://www.sussex.ac.uk/broadcast/read/47131"),
-    NHS_LIVER("NHS", "https://www.nhs.uk/conditions/alcohol-related-liver-disease-arld/"),
+    NHS_LIVER("NHS — Alcohol-related liver disease", "https://www.nhs.uk/conditions/alcohol-related-liver-disease-arld/"),
     DURAZZO_2024("Durazzo et al., Alcohol 2024", "https://doi.org/10.1016/j.alcohol.2023.08.011"),
     GAPSTUR_2023("Gapstur et al., N Engl J Med 2023", "https://doi.org/10.1056/NEJMsr2306723"),
     CONNOR_2022("Connor et al., Addiction 2022", "https://doi.org/10.1111/add.15743"),
@@ -28,7 +28,7 @@ enum class RecoverySource(val label: String, val url: String) {
     JULIANO_2004("Juliano & Griffiths, Psychopharmacology 2004", "https://doi.org/10.1007/s00213-004-2000-x"),
     GARDINER_2023("Gardiner et al., Sleep Med Rev 2023", "https://doi.org/10.1016/j.smrv.2023.101764"),
     ROGERS_2010("Rogers et al., Neuropsychopharmacology 2010", "https://doi.org/10.1038/npp.2010.71"),
-    WHO_SUGARS("WHO", "https://www.who.int/news-room/fact-sheets/detail/sugars-and-dental-caries"),
+    WHO_SUGARS("WHO — Sugars and dental caries", "https://www.who.int/news-room/fact-sheets/detail/sugars-and-dental-caries"),
     LUSTIG_2016("Lustig et al., Obesity 2016", "https://doi.org/10.1002/oby.21371"),
     TE_MORENGA_2014("Te Morenga et al., Am J Clin Nutr 2014", "https://doi.org/10.3945/ajcn.113.081521"),
     WISE_2016("Wise et al., Am J Clin Nutr 2016", "https://doi.org/10.3945/ajcn.115.112300"),
@@ -57,8 +57,7 @@ enum class RecoverySource(val label: String, val url: String) {
 
 /**
  * What research describes at a given time after stopping. Stages are general
- * population findings, not predictions for one person, and the app presents them
- * with their source.
+ * population findings with references to the original sources.
  */
 enum class RecoveryStage(
     val category: Category,

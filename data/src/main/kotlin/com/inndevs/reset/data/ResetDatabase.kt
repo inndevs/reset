@@ -134,6 +134,9 @@ internal interface ResetDao {
     @Query("UPDATE trackers SET sortOrder = :sortOrder WHERE id = :id")
     suspend fun updateSortOrder(id: String, sortOrder: Int)
 
+    @Query("DELETE FROM trackers WHERE id = :id")
+    suspend fun deleteTracker(id: String)
+
     @Query("DELETE FROM trackers")
     suspend fun deleteTrackers()
 

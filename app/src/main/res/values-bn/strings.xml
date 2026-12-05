@@ -100,4 +100,6 @@
         <item quantity="one">%d সেকেন্ড</item>
         <item quantity="other">%d সেকেন্ড</item>
     </plurals>
+    <string name="about">অ্যাপ সম্পর্কে</string>
+    <string name="recovery_sources">পুনরুদ্ধারের তথ্যসূত্র</string>
 </resources>

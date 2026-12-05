@@ -8,6 +8,7 @@ struct TrackerDetailView: View {
     @State private var showsEditor = false
     @State private var showsRestart = false
     @State private var showsArchive = false
+    @State private var showsDelete = false
     @State private var showsError = false
 
     private var tracker: Tracker { record.tracker }
@@ -37,6 +38,12 @@ struct TrackerDetailView: View {
             .buttonStyle(.bordered)
             .padding(.top, 4)
             .accessibilityIdentifier("trackerDetail.archive")
+            Button(role: .destructive, action: { showsDelete = true }) {
+                Label("tracker_delete", systemImage: "trash")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .accessibilityIdentifier("trackerDetail.delete")
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -60,6 +67,15 @@ struct TrackerDetailView: View {
                 } catch { showsError = true }
             }
         } message: { Text(L10n.text(archived ? "tracker_restore_help" : "tracker_archive_help")) }
+        .alert("tracker_delete", isPresented: $showsDelete) {
+            Button("delete", role: .destructive) {
+                do {
+                    try store.deleteTracker(record.id)
+                    dismiss()
+                } catch { showsError = true }
+            }
+            Button("cancel", role: .cancel) {}
+        } message: { Text("tracker_delete_help") }
         .dataErrorAlert($showsError)
     }
 
@@ -84,7 +100,8 @@ struct TrackerDetailView: View {
             StreakTimer(seconds: progress.elapsedSeconds, showSeconds: showSeconds)
                 .accessibilityIdentifier("trackerDetail.timer")
             if let active = record.activeSession {
-                Text(L10n.text("tracker_started_at", TrackerFormat.date(active.startedAt)))
+                Text(L10n.text(active.startedAt > now ? "tracker_starts_at" : "tracker_started_at",
+                               TrackerFormat.date(active.startedAt)))
                     .font(.footnote)
                     .foregroundStyle(ResetColor.heroMuted)
             }
@@ -306,9 +323,6 @@ private struct RecoveryCard: View {
             Text(L10n.text("recovery_stage_label", stage.area.label, stage.timeLabel))
                 .font(.caption).foregroundStyle(.secondary)
             Text(stage.detail).font(.subheadline)
-            Link(L10n.text("recovery_source", stage.sourceLabel), destination: stage.sourceURL)
-                .font(.caption)
-                .accessibilityLabel(Text(L10n.text("recovery_source", stage.sourceLabel)))
         }
         .padding(.vertical, 4)
     }

@@ -29,7 +29,6 @@
     <string name="tracker_color_slate">স্লেট ধূসর</string>
     <string name="tracker_editor_time">তারিখ</string>
     <string name="tracker_started">শুরু</string>
-    <string name="tracker_editor_start_error">শুরুর সময় বর্তমান সময়ে বা তার আগে বেছে নিন।</string>
     <string name="tracker_editor_start_history_error">আগের পর্ব শেষ হওয়ার সময় বা তার পরে শুরুর সময় বেছে নিন।</string>
     <string name="tracker_editor_target">লক্ষ্যের তারিখ</string>
     <string name="tracker_editor_set_target">লক্ষ্যের তারিখ যোগ করুন</string>
@@ -133,4 +132,7 @@
     <string name="tracker_unit_seconds">সেকেন্ড</string>
     <string name="tracker_expanded">প্রসারিত</string>
     <string name="tracker_collapsed">সংকুচিত</string>
+    <string name="tracker_delete">ট্র্যাকার মুছুন</string>
+    <string name="tracker_delete_help">এতে ট্র্যাকারটি এবং এর সেশন, মাইলফলক ও জার্নাল এন্ট্রি স্থায়ীভাবে মুছে যাবে।</string>
+    <string name="tracker_starts_at">শুরু হবে %1$s</string>
 </resources>

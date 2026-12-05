@@ -5,7 +5,6 @@
     <string name="recovery_area_brain">Beyin</string>
     <string name="recovery_area_mind">Zihin</string>
     <string name="recovery_all">Tümü</string>
-    <string name="recovery_source">Kaynak · %1$s</string>
     <string name="recovery_disclaimer">Yayımlanmış araştırmalardan genel bulgular. Herkesin süreci farklı ilerler. Bu, tıbbi tavsiye değildir.</string>
     <string name="show_all">Tümünü göster</string>
     <string name="show_less">Daha az göster</string>

@@ -114,6 +114,32 @@ struct TrackerStoreTests {
         #expect(record.statistics(now: later).totalSeconds == 129_600)
         #expect(record.statistics(now: later).resetCount == 1)
     }
+
+    @Test @MainActor func scheduledStartPersistsAndDeletingTheTrackerRemovesItsRecords() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("trackers.json")
+        let store = TrackerStore(fileURL: url)
+        let now = try BackupDate.parse("2026-10-24T05:30:00Z")
+        var draft = TrackerDraft(
+            name: "Scheduled", category: .custom, icon: "spark", color: "#886EFA",
+            startedAt: now.addingTimeInterval(86_400)
+        )
+        let id = try store.create(draft, now: now)
+        let otherID = try store.create(draft, now: now)
+        draft.startedAt = draft.startedAt.addingTimeInterval(3_600)
+        try store.update(id, draft: draft, now: now)
+        try store.addJournalEntry(trackerID: id, content: "Planning note", now: now)
+
+        let reloaded = TrackerStore(fileURL: url)
+        let record = try #require(reloaded.records.first { $0.id == id })
+        #expect(record.activeSession?.startedAt == draft.startedAt)
+        #expect(record.progress(now: now).elapsedSeconds == 0)
+        #expect(record.progress(now: draft.startedAt.addingTimeInterval(60)).elapsedSeconds == 60)
+
+        try reloaded.deleteTracker(id)
+        #expect(TrackerStore(fileURL: url).records.map(\.id) == [otherID])
+    }
 }
 
 private final class BackupFixtureBundle {}

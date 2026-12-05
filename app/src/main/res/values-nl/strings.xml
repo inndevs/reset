@@ -100,4 +100,6 @@
         <item quantity="one">%d seconde</item>
         <item quantity="other">%d seconden</item>
     </plurals>
+    <string name="about">Over RESET</string>
+    <string name="recovery_sources">Bronnen over herstel</string>
 </resources>

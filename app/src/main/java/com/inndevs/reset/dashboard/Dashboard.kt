@@ -114,7 +114,9 @@ fun Dashboard(
 
     val nextUp = records.mapNotNull { record ->
         val progress = progressById.getValue(record.tracker.id)
-        progress.nextMilestone?.let { NextUp(record, it, it.durationSeconds - progress.elapsedSeconds, progress.milestoneFraction) }
+        progress.nextMilestone?.let {
+            NextUp(record, it, progress.remainingSeconds(it.durationSeconds), progress.milestoneFraction)
+        }
     }.minByOrNull { it.remainingSeconds }
 
     fun move(id: UUID, index: Int) {

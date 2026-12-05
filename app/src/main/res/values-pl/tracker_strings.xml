@@ -29,7 +29,6 @@
     <string name="tracker_color_slate">Łupkowy</string>
     <string name="tracker_editor_time">Daty</string>
     <string name="tracker_started">Początek</string>
-    <string name="tracker_editor_start_error">Wybierz chwilę rozpoczęcia, która już nastąpiła.</string>
     <string name="tracker_editor_start_history_error">Wybierz początek nie wcześniejszy niż koniec poprzedniego okresu.</string>
     <string name="tracker_editor_target">Data docelowa</string>
     <string name="tracker_editor_set_target">Dodaj datę docelową</string>
@@ -143,4 +142,7 @@
     <string name="tracker_unit_seconds">Sekundy</string>
     <string name="tracker_expanded">Rozwinięte</string>
     <string name="tracker_collapsed">Zwinięte</string>
+    <string name="tracker_delete">Usuń tracker</string>
+    <string name="tracker_delete_help">Tracker wraz z sesjami, kamieniami milowymi i wpisami w dzienniku zostanie trwale usunięty.</string>
+    <string name="tracker_starts_at">Rozpocznie się %1$s</string>
 </resources>

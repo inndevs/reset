@@ -5,7 +5,6 @@
     <string name="recovery_area_brain">Cervello</string>
     <string name="recovery_area_mind">Mente</string>
     <string name="recovery_all">Tutto</string>
-    <string name="recovery_source">Fonte · %1$s</string>
     <string name="recovery_disclaimer">Risultati generali tratti da ricerche pubblicate. I tempi variano da persona a persona. Non è un parere medico.</string>
     <string name="show_all">Mostra tutto</string>
     <string name="show_less">Mostra meno</string>

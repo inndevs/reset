@@ -5,7 +5,6 @@
     <string name="recovery_area_brain">Gehirn</string>
     <string name="recovery_area_mind">Psyche</string>
     <string name="recovery_all">Alle</string>
-    <string name="recovery_source">Quelle · %1$s</string>
     <string name="recovery_disclaimer">Allgemeine Erkenntnisse aus veröffentlichter Forschung. Der zeitliche Verlauf ist bei jedem Menschen anders. Dies ist keine medizinische Beratung.</string>
     <string name="show_all">Alle anzeigen</string>
     <string name="show_less">Weniger anzeigen</string>

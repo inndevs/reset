@@ -5,7 +5,6 @@
     <string name="recovery_area_brain">মস্তিষ্ক</string>
     <string name="recovery_area_mind">মন</string>
     <string name="recovery_all">সব</string>
-    <string name="recovery_source">সূত্র · %1$s</string>
     <string name="recovery_disclaimer">প্রকাশিত গবেষণার সাধারণ ফলাফল। প্রত্যেকের সময়রেখা আলাদা। এটি চিকিৎসা পরামর্শ নয়।</string>
     <string name="show_all">সব দেখান</string>
     <string name="show_less">কম দেখান</string>

@@ -5,7 +5,6 @@
     <string name="recovery_area_brain">大脑</string>
     <string name="recovery_area_mind">心理</string>
     <string name="recovery_all">全部</string>
-    <string name="recovery_source">来源 · %1$s</string>
     <string name="recovery_disclaimer">内容为已发表研究的一般性发现。每个人的时间进程各不相同。这不是医疗建议。</string>
     <string name="show_all">显示全部</string>
     <string name="show_less">收起</string>

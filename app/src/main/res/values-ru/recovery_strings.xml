@@ -5,7 +5,6 @@
     <string name="recovery_area_brain">Мозг</string>
     <string name="recovery_area_mind">Психика</string>
     <string name="recovery_all">Все</string>
-    <string name="recovery_source">Источник · %1$s</string>
     <string name="recovery_disclaimer">Общие данные из опубликованных исследований. У каждого человека свои сроки. Это не медицинская рекомендация.</string>
     <string name="show_all">Показать все</string>
     <string name="show_less">Показать меньше</string>

@@ -94,4 +94,6 @@
     <plurals name="time_seconds">
         <item quantity="other">%d detik</item>
     </plurals>
+    <string name="about">Tentang</string>
+    <string name="recovery_sources">Sumber pemulihan</string>
 </resources>

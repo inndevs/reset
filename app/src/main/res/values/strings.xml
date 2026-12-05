@@ -102,4 +102,6 @@
         <item quantity="one">%d second</item>
         <item quantity="other">%d seconds</item>
     </plurals>
+    <string name="about">About</string>
+    <string name="recovery_sources">Recovery sources</string>
 </resources>

@@ -5,7 +5,6 @@
     <string name="recovery_area_brain">สมอง</string>
     <string name="recovery_area_mind">จิตใจ</string>
     <string name="recovery_all">ทั้งหมด</string>
-    <string name="recovery_source">แหล่งข้อมูล · %1$s</string>
     <string name="recovery_disclaimer">ข้อค้นพบทั่วไปจากงานวิจัยที่ตีพิมพ์แล้ว ช่วงเวลาของแต่ละคนแตกต่างกัน ข้อมูลนี้ไม่ใช่คำแนะนำทางการแพทย์</string>
     <string name="show_all">แสดงทั้งหมด</string>
     <string name="show_less">แสดงน้อยลง</string>

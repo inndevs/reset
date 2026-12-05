@@ -80,6 +80,7 @@ fun TrackerDetail(
     onEdit: () -> Unit,
     onReset: (Instant, String?) -> Unit,
     onArchive: () -> Unit,
+    onDelete: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     showSeconds: Boolean = true,
@@ -92,6 +93,7 @@ fun TrackerDetail(
     val locale = appLocale()
     var restartOpen by rememberSaveable(tracker.id.toString()) { mutableStateOf(false) }
     var archiveOpen by rememberSaveable(tracker.id.toString()) { mutableStateOf(false) }
+    var deleteOpen by rememberSaveable(tracker.id.toString()) { mutableStateOf(false) }
 
     val milestones = remember(details.milestones) { details.milestones.sortedBy { it.durationSeconds } }
     val history = remember(details.sessions) {
@@ -147,7 +149,10 @@ fun TrackerDetail(
                         TrackerTimer(progress.elapsedSeconds, showSeconds)
                         active?.let {
                             Text(
-                                stringResource(R.string.tracker_started_at, formattedTrackerDate(it.startedAt)),
+                                stringResource(
+                                    if (it.startedAt > now) R.string.tracker_starts_at else R.string.tracker_started_at,
+                                    formattedTrackerDate(it.startedAt),
+                                ),
                                 color = HeroMuted,
                                 style = MaterialTheme.typography.bodySmall,
                             )
@@ -169,7 +174,7 @@ fun TrackerDetail(
                 item(key = "withdrawal") { AlcoholWithdrawalNotice() }
             }
             if (active != null && recoveryStages(tracker.category).isNotEmpty()) {
-                item(key = "recovery") { RecoveryCard(tracker.category, progress.elapsedSeconds) }
+                item(key = "recovery") { RecoveryCard(tracker.category, progress) }
             }
             item(key = "milestones") {
                 MilestoneCard(milestones, progress, active?.startedAt, accent)
@@ -233,6 +238,9 @@ fun TrackerDetail(
                     ) {
                         Text(stringResource(if (tracker.archivedAt == null) R.string.tracker_archive else R.string.tracker_restore))
                     }
+                    TextButton(onClick = { deleteOpen = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.tracker_delete), color = MaterialTheme.colorScheme.error)
+                    }
                 }
             }
         }
@@ -262,6 +270,22 @@ fun TrackerDetail(
             },
             dismissButton = {
                 TextButton(onClick = { archiveOpen = false }) { Text(stringResource(R.string.tracker_editor_cancel)) }
+            },
+        )
+    }
+    if (deleteOpen) {
+        AlertDialog(
+            onDismissRequest = { deleteOpen = false },
+            title = { Text(stringResource(R.string.tracker_delete)) },
+            text = { Text(stringResource(R.string.tracker_delete_help)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    deleteOpen = false
+                    onDelete()
+                }) { Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteOpen = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -352,7 +376,7 @@ private fun ProgressSummary(
             annotation = stringResource(
                 R.string.recovery_stage_label,
                 milestoneLabel(milestone),
-                timeLeft(milestone.durationSeconds - progress.elapsedSeconds),
+                timeLeft(progress.remainingSeconds(milestone.durationSeconds)),
             ),
             fraction = progress.milestoneFraction,
         )

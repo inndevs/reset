@@ -5,7 +5,6 @@
     <string name="recovery_area_brain">Brein</string>
     <string name="recovery_area_mind">Geest</string>
     <string name="recovery_all">Alles</string>
-    <string name="recovery_source">Bron · %1$s</string>
     <string name="recovery_disclaimer">Algemene bevindingen uit gepubliceerd onderzoek. Het verloop in de tijd is voor iedereen anders. Dit is geen medisch advies.</string>
     <string name="show_all">Alles tonen</string>
     <string name="show_less">Minder tonen</string>

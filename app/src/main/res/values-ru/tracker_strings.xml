@@ -29,7 +29,6 @@
     <string name="tracker_color_slate">Сланцевый</string>
     <string name="tracker_editor_time">Даты</string>
     <string name="tracker_started">Начало</string>
-    <string name="tracker_editor_start_error">Выберите время начала не позже текущего.</string>
     <string name="tracker_editor_start_history_error">Выберите время начала не раньше окончания предыдущего периода.</string>
     <string name="tracker_editor_target">Дата цели</string>
     <string name="tracker_editor_set_target">Добавить дату цели</string>
@@ -143,4 +142,7 @@
     <string name="tracker_unit_seconds">Секунды</string>
     <string name="tracker_expanded">Развёрнуто</string>
     <string name="tracker_collapsed">Свёрнуто</string>
+    <string name="tracker_delete">Удалить трекер</string>
+    <string name="tracker_delete_help">Трекер будет удалён навсегда вместе с его сессиями, этапами и записями в дневнике.</string>
+    <string name="tracker_starts_at">Начнётся %1$s</string>
 </resources>

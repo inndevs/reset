@@ -5,7 +5,6 @@
     <string name="recovery_area_brain">Não bộ</string>
     <string name="recovery_area_mind">Tinh thần</string>
     <string name="recovery_all">Tất cả</string>
-    <string name="recovery_source">Nguồn · %1$s</string>
     <string name="recovery_disclaimer">Các phát hiện chung từ những nghiên cứu đã công bố. Tiến trình của mỗi người mỗi khác. Đây không phải là lời khuyên y tế.</string>
     <string name="show_all">Hiện tất cả</string>
     <string name="show_less">Thu gọn</string>

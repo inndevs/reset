@@ -95,4 +95,6 @@
     <plurals name="time_seconds">
         <item quantity="other">%d秒</item>
     </plurals>
+    <string name="about">このアプリについて</string>
+    <string name="recovery_sources">回復に関する出典</string>
 </resources>

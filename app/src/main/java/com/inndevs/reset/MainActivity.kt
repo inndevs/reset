@@ -73,6 +73,7 @@ import androidx.navigation.compose.rememberNavController
 import com.inndevs.reset.dashboard.Dashboard
 import com.inndevs.reset.insights.StatisticsScreen
 import com.inndevs.reset.insights.TimelineScreen
+import com.inndevs.reset.settings.AboutScreen
 import com.inndevs.reset.settings.SettingsScreen
 import com.inndevs.reset.tracker.TrackerDetail
 import com.inndevs.reset.tracker.TrackerEditor
@@ -268,11 +269,13 @@ private fun ResetApp(
                     onSeconds = model::setSeconds,
                     onEstimates = model::setEstimates,
                     onOpen = ::open,
+                    onAbout = { nav.navigate("about") { launchSingleTop = true } },
                     onExport = model::backup,
                     onImport = model::restore,
                     onDelete = { model.deleteLocalData() },
                 )
             }
+            composable("about") { AboutScreen(onBack = { nav.popBackStack() }) }
             composable("new") {
                 TrackerEditor(
                     existing = null,
@@ -298,6 +301,7 @@ private fun ResetApp(
                             model.change(onComplete = { nav.popBackStack() }) { setArchived(selected.tracker.id, archived) }
                         },
                         onBack = { nav.popBackStack() },
+                        onDelete = { model.change { deleteTracker(selected.tracker.id) } },
                         showSeconds = preferences.seconds,
                     )
                 }

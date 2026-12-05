@@ -124,4 +124,6 @@
         <item quantity="many">%d ثانيةً</item>
         <item quantity="other">%d ثانية</item>
     </plurals>
+    <string name="about">حول التطبيق</string>
+    <string name="recovery_sources">مصادر التعافي</string>
 </resources>

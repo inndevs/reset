@@ -30,7 +30,6 @@
     <string name="tracker_color_slate">スレート</string>
     <string name="tracker_editor_time">日時</string>
     <string name="tracker_started">開始</string>
-    <string name="tracker_editor_start_error">現在より後の日時は選べません。</string>
     <string name="tracker_editor_start_history_error">前の期間の終了以降の日時を選んでください。</string>
     <string name="tracker_editor_target">目標日</string>
     <string name="tracker_editor_set_target">目標日を追加</string>
@@ -129,4 +128,7 @@
     <string name="tracker_unit_seconds">秒</string>
     <string name="tracker_expanded">展開済み</string>
     <string name="tracker_collapsed">折りたたみ済み</string>
+    <string name="tracker_delete">トラッカーを削除</string>
+    <string name="tracker_delete_help">トラッカーとそのセッション、マイルストーン、日記の記録が完全に削除されます。</string>
+    <string name="tracker_starts_at">%1$s に開始</string>
 </resources>

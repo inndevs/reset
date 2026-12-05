@@ -5,7 +5,6 @@
     <string name="recovery_area_brain">Brain</string>
     <string name="recovery_area_mind">Mind</string>
     <string name="recovery_all">All</string>
-    <string name="recovery_source">Source · %1$s</string>
     <string name="recovery_disclaimer">General findings from published research. Everyone’s timeline is different. This is not medical advice.</string>
     <string name="recovery_stage_label" translatable="false">%1$s · %2$s</string>
     <string name="reached_of_total" translatable="false">%1$d / %2$d</string>

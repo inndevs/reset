@@ -56,7 +56,7 @@ final class TrackerStore: ObservableObject {
 
     @discardableResult
     func create(_ draft: TrackerDraft, now: Date = .now) throws -> UUID {
-        let draft = try validatedDraft(draft, now: now)
+        let draft = try validatedDraft(draft)
         if let target = draft.targetAt, target <= draft.startedAt { throw TrackerStoreError.invalidInput }
 
         var updated = records
@@ -79,7 +79,7 @@ final class TrackerStore: ObservableObject {
     }
 
     func update(_ id: UUID, draft: TrackerDraft, now: Date = .now) throws {
-        let draft = try validatedDraft(draft, now: now)
+        let draft = try validatedDraft(draft)
         try updateRecord(id) { record in
             if let target = draft.targetAt, target <= draft.startedAt, target != record.tracker.targetAt {
                 throw TrackerStoreError.invalidInput
@@ -118,6 +118,13 @@ final class TrackerStore: ObservableObject {
             } else {
                 record.tracker.archivedAt = nil
             }
+        }
+    }
+
+    func deleteTracker(_ id: UUID) throws {
+        try requireLoaded()
+        if records.contains(where: { $0.id == id }) {
+            try save(records.filter { $0.id != id })
         }
     }
 
@@ -225,7 +232,7 @@ final class TrackerStore: ObservableObject {
         if updated != records { try save(updated) }
     }
 
-    private func validatedDraft(_ draft: TrackerDraft, now: Date) throws -> TrackerDraft {
+    private func validatedDraft(_ draft: TrackerDraft) throws -> TrackerDraft {
         var normalized = draft
         normalized.name = draft.name.trackerTrimmed
         normalized.icon = draft.icon.trackerTrimmed
@@ -234,7 +241,7 @@ final class TrackerStore: ObservableObject {
         normalized.targetAt = try draft.targetAt.map(BackupDate.atStoragePrecision)
         normalized.consumptionUnit = draft.consumptionUnit?.nonemptyTrackerTrimmed
         normalized.currency = draft.currency?.nonemptyTrackerTrimmed?.uppercased()
-        guard normalized.startedAt <= now, TrackerValidation.validMilestones(draft.milestones) else {
+        guard TrackerValidation.validMilestones(draft.milestones) else {
             throw TrackerStoreError.invalidInput
         }
         return normalized

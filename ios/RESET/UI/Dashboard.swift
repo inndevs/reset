@@ -43,8 +43,10 @@ struct DashboardView: View {
     private func dashboard(at now: Date) -> some View {
         let rows = store.activeRecords.map { (record: $0, progress: $0.progress(now: now)) }
         let nearest = rows.compactMap { row -> (TrackerRecord, Milestone, Int64, Double)? in
-            guard let next = row.progress.nextMilestone, row.record.activeSession != nil else { return nil }
-            return (row.record, next, next.durationSeconds - row.progress.elapsedSeconds, row.progress.milestoneFraction)
+            guard let next = row.progress.nextMilestone, let start = row.record.activeSession?.startedAt else { return nil }
+            let due = start.addingTimeInterval(Double(next.durationSeconds))
+            let remaining = Int64(due.timeIntervalSince(now).rounded(.up))
+            return (row.record, next, remaining, row.progress.milestoneFraction)
         }.min { $0.2 < $1.2 }
 
         return LazyVStack(alignment: .leading, spacing: 14) {

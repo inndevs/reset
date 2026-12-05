@@ -112,4 +112,6 @@
         <item quantity="many">%d sekund</item>
         <item quantity="other">%d sekundy</item>
     </plurals>
+    <string name="about">O aplikacji</string>
+    <string name="recovery_sources">Źródła dotyczące regeneracji</string>
 </resources>

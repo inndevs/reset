@@ -30,7 +30,6 @@
     <string name="tracker_color_slate">Xám xanh</string>
     <string name="tracker_editor_time">Ngày giờ</string>
     <string name="tracker_started">Bắt đầu</string>
-    <string name="tracker_editor_start_error">Chọn thời điểm bắt đầu không muộn hơn hiện tại.</string>
     <string name="tracker_editor_start_history_error">Chọn thời điểm bắt đầu từ khi đợt trước kết thúc trở đi.</string>
     <string name="tracker_editor_target">Ngày mục tiêu</string>
     <string name="tracker_editor_set_target">Thêm ngày mục tiêu</string>
@@ -129,4 +128,7 @@
     <string name="tracker_unit_seconds">Giây</string>
     <string name="tracker_expanded">Đã mở rộng</string>
     <string name="tracker_collapsed">Đã thu gọn</string>
+    <string name="tracker_delete">Xóa trình theo dõi</string>
+    <string name="tracker_delete_help">Thao tác này sẽ xóa vĩnh viễn trình theo dõi cùng các phiên, cột mốc và mục nhật ký.</string>
+    <string name="tracker_starts_at">Bắt đầu vào %1$s</string>
 </resources>

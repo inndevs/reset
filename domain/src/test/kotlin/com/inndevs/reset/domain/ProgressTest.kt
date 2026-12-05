@@ -34,6 +34,10 @@ class ProgressTest {
         val second = Milestone(UUID.randomUUID(), tracker.id, 7_200, "")
         val snapshot = TrackerRecord(tracker, listOf(session(start)), listOf(second, first))
 
+        val scheduled = snapshot.progress(start.minusSeconds(7_200))
+        assertEquals(0L, scheduled.elapsedSeconds)
+        assertEquals(10_800L, scheduled.remainingSeconds(first.durationSeconds))
+
         val atBoundary = snapshot.progress(start.plusSeconds(3_600))
         assertEquals(second, atBoundary.nextMilestone)
         assertEquals(0f, atBoundary.milestoneFraction, 0f)

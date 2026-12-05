@@ -30,7 +30,6 @@
     <string name="tracker_color_slate">청회색</string>
     <string name="tracker_editor_time">날짜 및 시간</string>
     <string name="tracker_started">시작</string>
-    <string name="tracker_editor_start_error">현재 또는 이전의 시작 시간을 선택하세요.</string>
     <string name="tracker_editor_start_history_error">이전 기간이 끝난 시점 또는 그 이후를 시작 시간으로 선택하세요.</string>
     <string name="tracker_editor_target">목표 날짜</string>
     <string name="tracker_editor_set_target">목표 날짜 추가</string>
@@ -129,4 +128,7 @@
     <string name="tracker_unit_seconds">초</string>
     <string name="tracker_expanded">펼쳐짐</string>
     <string name="tracker_collapsed">접힘</string>
+    <string name="tracker_delete">트래커 삭제</string>
+    <string name="tracker_delete_help">트래커와 해당 세션, 이정표 및 일지 항목이 영구적으로 삭제됩니다.</string>
+    <string name="tracker_starts_at">%1$s에 시작</string>
 </resources>

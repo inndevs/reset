@@ -4,7 +4,6 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,12 +42,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.inndevs.reset.R
@@ -215,7 +211,7 @@ internal fun MilestoneCard(
                     )
                     Text(
                         when {
-                            state == RailState.NEXT -> timeLeft(milestone.durationSeconds - progress.elapsedSeconds)
+                            state == RailState.NEXT -> timeLeft(progress.remainingSeconds(milestone.durationSeconds))
                             date != null -> localDate(date)
                             else -> stringResource(R.string.tracker_milestone_upcoming)
                         },
@@ -232,13 +228,14 @@ internal fun MilestoneCard(
 
 /** What published research describes for body, brain and mind at each point after stopping. */
 @Composable
-internal fun RecoveryCard(category: Category, elapsedSeconds: Long) {
-    val progress = recoveryProgress(category, elapsedSeconds)
-    if (progress.stages.isEmpty()) return
+internal fun RecoveryCard(category: Category, progress: TrackerProgress) {
+    val elapsedSeconds = progress.elapsedSeconds
+    val recovery = recoveryProgress(category, elapsedSeconds)
+    if (recovery.stages.isEmpty()) return
     var filter by rememberSaveable(category) { mutableStateOf<RecoveryArea?>(null) }
     var expanded by rememberSaveable(category) { mutableStateOf(false) }
-    val areas = remember(category) { RecoveryArea.entries.filter { area -> progress.stages.any { it.area == area } } }
-    val stages = filter?.let { area -> progress.stages.filter { it.area == area } } ?: progress.stages
+    val areas = remember(category) { RecoveryArea.entries.filter { area -> recovery.stages.any { it.area == area } } }
+    val stages = filter?.let { area -> recovery.stages.filter { it.area == area } } ?: recovery.stages
     val reached = stages.count { it.afterSeconds <= elapsedSeconds }
     val visible = if (expanded) stages else stages.aroundNext(reached)
     RailCard(
@@ -267,7 +264,7 @@ internal fun RecoveryCard(category: Category, elapsedSeconds: Long) {
                 index == 0 || visible[index - 1].afterSeconds <= elapsedSeconds -> RailState.NEXT
                 else -> RailState.UPCOMING
             }
-            StageRow(stage, state, elapsedSeconds, stages.getOrNull(reached - 1), last = index == visible.lastIndex)
+            StageRow(stage, state, progress, stages.getOrNull(reached - 1), last = index == visible.lastIndex)
         }
         if (stages.size > COLLAPSED_ROWS) RailToggle(expanded) { expanded = !expanded }
         Text(
@@ -280,10 +277,9 @@ internal fun RecoveryCard(category: Category, elapsedSeconds: Long) {
 }
 
 @Composable
-private fun StageRow(stage: RecoveryStage, state: RailState, elapsedSeconds: Long, previous: RecoveryStage?, last: Boolean) {
+private fun StageRow(stage: RecoveryStage, state: RailState, progress: TrackerProgress, previous: RecoveryStage?, last: Boolean) {
     val color = areaColor(stage.area)
     val scheme = MaterialTheme.colorScheme
-    val uriHandler = LocalUriHandler.current
     RailRow(state, color, last, areaSymbol(stage.area)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -294,7 +290,7 @@ private fun StageRow(stage: RecoveryStage, state: RailState, elapsedSeconds: Lon
             )
             if (state == RailState.NEXT) {
                 Text(
-                    timeLeft(stage.afterSeconds - elapsedSeconds),
+                    timeLeft(progress.remainingSeconds(stage.afterSeconds)),
                     color = scheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelMedium,
                 )
@@ -312,18 +308,9 @@ private fun StageRow(stage: RecoveryStage, state: RailState, elapsedSeconds: Lon
             style = MaterialTheme.typography.bodySmall,
             color = scheme.onSurfaceVariant,
         )
-        // The citation stays one tap away without competing with the finding itself.
-        Text(
-            stringResource(R.string.recovery_source, stage.source.label),
-            Modifier.clip(MaterialTheme.shapes.small)
-                .clickable(role = Role.Button) { runCatching { uriHandler.openUri(stage.source.url) } }
-                .padding(vertical = 4.dp),
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Normal),
-            color = scheme.outline,
-        )
         if (state == RailState.NEXT) {
             val from = previous?.afterSeconds ?: 0L
-            val fraction = (elapsedSeconds - from).toFloat() / (stage.afterSeconds - from).coerceAtLeast(1)
+            val fraction = (progress.elapsedSeconds - from).toFloat() / (stage.afterSeconds - from).coerceAtLeast(1)
             RailProgress(fraction, color)
         }
     }

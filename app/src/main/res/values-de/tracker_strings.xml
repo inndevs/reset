@@ -29,7 +29,6 @@
     <string name="tracker_color_slate">Schiefer</string>
     <string name="tracker_editor_time">Zeitraum</string>
     <string name="tracker_started">Beginn</string>
-    <string name="tracker_editor_start_error">Der Startzeitpunkt muss jetzt oder in der Vergangenheit liegen.</string>
     <string name="tracker_editor_start_history_error">Wähle einen Startzeitpunkt ab dem Ende der vorherigen Phase.</string>
     <string name="tracker_editor_target">Zieldatum</string>
     <string name="tracker_editor_set_target">Zieldatum hinzufügen</string>
@@ -133,4 +132,7 @@
     <string name="tracker_unit_seconds">Sekunden</string>
     <string name="tracker_expanded">Ausgeklappt</string>
     <string name="tracker_collapsed">Eingeklappt</string>
+    <string name="tracker_delete">Tracker löschen</string>
+    <string name="tracker_delete_help">Der Tracker wird mitsamt seinen Zeiträumen, Meilensteinen und Tagebucheinträgen dauerhaft gelöscht.</string>
+    <string name="tracker_starts_at">Beginnt am %1$s</string>
 </resources>

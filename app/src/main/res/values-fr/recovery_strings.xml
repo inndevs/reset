@@ -5,7 +5,6 @@
     <string name="recovery_area_brain">Cerveau</string>
     <string name="recovery_area_mind">Esprit</string>
     <string name="recovery_all">Tout</string>
-    <string name="recovery_source">Source · %1$s</string>
     <string name="recovery_disclaimer">Résultats généraux issus de recherches publiées. Le rythme varie d’une personne à l’autre. Ceci n’est pas un avis médical.</string>
     <string name="show_all">Tout afficher</string>
     <string name="show_less">Afficher moins</string>

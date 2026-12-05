@@ -5,7 +5,6 @@
     <string name="recovery_area_brain">मस्तिष्क</string>
     <string name="recovery_area_mind">मन</string>
     <string name="recovery_all">सभी</string>
-    <string name="recovery_source">स्रोत · %1$s</string>
     <string name="recovery_disclaimer">प्रकाशित शोध के सामान्य निष्कर्ष। हर व्यक्ति की समयरेखा अलग होती है। यह चिकित्सकीय सलाह नहीं है।</string>
     <string name="show_all">सभी दिखाएँ</string>
     <string name="show_less">कम दिखाएँ</string>

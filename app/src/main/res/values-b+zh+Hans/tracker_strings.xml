@@ -30,7 +30,6 @@
     <string name="tracker_color_slate">石板灰</string>
     <string name="tracker_editor_time">日期和时间</string>
     <string name="tracker_started">开始</string>
-    <string name="tracker_editor_start_error">请选择当前或更早的时间作为起点。</string>
     <string name="tracker_editor_start_history_error">请选择上一段记录结束时或之后的开始时间。</string>
     <string name="tracker_editor_target">目标日期</string>
     <string name="tracker_editor_set_target">添加目标日期</string>
@@ -129,4 +128,7 @@
     <string name="tracker_unit_seconds">秒</string>
     <string name="tracker_expanded">已展开</string>
     <string name="tracker_collapsed">已收起</string>
+    <string name="tracker_delete">删除追踪器</string>
+    <string name="tracker_delete_help">这将永久删除此追踪器及其会话、里程碑和日记条目。</string>
+    <string name="tracker_starts_at">将于 %1$s 开始</string>
 </resources>

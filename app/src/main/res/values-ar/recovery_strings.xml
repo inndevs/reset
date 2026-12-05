@@ -5,7 +5,6 @@
     <string name="recovery_area_brain">الدماغ</string>
     <string name="recovery_area_mind">النفس</string>
     <string name="recovery_all">الكل</string>
-    <string name="recovery_source">المصدر · %1$s</string>
     <string name="recovery_disclaimer">نتائج عامة من أبحاث منشورة. يختلف المسار الزمني من شخص لآخر. هذه ليست مشورة طبية.</string>
     <string name="show_all">عرض الكل</string>
     <string name="show_less">عرض أقل</string>

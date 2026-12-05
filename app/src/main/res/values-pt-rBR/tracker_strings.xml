@@ -30,7 +30,6 @@
     <string name="tracker_color_slate">Ardósia</string>
     <string name="tracker_editor_time">Datas</string>
     <string name="tracker_started">Início</string>
-    <string name="tracker_editor_start_error">Escolha uma data e hora de início que não estejam no futuro.</string>
     <string name="tracker_editor_start_history_error">Escolha um início igual ou posterior ao fim do período anterior.</string>
     <string name="tracker_editor_target">Data da meta</string>
     <string name="tracker_editor_set_target">Adicionar data da meta</string>
@@ -139,4 +138,7 @@
     <string name="tracker_unit_seconds">Segundos</string>
     <string name="tracker_expanded">Expandido</string>
     <string name="tracker_collapsed">Recolhido</string>
+    <string name="tracker_delete">Excluir acompanhamento</string>
+    <string name="tracker_delete_help">Isso exclui permanentemente o acompanhamento, incluindo suas sessões, marcos e registros do diário.</string>
+    <string name="tracker_starts_at">Começa em %1$s</string>
 </resources>

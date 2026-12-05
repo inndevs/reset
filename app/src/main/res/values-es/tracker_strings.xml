@@ -30,7 +30,6 @@
     <string name="tracker_color_slate">Pizarra</string>
     <string name="tracker_editor_time">Fechas</string>
     <string name="tracker_started">Inicio</string>
-    <string name="tracker_editor_start_error">Elige una fecha y hora de inicio que no sean futuras.</string>
     <string name="tracker_editor_start_history_error">Elige un inicio que coincida con el final del período anterior o sea posterior.</string>
     <string name="tracker_editor_target">Fecha del objetivo</string>
     <string name="tracker_editor_set_target">Añadir fecha del objetivo</string>
@@ -139,4 +138,7 @@
     <string name="tracker_unit_seconds">Segundos</string>
     <string name="tracker_expanded">Expandido</string>
     <string name="tracker_collapsed">Contraído</string>
+    <string name="tracker_delete">Eliminar seguimiento</string>
+    <string name="tracker_delete_help">Esto elimina de forma permanente el seguimiento, sus sesiones, sus hitos y las entradas de su diario.</string>
+    <string name="tracker_starts_at">Empieza el %1$s</string>
 </resources>

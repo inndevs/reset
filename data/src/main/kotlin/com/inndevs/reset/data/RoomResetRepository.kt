@@ -32,7 +32,6 @@ class RoomResetRepository(private val database: ResetDatabase) : ResetRepository
     override suspend fun create(draft: TrackerDraft, now: Instant): UUID {
         val id = UUID.randomUUID()
         val start = draft.startedAt.toStoragePrecision()
-        require(start <= now)
         draft.targetAt?.let { require(it.toStoragePrecision() > start) }
         draft.milestones.validateMilestones()
 
@@ -50,7 +49,6 @@ class RoomResetRepository(private val database: ResetDatabase) : ResetRepository
 
     override suspend fun update(id: UUID, draft: TrackerDraft, now: Instant) {
         val start = draft.startedAt.toStoragePrecision()
-        require(start <= now)
         draft.milestones.validateMilestones()
 
         database.withTransaction {
@@ -100,6 +98,10 @@ class RoomResetRepository(private val database: ResetDatabase) : ResetRepository
             }
             if (tracker.archivedAt != archivedAt) dao.updateTracker(tracker.copy(archivedAt = archivedAt).toEntity())
         }
+    }
+
+    override suspend fun deleteTracker(id: UUID) {
+        dao.deleteTracker(id.toString())
     }
 
     override suspend fun reorder(activeIds: List<UUID>) {

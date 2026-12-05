@@ -12,7 +12,7 @@ struct RecoveryAndWidgetTests {
             return stages
         }
         #expect(Set(stages.map(\.id)).count == stages.count)
-        #expect(stages.allSatisfy { $0.sourceURL.scheme == "https" && !$0.sourceLabel.isEmpty })
+        #expect(stages.allSatisfy { $0.citation.url.scheme == "https" && !$0.citation.label.isEmpty })
 
         let supportedLocales = [
             "ar", "bn", "de", "en", "es", "fr", "hi", "id", "it", "ja",

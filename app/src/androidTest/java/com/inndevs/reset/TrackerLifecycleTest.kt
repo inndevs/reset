@@ -35,6 +35,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -121,6 +122,42 @@ class TrackerLifecycleTest {
             waitForText(label(R.string.tracker_restart))
             compose.onNodeWithText("Selected tracker").assertIsDisplayed()
             compose.onNodeWithText("First tracker").assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun scheduledTrackerCanBeDeletedAndSourcesAreInAbout() {
+        hilt.inject()
+        val name = "Scheduled tracker"
+        val now = Instant.now()
+        val id = runBlocking {
+            repository.create(TrackerDraft(
+                name = name,
+                category = Category.CUSTOM,
+                icon = "spark",
+                color = "#886EFA",
+                startedAt = now.plusSeconds(86_400),
+            ), now)
+        }
+        val intent = Intent(context, MainActivity::class.java)
+            .putExtra(WidgetUpdates.EXTRA_TRACKER_ID, id.toString())
+
+        ActivityScenario.launch<MainActivity>(intent).use {
+            waitForText(label(R.string.tracker_restart))
+            compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollToIndex))
+                .performScrollToNode(hasText(label(R.string.tracker_delete)))
+            compose.onNodeWithText(label(R.string.tracker_delete)).performClick()
+            compose.onNode(hasText(label(R.string.delete)) and hasAnyAncestor(isDialog())).performClick()
+
+            waitForText(label(R.string.add_tracker))
+            assertTrue(runBlocking { repository.snapshot().isEmpty() })
+
+            compose.onNodeWithText(label(R.string.tab_settings)).performClick()
+            compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollToIndex))
+                .performScrollToNode(hasText(label(R.string.about)))
+            compose.onNodeWithText(label(R.string.about)).performClick()
+            waitForText(label(R.string.recovery_sources))
+            compose.onNodeWithText("WHO — Tobacco cessation").assertIsDisplayed()
         }
     }
 

@@ -5,7 +5,6 @@
     <string name="recovery_area_brain">脳</string>
     <string name="recovery_area_mind">こころ</string>
     <string name="recovery_all">すべて</string>
-    <string name="recovery_source">出典 · %1$s</string>
     <string name="recovery_disclaimer">公表されている研究に基づく一般的な知見です。経過には個人差があります。医学的な助言ではありません。</string>
     <string name="show_all">すべて表示</string>
     <string name="show_less">表示を減らす</string>

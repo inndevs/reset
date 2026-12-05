@@ -29,7 +29,6 @@
     <string name="tracker_color_slate">Abu-abu batu</string>
     <string name="tracker_editor_time">Tanggal</string>
     <string name="tracker_started">Mulai</string>
-    <string name="tracker_editor_start_error">Pilih waktu mulai sekarang atau sebelumnya.</string>
     <string name="tracker_editor_start_history_error">Pilih waktu mulai pada atau setelah akhir periode sebelumnya.</string>
     <string name="tracker_editor_target">Tanggal target</string>
     <string name="tracker_editor_set_target">Tambah tanggal target</string>
@@ -128,4 +127,7 @@
     <string name="tracker_unit_seconds">Detik</string>
     <string name="tracker_expanded">Diperluas</string>
     <string name="tracker_collapsed">Diciutkan</string>
+    <string name="tracker_delete">Hapus pelacak</string>
+    <string name="tracker_delete_help">Tindakan ini menghapus pelacak beserta sesi, pencapaian, dan entri jurnalnya secara permanen.</string>
+    <string name="tracker_starts_at">Mulai pada %1$s</string>
 </resources>

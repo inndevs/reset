@@ -41,10 +41,10 @@ Android version 0.5.0 introduces `com.inndevs.reset`. Android installs it separa
 
 ## Using RESET
 
-- Add independent trackers for predefined categories or custom habits. Set a start date and time, an optional goal, and your own milestones.
+- Add independent trackers for predefined categories or custom habits. Set a past or future start date and time, an optional goal, and your own milestones.
 - View all active trackers on the dashboard, which shows the milestone that is due next. Press and hold a tracker’s handle to reorder it. Compact view, seconds, and estimates are available in Settings.
-- Open a tracker to see what research describes for body, brain, and mind at each stage after stopping. Every entry names its source in small print and links to it. The stages are general findings, not medical advice.
-- Start a new session from a tracker’s details. The previous session and any note remain in the history. Archived trackers can be restored from Settings.
+- Open a tracker to see what research describes for body, brain, and mind at each stage after stopping. Source links are in Settings → About. The stages are general findings, not medical advice.
+- Start a new session from a tracker’s details. The previous session and any note remain in the history. Archived trackers can be restored from Settings. To permanently remove a tracker and its history, open it and choose **Delete tracker**.
 - Add a compact, progress, or overview widget from the Android launcher and resize it. Each widget fills the space it has. Next to the timer it lists the stages you have reached and, where there is room, the one that comes next. A widget too small to list them all turns through them a page at a time, and a large one adds each stage’s description. The overview gives every tracker its own stages and switches to two columns when that shows more trackers. Widget timers and page turns run in the launcher. RESET refreshes progress at each new day, milestone, and stage.
 - Export or restore a JSON backup in Settings, or download session history as CSV. An import replaces the local tracker data. Exported files may contain sensitive information. Keep them somewhere private.
 

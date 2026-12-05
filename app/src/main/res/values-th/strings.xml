@@ -95,4 +95,6 @@
     <plurals name="time_seconds">
         <item quantity="other">%d วินาที</item>
     </plurals>
+    <string name="about">เกี่ยวกับ</string>
+    <string name="recovery_sources">แหล่งข้อมูลการฟื้นตัว</string>
 </resources>

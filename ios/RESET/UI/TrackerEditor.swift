@@ -99,7 +99,7 @@ struct TrackerEditorView: View {
 
     private var dateSection: some View {
         Section("tracker_editor_time") {
-            DatePicker("tracker_started", selection: $startedAt, in: ...Date.now)
+            DatePicker("tracker_started", selection: $startedAt)
             if let date = targetAt {
                 DatePicker("tracker_editor_target", selection: Binding(get: { targetAt ?? date }, set: { targetAt = $0 }))
                 Button("tracker_editor_remove_target", role: .destructive) { targetAt = nil }
@@ -202,7 +202,6 @@ struct TrackerEditorView: View {
         let timeMinutes = Self.decimal(dailyLostMinutes)
 
         guard !trimmedName.isEmpty, trimmedName.utf16.count <= 100 else { fail("tracker_editor_name_error"); return }
-        guard startedAt <= now else { fail("tracker_editor_start_error"); return }
         if let latest = record?.sessions.compactMap(\.endedAt).max(), startedAt < latest {
             fail("tracker_editor_start_history_error")
             return

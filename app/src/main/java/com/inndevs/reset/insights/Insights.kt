@@ -29,6 +29,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -197,6 +198,7 @@ private fun timeline(records: List<TrackerRecord>, now: Instant): List<TimelineE
     for (record in records) {
         val sessions = record.sessions.sortedBy { it.startedAt }
         sessions.forEachIndexed { index, session ->
+            if (session.startedAt > now) return@forEachIndexed
             add(TimelineEvent(
                 "session/${session.id}", session.startedAt, record,
                 if (index == 0) EventType.START else EventType.RESTART, sessions.getOrNull(index - 1)?.note,
@@ -234,6 +236,9 @@ fun TimelineScreen(
     var selected by rememberSaveable { mutableStateOf("") }
     var showJournal by rememberSaveable { mutableStateOf(false) }
     var pendingDelete by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(records) {
+        if (selected.isNotEmpty() && records.none { it.tracker.id.toString() == selected }) selected = ""
+    }
     val relevant = remember(records, selected) {
         if (selected.isEmpty()) records else records.filter { it.tracker.id.toString() == selected }
     }

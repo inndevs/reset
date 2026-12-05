@@ -29,7 +29,6 @@
     <string name="tracker_color_slate">Сланцевий</string>
     <string name="tracker_editor_time">Дати</string>
     <string name="tracker_started">Початок</string>
-    <string name="tracker_editor_start_error">Виберіть час початку, не пізніший за поточний.</string>
     <string name="tracker_editor_start_history_error">Виберіть час початку не раніше завершення попереднього періоду.</string>
     <string name="tracker_editor_target">Дата мети</string>
     <string name="tracker_editor_set_target">Додати дату мети</string>
@@ -143,4 +142,7 @@
     <string name="tracker_unit_seconds">Секунди</string>
     <string name="tracker_expanded">Розгорнуто</string>
     <string name="tracker_collapsed">Згорнуто</string>
+    <string name="tracker_delete">Видалити трекер</string>
+    <string name="tracker_delete_help">Трекер буде видалено назавжди разом із його сеансами, етапами та записами в щоденнику.</string>
+    <string name="tracker_starts_at">Початок %1$s</string>
 </resources>

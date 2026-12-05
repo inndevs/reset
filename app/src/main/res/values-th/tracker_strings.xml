@@ -30,7 +30,6 @@
     <string name="tracker_color_slate">เทาอมฟ้า</string>
     <string name="tracker_editor_time">วันและเวลา</string>
     <string name="tracker_started">เริ่มต้น</string>
-    <string name="tracker_editor_start_error">เลือกเวลาเริ่มต้นที่ไม่เกินเวลาปัจจุบัน</string>
     <string name="tracker_editor_start_history_error">เลือกเวลาเริ่มต้นตั้งแต่เวลาที่ช่วงก่อนหน้าสิ้นสุดลง</string>
     <string name="tracker_editor_target">วันที่ตั้งเป้าหมาย</string>
     <string name="tracker_editor_set_target">เพิ่มวันที่ตั้งเป้าหมาย</string>
@@ -129,4 +128,7 @@
     <string name="tracker_unit_seconds">วินาที</string>
     <string name="tracker_expanded">ขยายแล้ว</string>
     <string name="tracker_collapsed">ย่อแล้ว</string>
+    <string name="tracker_delete">ลบตัวติดตาม</string>
+    <string name="tracker_delete_help">การดำเนินการนี้จะลบตัวติดตาม พร้อมเซสชัน เป้าหมายย่อย และรายการบันทึกทั้งหมดอย่างถาวร</string>
+    <string name="tracker_starts_at">เริ่มวันที่ %1$s</string>
 </resources>

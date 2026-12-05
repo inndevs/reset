@@ -5,7 +5,6 @@
     <string name="recovery_area_brain">Mózg</string>
     <string name="recovery_area_mind">Psychika</string>
     <string name="recovery_all">Wszystko</string>
-    <string name="recovery_source">Źródło · %1$s</string>
     <string name="recovery_disclaimer">Ogólne ustalenia z opublikowanych badań. U każdego zmiany przebiegają w innym tempie. To nie jest porada medyczna.</string>
     <string name="show_all">Pokaż wszystko</string>
     <string name="show_less">Pokaż mniej</string>

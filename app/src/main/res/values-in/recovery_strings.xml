@@ -5,7 +5,6 @@
     <string name="recovery_area_brain">Otak</string>
     <string name="recovery_area_mind">Pikiran</string>
     <string name="recovery_all">Semua</string>
-    <string name="recovery_source">Sumber · %1$s</string>
     <string name="recovery_disclaimer">Temuan umum dari penelitian yang telah dipublikasikan. Waktu yang dibutuhkan setiap orang berbeda-beda. Ini bukan saran medis.</string>
     <string name="show_all">Tampilkan semua</string>
     <string name="show_less">Tampilkan lebih sedikit</string>

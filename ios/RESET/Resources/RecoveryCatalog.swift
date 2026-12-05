@@ -21,8 +21,6 @@ struct RecoveryStage: Identifiable, Sendable {
 
     var title: String { L10n.text("\(textKey)_title") }
     var detail: String { L10n.text("\(textKey)_text") }
-    var sourceLabel: String { citation.label }
-    var sourceURL: URL { citation.url }
 
     var timeLabel: String {
         let day: Int64 = 86_400
@@ -50,6 +48,11 @@ struct RecoveryProgress: Sendable {
 }
 
 enum RecoveryCatalog {
+    static let sources: [RecoveryCitation] = {
+        var seen = Set<URL>()
+        return recoveryEntries.map(\.citation).filter { seen.insert($0.url).inserted }
+    }()
+
     private static let byCategory = Dictionary(grouping: recoveryEntries, by: \.category)
         .mapValues { $0.sorted { $0.afterSeconds < $1.afterSeconds } }
 

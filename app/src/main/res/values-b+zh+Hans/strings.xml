@@ -95,4 +95,6 @@
     <plurals name="time_seconds">
         <item quantity="other">%d 秒</item>
     </plurals>
+    <string name="about">关于</string>
+    <string name="recovery_sources">恢复资料来源</string>
 </resources>

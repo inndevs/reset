@@ -29,7 +29,6 @@
     <string name="tracker_color_slate">Slate</string>
     <string name="tracker_editor_time">Dates</string>
     <string name="tracker_started">Started</string>
-    <string name="tracker_editor_start_error">Choose a start time at or before now.</string>
     <string name="tracker_editor_start_history_error">Choose a start time at or after the end of the previous period.</string>
     <string name="tracker_editor_target">Goal date</string>
     <string name="tracker_editor_set_target">Add a goal date</string>
@@ -133,4 +132,7 @@
     <string name="tracker_unit_seconds">Seconds</string>
     <string name="tracker_expanded">Expanded</string>
     <string name="tracker_collapsed">Collapsed</string>
+    <string name="tracker_delete">Delete tracker</string>
+    <string name="tracker_delete_help">This permanently deletes the tracker, including its sessions, milestones, and journal entries.</string>
+    <string name="tracker_starts_at">Starts %1$s</string>
 </resources>

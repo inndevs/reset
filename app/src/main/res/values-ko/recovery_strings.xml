@@ -5,7 +5,6 @@
     <string name="recovery_area_brain">뇌</string>
     <string name="recovery_area_mind">마음</string>
     <string name="recovery_all">전체</string>
-    <string name="recovery_source">출처 · %1$s</string>
     <string name="recovery_disclaimer">발표된 연구에서 나온 일반적인 결과예요. 변화가 나타나는 시기는 사람마다 달라요. 의학적 조언이 아니에요.</string>
     <string name="show_all">모두 보기</string>
     <string name="show_less">간략히 보기</string>

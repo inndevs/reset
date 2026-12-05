@@ -2,7 +2,9 @@ package com.inndevs.reset.data
 
 import androidx.test.platform.app.InstrumentationRegistry
 import com.inndevs.reset.domain.Category
+import com.inndevs.reset.domain.MilestoneDraft
 import com.inndevs.reset.domain.TrackerDraft
+import com.inndevs.reset.domain.progress
 import java.io.File
 import java.math.BigDecimal
 import java.time.Duration
@@ -162,6 +164,45 @@ class RoomResetRepositoryTest {
             val dailyLostTime = Duration.ofMinutes(35)
             repo.update(id, draft("Existing habit").copy(dailyLostTime = dailyLostTime), now)
             assertEquals(dailyLostTime, repo.snapshot().single().tracker.dailyLostTime)
+        }
+    }
+
+    @Test
+    fun scheduledStartPersistsAndDeletingTheTrackerCascades() = runBlocking {
+        val scheduledAt = now.plusSeconds(86_400)
+        val editedStart = scheduledAt.plusSeconds(3_600)
+        val ids = withDatabase { db ->
+            val repo = RoomResetRepository(db)
+            val scheduled = draft("Scheduled", scheduledAt).copy(milestones = listOf(MilestoneDraft(3_600, "First hour")))
+            val id = repo.create(scheduled, now)
+            val other = repo.create(draft("Keep"), now)
+            repo.update(id, scheduled.copy(startedAt = editedStart), now)
+            repo.addJournalEntry(id, "Planning note", now)
+            id to other
+        }
+
+        withDatabase { db ->
+            val (id, other) = ids
+            val repo = RoomResetRepository(db)
+            val scheduled = repo.snapshot().first { it.tracker.id == id }
+            assertEquals(editedStart, scheduled.activeSession?.startedAt)
+            assertEquals(0L, scheduled.progress(now).elapsedSeconds)
+            assertEquals(60L, scheduled.progress(editedStart.plusSeconds(60)).elapsedSeconds)
+
+            repo.deleteTracker(id)
+            assertEquals(listOf(other), repo.snapshot().map { it.tracker.id })
+            for (table in listOf("sessions", "milestones", "journal")) {
+                db.openHelper.readableDatabase.query(
+                    "SELECT COUNT(*) FROM $table WHERE trackerId = ?",
+                    arrayOf(id.toString()),
+                ).use { cursor ->
+                    assertTrue(cursor.moveToFirst())
+                    assertEquals(0, cursor.getInt(0))
+                }
+            }
+        }
+        withDatabase { db ->
+            assertEquals(listOf(ids.second), RoomResetRepository(db).snapshot().map { it.tracker.id })
         }
     }
 

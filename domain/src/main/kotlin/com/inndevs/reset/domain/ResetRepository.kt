@@ -12,6 +12,7 @@ interface ResetRepository {
     suspend fun update(id: UUID, draft: TrackerDraft, now: Instant = Instant.now())
     suspend fun reset(id: UUID, startedAt: Instant, note: String?, now: Instant = Instant.now())
     suspend fun setArchived(id: UUID, archived: Boolean, now: Instant = Instant.now())
+    suspend fun deleteTracker(id: UUID)
     suspend fun reorder(activeIds: List<UUID>)
     suspend fun addJournalEntry(trackerId: UUID, content: String, now: Instant = Instant.now())
     suspend fun deleteJournalEntry(id: UUID)

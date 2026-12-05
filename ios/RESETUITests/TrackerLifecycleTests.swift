@@ -60,6 +60,25 @@ final class TrackerLifecycleTests: XCTestCase {
     }
 
     @MainActor
+    func testDeletingTrackerReturnsToDashboard() {
+        let app = launchReset()
+        let name = "Tracker to delete \(UUID().uuidString.prefix(6))"
+        createTracker(named: name, in: app)
+        let tracker = app.staticTexts[name].firstMatch
+        tracker.tap()
+
+        let delete = app.buttons["trackerDetail.delete"]
+        reveal(delete, in: app)
+        delete.tap()
+        let confirm = app.alerts.buttons["Delete"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+
+        XCTAssertTrue(app.buttons["dashboard.addTracker"].waitForExistence(timeout: 5))
+        XCTAssertFalse(tracker.exists)
+    }
+
+    @MainActor
     func testJournalNotePersistsAndDeletionRequiresConfirmation() {
         let app = launchReset()
         let suffix = UUID().uuidString.prefix(6)

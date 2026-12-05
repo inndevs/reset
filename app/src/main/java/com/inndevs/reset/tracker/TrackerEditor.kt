@@ -191,7 +191,6 @@ fun TrackerEditor(
                     instant = startedAt,
                     onChange = { startedAtMillis = it.toEpochMilli() },
                     min = latestCompletedAt,
-                    max = Instant.now(),
                 )
                 if (targetAt != null) {
                     TrackerDateTimeField(
@@ -352,7 +351,6 @@ fun TrackerEditor(
                         val validCurrency = runCatching { Currency.getInstance(currencyCode) }.isSuccess
                         error = when {
                             name.isBlank() -> R.string.tracker_editor_name_error
-                            startedAt.isAfter(Instant.now()) -> R.string.tracker_editor_start_error
                             latestCompletedAt != null && startedAt < latestCompletedAt ->
                                 R.string.tracker_editor_start_history_error
                             targetAt != null && targetAt != tracker?.targetAt && targetAt <= startedAt ->
