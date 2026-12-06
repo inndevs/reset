@@ -6,5 +6,5 @@ Use these assets for `com.inndevs.reset`. This package requires a separate Googl
 
 - `listing.json` contains the app names, descriptions, and release notes by Play locale.
 - `texts/` contains the app name and both descriptions for each locale, ready to copy into Play Console.
-- `screenshots/` contains seven 1080 × 1920 JPEGs per locale. The filenames give their upload order.
+- `screenshots/` contains seven 1080 × 1920 JPEGs per locale, captured from RESET 0.6.0. The filenames give their upload order.
 - `feature-<locale>.png` contains the feature graphic for that locale. `icon.png` is the shared Play icon.
