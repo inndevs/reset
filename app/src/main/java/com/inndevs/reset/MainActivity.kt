@@ -7,6 +7,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -43,10 +44,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -64,27 +70,41 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.inndevs.reset.dashboard.Dashboard
+import com.inndevs.reset.domain.Category
+import com.inndevs.reset.domain.RiloMood
+import com.inndevs.reset.domain.TrackerRecord
+import com.inndevs.reset.domain.settledCelebrations
 import com.inndevs.reset.insights.StatisticsScreen
 import com.inndevs.reset.insights.TimelineScreen
 import com.inndevs.reset.settings.AboutScreen
 import com.inndevs.reset.settings.SettingsScreen
 import com.inndevs.reset.tracker.TrackerDetail
 import com.inndevs.reset.tracker.TrackerEditor
+import com.inndevs.reset.ui.CompanionState
+import com.inndevs.reset.ui.LocalCompanion
 import com.inndevs.reset.ui.ResetTheme
+import com.inndevs.reset.ui.Rilo
+import com.inndevs.reset.ui.RiloPalette
 import com.inndevs.reset.ui.resetDarkTheme
 import com.inndevs.reset.widget.WidgetUpdates
 import dagger.hilt.android.AndroidEntryPoint
 import java.time.Instant
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.withContext
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -94,7 +114,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        if (savedInstanceState == null) acceptWidgetIntent(intent)
+        // An activity that is rebuilt from Recents gets its first intent again; a widget tap must not replay.
+        if (savedInstanceState == null && (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
+            acceptWidgetIntent(intent)
+        }
         WidgetUpdates.schedule(applicationContext)
         setContent {
             val preferences by model.settings.collectAsStateWithLifecycle()
@@ -119,6 +142,7 @@ class MainActivity : ComponentActivity() {
 
     private fun acceptWidgetIntent(intent: Intent) {
         widgetTracker.value = parseId(intent.getStringExtra(WidgetUpdates.EXTRA_TRACKER_ID))
+        intent.removeExtra(WidgetUpdates.EXTRA_TRACKER_ID)
     }
 }
 
@@ -141,17 +165,39 @@ private fun ResetApp(
     val backStack by nav.currentBackStackEntryAsState()
     val current = Tab.entries.firstOrNull { it.route == backStack?.destination?.route }
     val records by model.records.collectAsStateWithLifecycle()
+    val celebrated by model.celebrated.collectAsStateWithLifecycle()
     val busy by model.busy.collectAsStateWithLifecycle()
     val message by model.message.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
-    val now by liveInstant()
+    // The second is read only inside the screens that count it, so the shell is not recomposed by it.
+    val clock = liveInstant()
+    val minute by remember(clock) { derivedStateOf { Math.floorDiv(clock.value.epochSecond, 60L) } }
 
-    val all = records.orEmpty()
-    val active = all.filter { it.tracker.archivedAt == null }
+    val all = remember(records) { records.orEmpty() }
+    val active = remember(all) { all.filter { it.tracker.archivedAt == null } }
+    val archived = remember(all) { all.filter { it.tracker.archivedAt != null } }
+    val loaded = records != null && celebrated != null
+    val companion = remember(preferences.companion, celebrated) {
+        CompanionState(preferences.companion, celebrated.orEmpty(), model::markCelebrated)
+    }
+    var fabExpanded by remember { mutableStateOf(true) }
+
     fun open(id: UUID) = nav.navigate("tracker/$id") { launchSingleTop = true }
-    fun addTracker() {
-        if (!busy) nav.navigate("new") { launchSingleTop = true }
+    fun addTracker(category: Category? = null) {
+        if (!busy) nav.navigate(if (category == null) "new" else "new?category=${category.name}") { launchSingleTop = true }
+    }
+    /** Leaves [entry] once its change is saved, unless the screen was already left in the meantime. */
+    fun leave(entry: NavBackStackEntry) {
+        if (nav.currentBackStackEntry?.id == entry.id) nav.popBackStack()
+    }
+
+    LaunchedEffect(records, celebrated, minute) {
+        val known = records ?: return@LaunchedEffect
+        val stored = celebrated ?: return@LaunchedEffect
+        val at = Instant.now()
+        val settled = withContext(Dispatchers.Default) { settledCelebrations(known, at, stored) }
+        if (settled != stored) model.settleCelebrations(known, at)
     }
 
     LaunchedEffect(widgetTracker, backStack == null, records == null) {
@@ -166,168 +212,223 @@ private fun ResetApp(
         model.clearMessage()
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        contentColor = MaterialTheme.colorScheme.onBackground,
-        topBar = {
-            if (current != null) {
-                val home = current == Tab.Dashboard
-                TopAppBar(
-                    title = {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            if (home) {
-                                Image(painterResource(R.drawable.reset_icon), null, Modifier.size(34.dp))
+    CompositionLocalProvider(LocalCompanion provides companion) {
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+            topBar = {
+                if (current != null) {
+                    val home = current == Tab.Dashboard
+                    TopAppBar(
+                        title = {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                if (home) {
+                                    Image(painterResource(R.drawable.reset_icon), null, Modifier.size(34.dp))
+                                }
+                                Text(
+                                    stringResource(if (home) R.string.app_name else current.label),
+                                    modifier = Modifier.semantics { heading() },
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = if (home) 2.7.sp else (-0.3).sp,
+                                )
                             }
-                            Text(
-                                stringResource(if (home) R.string.app_name else current.label),
-                                modifier = Modifier.semantics { heading() },
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = if (home) 2.7.sp else (-0.3).sp,
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-                )
-            }
-        },
-        bottomBar = {
-            if (current != null) {
-                Column {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-                        Tab.entries.forEach { tab ->
-                            NavigationBarItem(
-                                selected = current == tab,
-                                onClick = {
-                                    if (current != tab) nav.navigate(tab.route) {
-                                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                },
-                                icon = { TabIcon(tab) },
-                                label = { Text(stringResource(tab.label), maxLines = 2) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                                ),
-                            )
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                    )
+                }
+            },
+            bottomBar = {
+                if (current != null) {
+                    Column {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+                            Tab.entries.forEach { tab ->
+                                NavigationBarItem(
+                                    selected = current == tab,
+                                    onClick = {
+                                        if (current != tab) nav.navigate(tab.route) {
+                                            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
+                                    icon = { TabIcon(tab) },
+                                    label = { Text(stringResource(tab.label), maxLines = 2) },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    ),
+                                )
+                            }
                         }
                     }
                 }
-            }
-        },
-        floatingActionButton = {
-            if (current == Tab.Dashboard && active.isNotEmpty()) {
-                val addLabel = stringResource(R.string.add_tracker)
-                ExtendedFloatingActionButton(
-                    onClick = ::addTracker,
-                    text = { Text(addLabel) },
-                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    shape = MaterialTheme.shapes.large,
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                )
-            }
-        },
-        floatingActionButtonPosition = FabPosition.End,
-        snackbarHost = { SnackbarHost(snackbar) },
-    ) { padding ->
-        NavHost(
-            navController = nav,
-            startDestination = Tab.Dashboard.route,
-            modifier = Modifier.padding(padding).fillMaxSize(),
-            enterTransition = { fadeIn(tween(180)) + slideInVertically(tween(220)) { it / 28 } },
-            exitTransition = { fadeOut(tween(120)) },
-            popEnterTransition = { fadeIn(tween(180)) },
-            popExitTransition = { fadeOut(tween(120)) + slideOutVertically(tween(180)) { it / 28 } },
-        ) {
-            composable(Tab.Dashboard.route) {
-                if (records == null) CenteredLoading()
-                else Dashboard(active, now, preferences, ::open, { ids -> model.change { reorder(ids) } }, ::addTracker)
-            }
-            composable(Tab.Statistics.route) { StatisticsScreen(all, now, ::open) }
-            composable(Tab.Timeline.route) {
-                TimelineScreen(
-                    all, now, ::open,
-                    onAddJournal = { id, note -> model.change(R.string.journal_saved) { addJournalEntry(id, note) } },
-                    onDeleteJournal = { id -> model.change { deleteJournalEntry(id) } },
-                )
-            }
-            composable(Tab.Settings.route) {
-                SettingsScreen(
-                    settings = preferences,
-                    archived = all.filter { it.tracker.archivedAt != null },
-                    busy = busy,
-                    onTheme = model::setTheme,
-                    onCompact = model::setCompact,
-                    onSeconds = model::setSeconds,
-                    onEstimates = model::setEstimates,
-                    onOpen = ::open,
-                    onAbout = { nav.navigate("about") { launchSingleTop = true } },
-                    onExport = model::backup,
-                    onImport = model::restore,
-                    onDelete = { model.deleteLocalData() },
-                )
-            }
-            composable("about") { AboutScreen(onBack = { nav.popBackStack() }) }
-            composable("new") {
-                TrackerEditor(
-                    existing = null,
-                    onSave = { draft -> model.change(R.string.tracker_added, onComplete = { nav.popBackStack() }) { create(draft) } },
-                    onBack = { nav.popBackStack() },
-                )
-            }
-            composable("tracker/{id}") { entry ->
-                val id = parseId(entry.arguments?.getString("id"))
-                val selected = all.firstOrNull { it.tracker.id == id }
-                when {
-                    records == null -> CenteredLoading()
-                    selected == null -> LaunchedEffect(Unit) { nav.popBackStack() }
-                    else -> TrackerDetail(
-                        details = selected,
-                        now = now,
-                        onEdit = { nav.navigate("edit/$id") { launchSingleTop = true } },
-                        onReset = { time, note ->
-                            model.change(R.string.session_restarted) { reset(selected.tracker.id, time, note) }
-                        },
-                        onArchive = {
-                            val archived = selected.tracker.archivedAt == null
-                            model.change(onComplete = { nav.popBackStack() }) { setArchived(selected.tracker.id, archived) }
-                        },
-                        onBack = { nav.popBackStack() },
-                        onDelete = { model.change { deleteTracker(selected.tracker.id) } },
-                        showSeconds = preferences.seconds,
+            },
+            floatingActionButton = {
+                if (current == Tab.Dashboard && active.isNotEmpty()) {
+                    val addLabel = stringResource(R.string.add_tracker)
+                    ExtendedFloatingActionButton(
+                        onClick = { addTracker() },
+                        text = { Text(addLabel) },
+                        // Collapsed, the icon is all that is left to carry the label.
+                        icon = { Icon(Icons.Default.Add, contentDescription = addLabel.takeUnless { fabExpanded }) },
+                        expanded = fabExpanded,
+                        shape = MaterialTheme.shapes.large,
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
                     )
                 }
-            }
-            composable("edit/{id}") { entry ->
-                val id = parseId(entry.arguments?.getString("id"))
-                val selected = all.firstOrNull { it.tracker.id == id }
-                when {
-                    records == null -> CenteredLoading()
-                    selected == null -> LaunchedEffect(Unit) { nav.popBackStack() }
-                    else -> TrackerEditor(
-                        existing = selected,
-                        onSave = { draft ->
-                            model.change(R.string.edit_completed, onComplete = { nav.popBackStack() }) { update(selected.tracker.id, draft) }
-                        },
-                        onBack = { nav.popBackStack() },
+            },
+            floatingActionButtonPosition = FabPosition.End,
+            snackbarHost = { SnackbarHost(snackbar) },
+        ) { padding ->
+            NavHost(
+                navController = nav,
+                startDestination = Tab.Dashboard.route,
+                modifier = Modifier.padding(padding).fillMaxSize(),
+                enterTransition = { fadeIn(tween(180)) + slideInVertically(tween(220)) { it / 28 } },
+                exitTransition = { fadeOut(tween(120)) },
+                popEnterTransition = { fadeIn(tween(180)) },
+                popExitTransition = { fadeOut(tween(120)) + slideOutVertically(tween(180)) { it / 28 } },
+            ) {
+                composable(Tab.Dashboard.route) {
+                    if (!loaded) CenteredLoading()
+                    else Dashboard(
+                        records = active,
+                        now = clock.value,
+                        settings = preferences,
+                        onOpen = ::open,
+                        onReorder = { ids -> model.change { reorder(ids) } },
+                        onAdd = { addTracker() },
+                        onAddCategory = { addTracker(it) },
+                        onFabExpanded = { fabExpanded = it },
                     )
+                }
+                composable(Tab.Statistics.route) {
+                    StatisticsScreen(all, rememberMinuteInstant(all, minute), ::open, onAdd = { addTracker() })
+                }
+                composable(Tab.Timeline.route) {
+                    TimelineScreen(
+                        all, rememberMinuteInstant(all, minute), ::open,
+                        onAddJournal = { id, note -> model.change(R.string.journal_saved) { addJournalEntry(id, note) } },
+                        onDeleteJournal = { id -> model.change { deleteJournalEntry(id) } },
+                    )
+                }
+                composable(Tab.Settings.route) {
+                    SettingsScreen(
+                        settings = preferences,
+                        archived = archived,
+                        busy = busy,
+                        onTheme = model::setTheme,
+                        onCompact = model::setCompact,
+                        onSeconds = model::setSeconds,
+                        onEstimates = model::setEstimates,
+                        onOpen = ::open,
+                        onAbout = { nav.navigate("about") { launchSingleTop = true } },
+                        onExport = model::backup,
+                        onImport = model::restore,
+                        onDelete = { model.deleteLocalData() },
+                        companion = preferences.companion,
+                        onCompanion = model::setCompanion,
+                    )
+                }
+                // A screen that is on its way out still takes taps, so every pop asks first whether it is still in front.
+                composable("about") { AboutScreen(onBack = dropUnlessResumed { nav.popBackStack() }) }
+                composable(
+                    "new?category={category}",
+                    arguments = listOf(
+                        navArgument("category") {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        },
+                    ),
+                ) { entry ->
+                    val category = entry.arguments?.getString("category")
+                    TrackerEditor(
+                        existing = null,
+                        onSave = { draft ->
+                            model.change(R.string.tracker_added, dropIfBusy = true, onComplete = { leave(entry) }) { create(draft) }
+                        },
+                        onBack = dropUnlessResumed { nav.popBackStack() },
+                        initialCategory = Category.entries.firstOrNull { it.name == category },
+                    )
+                }
+                composable("tracker/{id}") { entry ->
+                    val id = parseId(entry.arguments?.getString("id"))
+                    val selected = all.firstOrNull { it.tracker.id == id }
+                    when {
+                        !loaded -> CenteredLoading()
+                        selected == null -> LaunchedEffect(Unit) { leave(entry) }
+                        else -> TrackerDetail(
+                            details = selected,
+                            now = clock.value,
+                            onEdit = { nav.navigate("edit/$id") { launchSingleTop = true } },
+                            onReset = { time, note ->
+                                model.change(R.string.session_restarted) { reset(selected.tracker.id, time, note) }
+                            },
+                            onArchive = {
+                                val archive = selected.tracker.archivedAt == null
+                                model.change(onComplete = { leave(entry) }) { setArchived(selected.tracker.id, archive) }
+                            },
+                            onBack = dropUnlessResumed { nav.popBackStack() },
+                            onDelete = { model.change { deleteTracker(selected.tracker.id) } },
+                            showSeconds = preferences.seconds,
+                            onJournal = { note ->
+                                model.change(R.string.journal_saved) { addJournalEntry(selected.tracker.id, note) }
+                            },
+                        )
+                    }
+                }
+                composable("edit/{id}") { entry ->
+                    val id = parseId(entry.arguments?.getString("id"))
+                    val selected = all.firstOrNull { it.tracker.id == id }
+                    when {
+                        records == null -> CenteredLoading()
+                        selected == null -> LaunchedEffect(Unit) { leave(entry) }
+                        else -> TrackerEditor(
+                            existing = selected,
+                            onSave = { draft ->
+                                model.change(R.string.edit_completed, dropIfBusy = true, onComplete = { leave(entry) }) {
+                                    update(selected.tracker.id, draft)
+                                }
+                            },
+                            onBack = dropUnlessResumed { nav.popBackStack() },
+                        )
+                    }
                 }
             }
         }
     }
 }
 
+/**
+ * The clock for a screen that shows no seconds. It moves with each [minute] and with every
+ * change to [records], so a start that was just saved is never ahead of it.
+ */
+@Composable
+private fun rememberMinuteInstant(records: List<TrackerRecord>, minute: Long): Instant =
+    remember(records, minute) { Instant.now() }
+
+/** Loading is usually over before anything needs to be shown, so the indicator waits a moment. */
 @Composable
 private fun CenteredLoading() {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+    var late by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(300)
+        late = true
+    }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        AnimatedVisibility(late, enter = fadeIn(tween(180)), exit = fadeOut(tween(120))) {
+            if (LocalCompanion.current.enabled) Rilo(RiloMood.CALM, Modifier.size(64.dp), RiloPalette.surface())
+            else CircularProgressIndicator()
+        }
+    }
 }
 
 @Composable
@@ -348,7 +449,7 @@ private fun TabIcon(tab: Tab) {
 }
 
 @Composable
-private fun liveInstant(): androidx.compose.runtime.State<Instant> {
+private fun liveInstant(): State<Instant> {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     return produceState(Instant.now(), lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
