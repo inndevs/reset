@@ -102,11 +102,95 @@ class ProgressTest {
         assertEquals(Duration.ofMinutes(810), all.savedTime)
 
         val week = snapshot.statistics(now, StatisticsPeriod.WEEK, ZoneId.of("UTC"))
-        assertEquals(4 * SECONDS_PER_DAY, week.longestSeconds)
+        assertEquals(5 * SECONDS_PER_DAY, week.longestSeconds)
         assertEquals(6 * SECONDS_PER_DAY, week.totalSeconds)
         assertEquals(6.0 / 7.0, week.abstinenceFraction!!, 0.0)
         assertEquals(1, week.resetCount)
         assertEquals(Duration.ofHours(9), week.savedTime)
+    }
+
+    @Test
+    fun longestPhaseIsNeverShorterThanTheCurrentOneInAShortPeriod() {
+        val now = start.plusSeconds(30 * SECONDS_PER_DAY)
+        val running = TrackerRecord(tracker, listOf(session(start)), emptyList())
+
+        val week = running.statistics(now, StatisticsPeriod.WEEK, ZoneId.of("UTC"))
+        assertEquals(30 * SECONDS_PER_DAY, week.currentSeconds)
+        assertEquals(week.currentSeconds, week.longestSeconds)
+        assertEquals(7 * SECONDS_PER_DAY, week.totalSeconds)
+
+        val restarted = TrackerRecord(
+            tracker,
+            listOf(session(start, start.plusSeconds(20 * SECONDS_PER_DAY)), session(start.plusSeconds(28 * SECONDS_PER_DAY))),
+            emptyList(),
+        ).statistics(now, StatisticsPeriod.WEEK, ZoneId.of("UTC"))
+        assertEquals(2 * SECONDS_PER_DAY, restarted.longestSeconds)
+        assertEquals(0, restarted.resetCount)
+    }
+
+    @Test
+    fun periodsCutOffOnTheLocalCalendarAcrossDaylightSavingTime() {
+        val zone = ZoneId.of("Europe/Vienna")
+        val now = ZonedDateTime.of(2026, 3, 30, 12, 0, 0, 0, zone).toInstant()
+        val record = TrackerRecord(tracker, listOf(session(ZonedDateTime.of(2024, 1, 1, 12, 0, 0, 0, zone).toInstant())), emptyList())
+        fun total(period: StatisticsPeriod) = record.statistics(now, period, zone).totalSeconds
+
+        // Clocks went forward on 29 March 2026, so a week, a month and a quarter back are each an hour short.
+        assertEquals(7 * SECONDS_PER_DAY - SECONDS_PER_HOUR, total(StatisticsPeriod.WEEK))
+        // One month before 30 March is 28 February.
+        assertEquals(30 * SECONDS_PER_DAY - SECONDS_PER_HOUR, total(StatisticsPeriod.MONTH))
+        assertEquals(90 * SECONDS_PER_DAY - SECONDS_PER_HOUR, total(StatisticsPeriod.QUARTER))
+        // 30 March 2025 at noon was already summer time.
+        assertEquals(365 * SECONDS_PER_DAY, total(StatisticsPeriod.YEAR))
+        assertEquals(record.statistics(now).currentSeconds, total(StatisticsPeriod.ALL))
+    }
+
+    @Test
+    fun aRestartExactlyAtTheStartOfThePeriodCounts() {
+        val now = start.plusSeconds(10 * SECONDS_PER_DAY)
+        val cutoff = start.plusSeconds(3 * SECONDS_PER_DAY)
+        fun resets(endedAt: Instant) = TrackerRecord(tracker, listOf(session(start, endedAt), session(endedAt)), emptyList())
+            .statistics(now, StatisticsPeriod.WEEK, ZoneId.of("UTC")).resetCount
+
+        assertEquals(1, resets(cutoff))
+        assertEquals(0, resets(cutoff.minusSeconds(1)))
+    }
+
+    @Test
+    fun ribbonPlacesStretchesAndRestartsInsideTheWindow() {
+        val now = start.plusSeconds(10 * SECONDS_PER_DAY)
+        fun day(count: Long) = start.plusSeconds(count * SECONDS_PER_DAY)
+        fun record(vararg sessions: AbstinenceSession) = TrackerRecord(tracker, sessions.toList(), emptyList())
+
+        assertRibbon(listOf(0f to 1f), emptyList(), record(session(start)).ribbon(now))
+
+        val once = record(session(day(6)), session(start, day(5)))
+        assertRibbon(listOf(0f to 0.5f, 0.6f to 1f), listOf(0.5f), once.ribbon(now))
+        assertRibbon(
+            listOf(0f to 2f / 7, 3f / 7 to 1f),
+            listOf(2f / 7),
+            once.ribbon(now, StatisticsPeriod.WEEK, ZoneId.of("UTC")),
+        )
+
+        val twice = record(session(start, day(2)), session(day(2), day(5)), session(day(5)))
+        assertRibbon(listOf(0f to 0.2f, 0.2f to 0.5f, 0.5f to 1f), listOf(0.2f, 0.5f), twice.ribbon(now))
+
+        assertNull(record().ribbon(now))
+        assertNull(record(session(start)).ribbon(start.minusSeconds(60)))
+    }
+
+    @Test
+    fun nextStepIncludesTheEndOfTheDayAfterAReachedMilestone() {
+        val reached = Milestone(UUID.randomUUID(), tracker.id, 7_200, "")
+        val snapshot = TrackerRecord(tracker, listOf(session(start)), listOf(reached))
+        val afterFirstHourOfDayTwo = SECONDS_PER_DAY + 5_400
+
+        assertEquals(1_800L, snapshot.secondsUntilNextStep(start.plusSeconds(afterFirstHourOfDayTwo)))
+        assertEquals(
+            2 * SECONDS_PER_DAY - (SECONDS_PER_DAY + 7_201),
+            snapshot.secondsUntilNextStep(start.plusSeconds(SECONDS_PER_DAY + 7_201)),
+        )
+        assertEquals(3_600L, snapshot.secondsUntilNextStep(start.plusSeconds(3_600)))
     }
 
     @Test
@@ -117,6 +201,16 @@ class ProgressTest {
         assertEquals(0, snapshot.progress(now).elapsedSeconds)
         assertEquals(Duration.ZERO, snapshot.progress(now).savedTime)
         assertNull(snapshot.statistics(now).abstinenceFraction)
+    }
+
+    private fun assertRibbon(stretches: List<Pair<Float, Float>>, restarts: List<Float>, ribbon: PeriodRibbon?) {
+        assertEquals(stretches.size, ribbon!!.stretches.size)
+        stretches.zip(ribbon.stretches).forEach { (expected, actual) ->
+            assertEquals(expected.first, actual.first, 1e-6f)
+            assertEquals(expected.second, actual.second, 1e-6f)
+        }
+        assertEquals(restarts.size, ribbon.restarts.size)
+        restarts.zip(ribbon.restarts).forEach { (expected, actual) -> assertEquals(expected, actual, 1e-6f) }
     }
 
     private fun session(startedAt: Instant, endedAt: Instant? = null) =

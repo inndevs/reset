@@ -14,7 +14,9 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[2]
 ANDROID_RESOURCES = ROOT / "app/src/main/res"
 IOS_RESOURCES = ROOT / "ios/RESET/Resources"
-STRINGS_FILES = ("strings.xml", "tracker_strings.xml", "widget_strings.xml", "recovery_strings.xml")
+STRINGS_FILES = (
+    "strings.xml", "tracker_strings.xml", "widget_strings.xml", "recovery_strings.xml", "companion_strings.xml",
+)
 ANDROID_LOCALES = {
     "values": "en",
     "values-b+zh+Hans": "zh-Hans",

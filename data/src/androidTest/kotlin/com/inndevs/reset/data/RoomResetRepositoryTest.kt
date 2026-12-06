@@ -94,6 +94,34 @@ class RoomResetRepositoryTest {
     }
 
     @Test
+    fun rejectedRestartsAndTargetsPreserveTheCurrentSnapshot() = runBlocking {
+        withDatabase { db ->
+            val repo = RoomResetRepository(db)
+            val id = repo.create(draft("Caffeine"), now)
+            val scheduledAt = now.plusSeconds(86_400)
+            val scheduled = repo.create(draft("Scheduled", scheduledAt), now)
+            val before = repo.snapshot()
+
+            val rejected = listOf<suspend () -> Unit>(
+                { repo.reset(id, start, null, now) },
+                { repo.reset(id, now.plusMillis(1), null, now) },
+                { repo.reset(scheduled, now, null, now) },
+                { repo.reset(scheduled, scheduledAt.plusSeconds(60), null, now) },
+                { repo.update(id, draft("Caffeine").copy(targetAt = start), now) },
+                { repo.update(id, draft("Caffeine").copy(targetAt = start.minusSeconds(60)), now) },
+            )
+            for ((index, action) in rejected.withIndex()) {
+                try {
+                    action()
+                    fail("Rejected change $index was accepted")
+                } catch (_: IllegalArgumentException) {
+                }
+                assertEquals(before, repo.snapshot())
+            }
+        }
+    }
+
+    @Test
     fun restoringBackupReplacesExistingTrackersSessionsAndJournalAcrossReopen() = runBlocking {
         val saved = withDatabase { db ->
             val repo = RoomResetRepository(db)

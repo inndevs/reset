@@ -11,6 +11,12 @@ import java.time.Duration
 import java.time.Instant
 import java.util.UUID
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -93,6 +99,60 @@ class BackupCodecTest {
     }
 
     @Test
+    fun unknownKeysFromNewerReleasesAreIgnored() {
+        fun JsonElement.withExtra() = JsonObject(jsonObject + ("addedLater" to JsonPrimitive("value")))
+        val root = Json.parseToJsonElement(BackupCodec.encode(listOf(record))).withExtra()
+        val trackers = root.getValue("trackers").jsonArray.map { entry ->
+            val item = entry.jsonObject
+            JsonObject(item + mapOf(
+                "tracker" to item.getValue("tracker").withExtra(),
+                "sessions" to JsonArray(item.getValue("sessions").jsonArray.map { it.withExtra() }),
+            ))
+        }
+
+        assertEquals(listOf(record), BackupCodec.decode(JsonObject(root + ("trackers" to JsonArray(trackers))).toString()))
+    }
+
+    @Test
+    fun sessionsWithoutExactlyOneTrailingOpenPeriodAreRejected() {
+        val (closed, open) = record.sessions
+        val later = boundary.plusSeconds(3_600)
+        val invalid = listOf(
+            listOf(closed),
+            listOf(closed, open, AbstinenceSession(UUID.randomUUID(), tracker.id, later)),
+            listOf(closed.copy(endedAt = null), open.copy(endedAt = later)),
+            listOf(closed.copy(endedAt = closed.startedAt), open),
+        )
+
+        for (sessions in invalid) {
+            assertThrows(IllegalArgumentException::class.java) {
+                BackupCodec.decode(BackupCodec.encode(listOf(record.copy(sessions = sessions))))
+            }
+        }
+    }
+
+    @Test
+    fun duplicateMilestoneDurationsAreRejected() {
+        val duplicate = record.copy(milestones = record.milestones + record.milestones.single().copy(id = UUID.randomUUID()))
+
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupCodec.decode(BackupCodec.encode(listOf(duplicate)))
+        }
+    }
+
+    @Test
+    fun handEditedInstantsBeyondMillisecondsOrUnparsableAreRejected() {
+        val backup = BackupCodec.encode(listOf(record))
+        assertTrue("\"$start\"" in backup)
+
+        for (edited in listOf("2026-10-25T00:30:00.123456Z", "yesterday")) {
+            assertThrows(IllegalArgumentException::class.java) {
+                BackupCodec.decode(backup.replace("\"$start\"", "\"$edited\""))
+            }
+        }
+    }
+
+    @Test
     fun overlappingSessionsAreRejected() {
         val overlapping = record.copy(sessions = record.sessions.dropLast(1) +
             record.sessions.last().copy(startedAt = boundary.minusMillis(1)))
@@ -131,7 +191,17 @@ class BackupCodecTest {
     fun csvPreservesQuotesAndNewlinesAndEscapesFormulaLikeText() {
         val csv = encodeSessionCsv(listOf(record))
 
+        assertTrue(csv.startsWith("\uFEFFtracker_id,"))
+        assertTrue(csv.endsWith("\r\n"))
         assertTrue(csv.contains("\"'=Zucker, \"\"Kaffee\"\"\",\"CUSTOM\""))
         assertTrue(csv.contains("\"Erste Zeile\nZweite Zeile\""))
+    }
+
+    @Test
+    fun csvEscapesFormulaCharactersBehindLeadingWhitespace() {
+        for (name in listOf(" =1", "\t=1", "-1")) {
+            val csv = encodeSessionCsv(listOf(record.copy(tracker = tracker.copy(name = name))))
+            assertTrue(csv.contains(",\"'$name\",\"CUSTOM\""))
+        }
     }
 }

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rilo_hello">হ্যালো, আমি %1$s। আমি আপনার সঙ্গে সময়ের হিসাব রাখব।</string>
+    <string name="rilo_first">আপনি শুরু করেছেন। এটাই বড় কথা।</string>
+    <string name="rilo_steady_1">একবারে একটি দিন।</string>
+    <string name="rilo_steady_2">নীরবে জমা হচ্ছে।</string>
+    <string name="rilo_steady_3">এখানকার প্রতিটি ঘণ্টা আপনার।</string>
+    <string name="rilo_close">প্রায় পৌঁছে গেছেন: %1$s।</string>
+    <string name="rilo_reached">%1$s। এটা আপনিই করেছেন।</string>
+    <string name="rilo_restart">আবার শুরু করতে সাহস লাগে।</string>
+    <string name="rilo_restart_total">কিছুই বৃথা যায়নি। এ পর্যন্ত মোট: %1$s।</string>
+    <string name="rilo_scheduled">তাড়াহুড়ো নেই। শুরু হলে আমি এখানেই থাকব।</string>
+    <string name="rilo_record">এ পর্যন্ত আপনার দীর্ঘতম পর্ব।</string>
+    <string name="rilo_goal">এই লক্ষ্য আপনিই ঠিক করেছিলেন। আপনি তা অর্জন করেছেন।</string>
+    <string name="rilo_night">এখনও জেগে আছেন? আমি আছি।</string>
+    <string name="settings_companion">%1$s দেখান</string>
+    <string name="restart_kind">আপনি এখনও এখানে আছেন। এটা গুরুত্বপূর্ণ।</string>
+    <string name="restart_kept_title">যা আপনার সঙ্গে থাকে</string>
+    <string name="restart_this_period">এই পর্ব</string>
+    <string name="first_run_title">আপনি কী থেকে বিরতি নিতে চান?</string>
+    <string name="first_run_private">সবকিছু এই ডিভাইসেই থাকে। কোনো অ্যাকাউন্ট নেই।</string>
+</resources>

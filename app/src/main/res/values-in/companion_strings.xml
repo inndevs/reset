@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rilo_hello">Hai, saya %1$s. Saya akan menjaga waktu bersama Anda.</string>
+    <string name="rilo_first">Anda sudah memulai. Itu berarti.</string>
+    <string name="rilo_steady_1">Sehari demi sehari.</string>
+    <string name="rilo_steady_2">Pelan-pelan terus bertambah.</string>
+    <string name="rilo_steady_3">Setiap jam di sini milik Anda.</string>
+    <string name="rilo_close">Hampir sampai: %1$s.</string>
+    <string name="rilo_reached">%1$s. Anda yang melakukannya.</string>
+    <string name="rilo_restart">Memulai lagi butuh keberanian.</string>
+    <string name="rilo_restart_total">Tidak ada yang hilang. Total sejauh ini: %1$s.</string>
+    <string name="rilo_scheduled">Tidak perlu terburu-buru. Saya ada di sini saat dimulai.</string>
+    <string name="rilo_record">Periode terpanjang Anda sejauh ini.</string>
+    <string name="rilo_goal">Anda menetapkan target ini. Anda mencapainya.</string>
+    <string name="rilo_night">Masih terjaga? Saya di sini.</string>
+    <string name="settings_companion">Tampilkan %1$s</string>
+    <string name="restart_kind">Anda masih di sini. Itu penting.</string>
+    <string name="restart_kept_title">Yang tetap bersama Anda</string>
+    <string name="restart_this_period">Periode ini</string>
+    <string name="first_run_title">Dari apa Anda ingin beristirahat?</string>
+    <string name="first_run_private">Semuanya tetap di perangkat ini. Tanpa akun.</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rilo_hello">Chào bạn, mình là %1$s. Mình sẽ cùng bạn đếm thời gian.</string>
+    <string name="rilo_first">Bạn đã bắt đầu. Điều đó có ý nghĩa.</string>
+    <string name="rilo_steady_1">Từng ngày một.</string>
+    <string name="rilo_steady_2">Lặng lẽ tích lũy dần.</string>
+    <string name="rilo_steady_3">Mỗi giờ ở đây đều là của bạn.</string>
+    <string name="rilo_close">Sắp tới rồi: %1$s.</string>
+    <string name="rilo_reached">%1$s. Chính bạn đã làm được.</string>
+    <string name="rilo_restart">Bắt đầu lại cần lòng can đảm.</string>
+    <string name="rilo_restart_total">Không có gì mất đi. Tổng đến nay: %1$s.</string>
+    <string name="rilo_scheduled">Cứ từ từ. Mình sẽ ở đây khi đợt này bắt đầu.</string>
+    <string name="rilo_record">Đợt dài nhất của bạn từ trước đến nay.</string>
+    <string name="rilo_goal">Bạn đã đặt mục tiêu này. Bạn đã đạt được.</string>
+    <string name="rilo_night">Còn thức à? Mình ở đây.</string>
+    <string name="settings_companion">Hiển thị %1$s</string>
+    <string name="restart_kind">Bạn vẫn ở đây. Điều đó quan trọng.</string>
+    <string name="restart_kept_title">Những gì vẫn ở lại với bạn</string>
+    <string name="restart_this_period">Đợt này</string>
+    <string name="first_run_title">Bạn muốn tạm nghỉ điều gì?</string>
+    <string name="first_run_private">Mọi thứ ở lại trên thiết bị này. Không cần tài khoản.</string>
+</resources>

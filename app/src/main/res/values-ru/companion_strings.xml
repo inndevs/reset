@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rilo_hello">Привет, я %1$s. Буду вести счёт времени вместе с вами.</string>
+    <string name="rilo_first">Вы начали. Это уже считается.</string>
+    <string name="rilo_steady_1">День за днём.</string>
+    <string name="rilo_steady_2">Понемногу складывается.</string>
+    <string name="rilo_steady_3">Каждый час здесь принадлежит вам.</string>
+    <string name="rilo_close">Почти у цели: %1$s.</string>
+    <string name="rilo_reached">%1$s. Это сделали вы.</string>
+    <string name="rilo_restart">Чтобы начать снова, нужна смелость.</string>
+    <string name="rilo_restart_total">Ничего не пропало. Всего на сегодня: %1$s.</string>
+    <string name="rilo_scheduled">Не торопитесь. Я буду рядом, когда всё начнётся.</string>
+    <string name="rilo_record">Ваш самый долгий период.</string>
+    <string name="rilo_goal">Вы поставили эту цель. Вы её достигли.</string>
+    <string name="rilo_night">Ещё не спите? Я рядом.</string>
+    <string name="settings_companion">Показывать: %1$s</string>
+    <string name="restart_kind">Вы всё ещё здесь. Это важно.</string>
+    <string name="restart_kept_title">Что остаётся с вами</string>
+    <string name="restart_this_period">Этот период</string>
+    <string name="first_run_title">От чего вы хотели бы отдохнуть?</string>
+    <string name="first_run_private">Всё остаётся на этом устройстве. Без аккаунта.</string>
+</resources>

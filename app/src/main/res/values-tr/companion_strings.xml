@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rilo_hello">Merhaba, ben %1$s. Zamanı seninle birlikte tutacağım.</string>
+    <string name="rilo_first">Başladın. Bu sayılır.</string>
+    <string name="rilo_steady_1">Her seferinde bir gün.</string>
+    <string name="rilo_steady_2">Sessizce birikiyor.</string>
+    <string name="rilo_steady_3">Buradaki her saat senin.</string>
+    <string name="rilo_close">Az kaldı: %1$s.</string>
+    <string name="rilo_reached">%1$s. Bunu sen başardın.</string>
+    <string name="rilo_restart">Yeniden başlamak cesaret ister.</string>
+    <string name="rilo_restart_total">Hiçbir şey boşa gitmedi. Şimdiye kadarki toplam: %1$s.</string>
+    <string name="rilo_scheduled">Acele etme. Başladığında burada olacağım.</string>
+    <string name="rilo_record">Şimdiye kadarki en uzun dönemin.</string>
+    <string name="rilo_goal">Bu hedefi sen koydun. Ona ulaştın.</string>
+    <string name="rilo_night">Hâlâ uyanık mısın? Buradayım.</string>
+    <string name="settings_companion">%1$s görünsün</string>
+    <string name="restart_kind">Hâlâ buradasın. Bu önemli.</string>
+    <string name="restart_kept_title">Seninle kalanlar</string>
+    <string name="restart_this_period">Bu dönem</string>
+    <string name="first_run_title">Neye ara vermek istersin?</string>
+    <string name="first_run_private">Her şey bu cihazda kalır. Hesap gerekmez.</string>
+</resources>

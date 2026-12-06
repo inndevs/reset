@@ -1,5 +1,7 @@
 package com.inndevs.reset.ui
 
+import android.provider.Settings
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -12,19 +14,32 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.inndevs.reset.ThemeMode
 
 val HeroSurface = Color(0xFF122923)
 val HeroMint = Color(0xFFA2E8D0)
 val HeroMuted = Color(0xFFBDD4C9)
 val HeroInk = Color(0xFFF4FBF6)
+val HeroNight = Color(0xFF0D1F1A)
+val HeroRidgeFar = Color(0xFF1A4034)
+val HeroRidgeNear = Color(0xFF0F241E)
+
+/** The one warm colour: cheeks, the dawn glow and celebration motes. Never used for controls. */
+val HeroDawn = Color(0xFFF2C28F)
 
 private val light = lightColorScheme(
     primary = Color(0xFF0D5946),
@@ -99,15 +114,49 @@ fun resetDarkTheme(mode: ThemeMode): Boolean = when (mode) {
 
 @Composable
 fun ResetTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (darkTheme) dark else light, typography = typography, shapes = shapes, content = content)
+    CompositionLocalProvider(LocalReduceMotion provides animationsDisabled()) {
+        MaterialTheme(colorScheme = if (darkTheme) dark else light, typography = typography, shapes = shapes, content = content)
+    }
 }
 
+/** The animator scale is read again on every resume, because it can change while the app is in the background. */
 @Composable
-fun ResetHero(onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
-    val gradient = Brush.linearGradient(listOf(Color(0xFF173B31), HeroSurface, Color(0xFF244C3D)))
-    val body: @Composable () -> Unit = { Box(Modifier.background(gradient)) { content() } }
+private fun animationsDisabled(): Boolean {
+    val resolver = LocalContext.current.contentResolver
+    fun read() = Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    var disabled by remember(resolver) { mutableStateOf(read()) }
+    LifecycleResumeEffect(resolver) {
+        disabled = read()
+        onPauseOrDispose {}
+    }
+    return disabled
+}
+
+/**
+ * The dark card that leads a screen. With a [scene] it shows the dawn backdrop instead of
+ * the plain gradient, and a new non-null [burstKey] plays the milestone burst once. The
+ * faint border keeps its edge on the dark theme, where the card nearly matches the background.
+ */
+@Composable
+fun ResetHero(
+    onClick: (() -> Unit)? = null,
+    scene: HeroScene? = null,
+    burstKey: Any? = null,
+    content: @Composable () -> Unit,
+) {
+    val body: @Composable () -> Unit = {
+        if (scene == null) {
+            Box(Modifier.background(Brush.linearGradient(listOf(Color(0xFF173B31), HeroSurface, Color(0xFF244C3D))))) { content() }
+        } else {
+            Box {
+                HeroBackdrop(scene, burstKey, Modifier.matchParentSize())
+                content()
+            }
+        }
+    }
     val modifier = Modifier.fillMaxWidth()
     val shape = MaterialTheme.shapes.extraLarge
-    if (onClick != null) Surface(onClick, modifier, color = HeroSurface, contentColor = HeroInk, shape = shape, content = body)
-    else Surface(modifier, color = HeroSurface, contentColor = HeroInk, shape = shape, content = body)
+    val border = BorderStroke(1.dp, HeroMint.copy(alpha = 0.10f))
+    if (onClick != null) Surface(onClick, modifier, color = HeroSurface, contentColor = HeroInk, shape = shape, border = border, content = body)
+    else Surface(modifier, color = HeroSurface, contentColor = HeroInk, shape = shape, border = border, content = body)
 }

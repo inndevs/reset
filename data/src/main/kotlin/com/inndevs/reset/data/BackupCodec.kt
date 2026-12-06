@@ -2,6 +2,7 @@ package com.inndevs.reset.data
 
 import com.inndevs.reset.domain.MilestoneDraft
 import com.inndevs.reset.domain.TrackerRecord
+import java.time.DateTimeException
 import java.time.Instant
 import java.util.UUID
 import kotlinx.serialization.Serializable
@@ -16,12 +17,17 @@ private data class Backup(
 )
 
 internal object BackupCodec {
-    private val json = Json { prettyPrint = true }
+    // Optional fields are added without a version bump, so older releases must skip keys they do not know.
+    private val json = Json { prettyPrint = true; ignoreUnknownKeys = true }
 
     fun encode(records: List<TrackerRecord>): String = json.encodeToString(Backup(FORMAT_VERSION, records))
 
     fun decode(source: String): List<TrackerRecord> {
-        val backup = json.decodeFromString<Backup>(source.removePrefix("\uFEFF"))
+        val backup = try {
+            json.decodeFromString<Backup>(source.removePrefix("\uFEFF"))
+        } catch (e: DateTimeException) {
+            throw IllegalArgumentException(e)
+        }
         require(backup.version == FORMAT_VERSION)
         validateRecords(backup.trackers)
         return backup.trackers
@@ -64,6 +70,8 @@ internal object BackupCodec {
 }
 
 internal fun encodeSessionCsv(records: List<TrackerRecord>): String = buildString {
+    // Excel reads a CSV without a byte order mark in the ANSI code page.
+    append('\uFEFF')
     append("tracker_id,tracker_name,category,session_id,started_at,ended_at,note,archived_at\r\n")
     for ((tracker, sessions) in records) {
         for (session in sessions) {

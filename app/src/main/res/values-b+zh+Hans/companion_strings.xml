@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rilo_hello">嗨，我是 %1$s。我会陪你一起记着时间。</string>
+    <string name="rilo_first">你开始了。这就很重要。</string>
+    <string name="rilo_steady_1">一天一天来。</string>
+    <string name="rilo_steady_2">在悄悄累积。</string>
+    <string name="rilo_steady_3">这里的每一小时都属于你。</string>
+    <string name="rilo_close">快到了：%1$s。</string>
+    <string name="rilo_reached">%1$s。这是你做到的。</string>
+    <string name="rilo_restart">重新开始需要勇气。</string>
+    <string name="rilo_restart_total">什么都没有白费。目前累计：%1$s。</string>
+    <string name="rilo_scheduled">慢慢来。开始时我会在这里。</string>
+    <string name="rilo_record">这是你迄今最长的一段记录。</string>
+    <string name="rilo_goal">这是你定下的目标。你达到了。</string>
+    <string name="rilo_night">还没睡？我在这儿。</string>
+    <string name="settings_companion">显示 %1$s</string>
+    <string name="restart_kind">你还在这里。这很重要。</string>
+    <string name="restart_kept_title">留在你身边的</string>
+    <string name="restart_this_period">本段记录</string>
+    <string name="first_run_title">你想暂时放下什么？</string>
+    <string name="first_run_private">所有数据都留在此设备上。无需账号。</string>
+</resources>

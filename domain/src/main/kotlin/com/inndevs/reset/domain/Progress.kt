@@ -80,7 +80,9 @@ fun TrackerRecord.progress(now: Instant): TrackerProgress {
  * Period statistics clip phases to a trailing local calendar window. The rate uses
  * time since the first recorded phase, so earlier undocumented time never counts
  * and any gaps between recorded phases remain visible. The current streak remains
- * the full duration of the open phase regardless of the selected reporting period.
+ * the full duration of the open phase regardless of the selected reporting period,
+ * and the longest phase is the full length of any phase that overlaps the window,
+ * so it is never shorter than the current one.
  */
 fun TrackerRecord.statistics(
     now: Instant,
@@ -98,7 +100,7 @@ fun TrackerRecord.statistics(
         val end = session.endedAt?.let { minOf(it, now) } ?: now
         val elapsed = elapsedBetween(maxOf(session.startedAt, from), end)
         total = total.plus(elapsed)
-        longest = maxOf(longest, elapsed)
+        if (end > from) longest = maxOf(longest, elapsedBetween(session.startedAt, end))
         if (session.endedAt != null && session.endedAt >= from && session.endedAt <= now) {
             resets++
         }
@@ -118,9 +120,38 @@ fun TrackerRecord.statistics(
 }
 
 /**
+ * Abstinent stretches and restart marks inside a statistics window, each as a
+ * fraction of the window from its start (0) to now (1), oldest first.
+ */
+data class PeriodRibbon(val stretches: List<Pair<Float, Float>>, val restarts: List<Float>)
+
+/** The window matches [statistics]. Null while it is empty, such as before a scheduled first start. */
+fun TrackerRecord.ribbon(
+    now: Instant,
+    period: StatisticsPeriod = StatisticsPeriod.ALL,
+    zone: ZoneId = ZoneId.systemDefault(),
+): PeriodRibbon? {
+    val first = sessions.minOfOrNull { it.startedAt } ?: return null
+    val from = period.cutoff(now, zone)?.let { maxOf(it, first) } ?: first
+    val span = elapsedBetween(from, now).exactSeconds
+    if (span <= 0.0) return null
+    fun at(time: Instant) = (elapsedBetween(from, time).exactSeconds / span).fraction()
+    val ordered = sessions.sortedBy { it.startedAt }
+    return PeriodRibbon(
+        stretches = ordered.mapNotNull { session ->
+            val start = maxOf(session.startedAt, from)
+            val end = session.endedAt?.let { minOf(it, now) } ?: now
+            if (end > start) at(start) to at(end) else null
+        },
+        restarts = ordered.mapNotNull { it.endedAt }.filter { it >= from && it <= now }.map(::at),
+    )
+}
+
+/**
  * Seconds until this tracker next shows something new without user input: another
  * elapsed day, the end of a day's first hour (widgets write that hour out), a
- * milestone, or a recovery stage. Null when no session is running.
+ * milestone, the end of the day a reached milestone stays highlighted, or a
+ * recovery stage. Null when no session is running.
  */
 fun TrackerRecord.secondsUntilNextStep(now: Instant): Long? {
     val start = activeSession?.startedAt ?: return null
@@ -130,8 +161,10 @@ fun TrackerRecord.secondsUntilNextStep(now: Instant): Long? {
     val nextDay = day + SECONDS_PER_DAY
     val firstHour = (day + SECONDS_PER_HOUR).takeIf { it > elapsed }
     val nextMilestone = milestones.filter { it.durationSeconds > elapsed }.minOfOrNull { it.durationSeconds }
+    val milestoneDayEnd = milestones.filter { it.durationSeconds <= elapsed }.maxOfOrNull { it.durationSeconds }
+        ?.plus(SECONDS_PER_DAY)?.takeIf { it > elapsed }
     val nextStage = recoveryProgress(tracker.category, elapsed).next?.afterSeconds
-    return listOfNotNull(nextDay, firstHour, nextMilestone, nextStage).min() - elapsed
+    return listOfNotNull(nextDay, firstHour, nextMilestone, milestoneDayEnd, nextStage).min() - elapsed
 }
 
 private fun StatisticsPeriod.cutoff(now: Instant, zone: ZoneId): Instant? {

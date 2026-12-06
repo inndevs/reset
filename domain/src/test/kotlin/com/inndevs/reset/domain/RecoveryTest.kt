@@ -60,8 +60,9 @@ class RecoveryTest {
         assertEquals(1_200L, record.secondsUntilNextStep(start.plusSeconds(2_400)))
         // Caffeine withdrawal can begin after 12 hours, before the day rolls over.
         assertEquals(12 * SECONDS_PER_HOUR - 3_600, record.secondsUntilNextStep(start.plusSeconds(3_600)))
-        // On day two the written-out zero hour ends first.
-        assertEquals(SECONDS_PER_HOUR - 60, record.secondsUntilNextStep(start.plusSeconds(SECONDS_PER_DAY + 60)))
+        // On day two the day after the 40-minute milestone ends first, then the written-out zero hour.
+        assertEquals(2_340L, record.secondsUntilNextStep(start.plusSeconds(SECONDS_PER_DAY + 60)))
+        assertEquals(SECONDS_PER_HOUR - 2_400, record.secondsUntilNextStep(start.plusSeconds(SECONDS_PER_DAY + 2_400)))
         assertEquals(SECONDS_PER_DAY - 2 * SECONDS_PER_HOUR, record.secondsUntilNextStep(start.plusSeconds(SECONDS_PER_DAY * 5 + 2 * SECONDS_PER_HOUR)))
     }
 

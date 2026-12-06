@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rilo_hello">Hoi, ik ben %1$s. Ik houd de tijd met je bij.</string>
+    <string name="rilo_first">Je bent begonnen. Dat telt.</string>
+    <string name="rilo_steady_1">Eén dag tegelijk.</string>
+    <string name="rilo_steady_2">Het telt rustig op.</string>
+    <string name="rilo_steady_3">Elk uur hier is van jou.</string>
+    <string name="rilo_close">Bijna zover: %1$s.</string>
+    <string name="rilo_reached">%1$s. Dat heb jij gedaan.</string>
+    <string name="rilo_restart">Opnieuw beginnen vraagt moed.</string>
+    <string name="rilo_restart_total">Er is niets verloren. Totaal tot nu toe: %1$s.</string>
+    <string name="rilo_scheduled">Neem de tijd. Ik ben er als het begint.</string>
+    <string name="rilo_record">Je langste periode tot nu toe.</string>
+    <string name="rilo_goal">Jij hebt dit doel gesteld. Je hebt het gehaald.</string>
+    <string name="rilo_night">Nog wakker? Ik ben er.</string>
+    <string name="settings_companion">%1$s tonen</string>
+    <string name="restart_kind">Je bent er nog. Dat doet ertoe.</string>
+    <string name="restart_kept_title">Wat bij je blijft</string>
+    <string name="restart_this_period">Deze periode</string>
+    <string name="first_run_title">Waarvan wil je een pauze nemen?</string>
+    <string name="first_run_private">Alles blijft op dit apparaat. Geen account.</string>
+</resources>

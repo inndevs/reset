@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rilo_hello">こんにちは、%1$sです。いっしょに時間を見守ります。</string>
+    <string name="rilo_first">始めましたね。それだけで意味があります。</string>
+    <string name="rilo_steady_1">今日一日を大切に。</string>
+    <string name="rilo_steady_2">静かに積み重なっています。</string>
+    <string name="rilo_steady_3">ここでの一時間一時間は、あなたのものです。</string>
+    <string name="rilo_close">もうすぐです：%1$s。</string>
+    <string name="rilo_reached">%1$s。あなたが成し遂げました。</string>
+    <string name="rilo_restart">もう一度始めるには勇気がいります。</string>
+    <string name="rilo_restart_total">何も消えていません。これまでの合計：%1$s。</string>
+    <string name="rilo_scheduled">ゆっくりで大丈夫です。始まるときもここにいます。</string>
+    <string name="rilo_record">これまでで最長の期間です。</string>
+    <string name="rilo_goal">自分で決めた目標に、到達しました。</string>
+    <string name="rilo_night">まだ起きていますか。ここにいますよ。</string>
+    <string name="settings_companion">%1$sを表示</string>
+    <string name="restart_kind">あなたは今もここにいます。それが大切です。</string>
+    <string name="restart_kept_title">これからも残るもの</string>
+    <string name="restart_this_period">今回の期間</string>
+    <string name="first_run_title">何をひと休みしたいですか。</string>
+    <string name="first_run_private">すべてこの端末内に保存されます。アカウントは不要です。</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rilo_hello">Hallo, ich bin %1$s. Ich behalte die Zeit mit dir im Blick.</string>
+    <string name="rilo_first">Du hast angefangen. Das zählt.</string>
+    <string name="rilo_steady_1">Einen Tag nach dem anderen.</string>
+    <string name="rilo_steady_2">Es summiert sich, ganz leise.</string>
+    <string name="rilo_steady_3">Jede Stunde hier gehört dir.</string>
+    <string name="rilo_close">Fast geschafft: %1$s.</string>
+    <string name="rilo_reached">%1$s. Das hast du geschafft.</string>
+    <string name="rilo_restart">Neu anzufangen braucht Mut.</string>
+    <string name="rilo_restart_total">Nichts ist verloren. Bisher insgesamt: %1$s.</string>
+    <string name="rilo_scheduled">Lass dir Zeit. Ich bin da, wenn es losgeht.</string>
+    <string name="rilo_record">Deine bisher längste Phase.</string>
+    <string name="rilo_goal">Du hast dir dieses Ziel gesetzt. Du hast es erreicht.</string>
+    <string name="rilo_night">Noch wach? Ich bin da.</string>
+    <string name="settings_companion">%1$s anzeigen</string>
+    <string name="restart_kind">Du bist noch hier. Das ist wichtig.</string>
+    <string name="restart_kept_title">Was dir bleibt</string>
+    <string name="restart_this_period">Diese Phase</string>
+    <string name="first_run_title">Wovon möchtest du eine Pause?</string>
+    <string name="first_run_private">Alles bleibt auf diesem Gerät. Kein Konto.</string>
+</resources>
