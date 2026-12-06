@@ -38,6 +38,7 @@ import androidx.compose.ui.window.Dialog
 import com.inndevs.reset.R
 import com.inndevs.reset.ui.appLocale
 import java.time.Instant
+import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
@@ -59,6 +60,8 @@ internal fun TrackerDateTimeField(
     val zone = ZoneId.systemDefault()
     val local = instant.atZone(zone)
     val date = local.toLocalDate()
+    // Keeps the current offset when a DST change makes the new local time ambiguous.
+    fun pick(dateTime: LocalDateTime) = onChange(ZonedDateTime.ofLocal(dateTime, zone, local.offset).toInstant())
     val locale = appLocale()
     val context = LocalContext.current
     val dateText = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
@@ -71,15 +74,11 @@ internal fun TrackerDateTimeField(
             OutlinedButton(
                 onClick = { selectingDate = true },
                 modifier = Modifier.semantics { contentDescription = "$dateDescription, $dateText" },
-            ) {
-                Text(dateText)
-            }
+            ) { Text(dateText) }
             OutlinedButton(
                 onClick = { selectingTime = true },
                 modifier = Modifier.semantics { contentDescription = "$timeDescription, $timeText" },
-            ) {
-                Text(timeText)
-            }
+            ) { Text(timeText) }
         }
     }
     if (selectingDate) {
@@ -90,8 +89,7 @@ internal fun TrackerDateTimeField(
         val selectableDates = object : SelectableDates {
             override fun isSelectableDate(utcTimeMillis: Long): Boolean {
                 val value = Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate()
-                return (minDate == null || !value.isBefore(minDate)) &&
-                    (maxDate == null || !value.isAfter(maxDate))
+                return (minDate == null || value >= minDate) && (maxDate == null || value <= maxDate)
             }
 
             override fun isSelectableYear(year: Int): Boolean =
@@ -109,22 +107,16 @@ internal fun TrackerDateTimeField(
                     enabled = picker.selectedDateMillis?.let(selectableDates::isSelectableDate) == true,
                     onClick = {
                         picker.selectedDateMillis?.let { millis ->
-                            val selectedDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
-                            val selected = selectedDate.atTime(local.toLocalTime())
-                            onChange(ZonedDateTime.ofLocal(selected, zone, local.offset).toInstant())
+                            pick(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate().atTime(local.toLocalTime()))
                         }
                         selectingDate = false
                     },
                 ) { Text(stringResource(R.string.tracker_dialog_ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { selectingDate = false }) {
-                    Text(stringResource(R.string.tracker_editor_cancel))
-                }
+                TextButton(onClick = { selectingDate = false }) { Text(stringResource(R.string.tracker_editor_cancel)) }
             },
-        ) {
-            DatePicker(state = picker)
-        }
+        ) { DatePicker(state = picker) }
     }
     if (selectingTime) {
         val picker = rememberTimePickerState(
@@ -146,9 +138,8 @@ internal fun TrackerDateTimeField(
                             Text(stringResource(R.string.tracker_editor_cancel))
                         }
                         TextButton(onClick = {
-                            val selected = date.atTime(picker.hour, picker.minute)
                             if (picker.hour != local.hour || picker.minute != local.minute) {
-                                onChange(ZonedDateTime.ofLocal(selected, zone, local.offset).toInstant())
+                                pick(date.atTime(picker.hour, picker.minute))
                             }
                             selectingTime = false
                         }) {

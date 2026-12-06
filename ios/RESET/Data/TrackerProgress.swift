@@ -26,7 +26,8 @@ struct TrackerProgress {
     let savedTime: TimeInterval?
 }
 
-/// Abstinent stretches and restart marks inside a statistics window, each as a fraction of the window from its start (0) to now (1), oldest first.
+/// Abstinent stretches and restart marks inside a statistics window, each as a fraction
+/// of the window from its start (0) to now (1), oldest first.
 struct PeriodRibbon: Equatable {
     let stretches: [ClosedRange<Double>]
     let restarts: [Double]
@@ -47,25 +48,14 @@ extension TrackerRecord {
     func progress(now: Date) -> TrackerProgress {
         let start = activeSession?.startedAt
         let elapsed = start.map { elapsedTime(from: $0, to: now) } ?? 0
-        var next: Milestone?
-        var previous: Int64 = 0
-        for milestone in milestones {
-            let duration = milestone.durationSeconds
-            if Double(duration) <= elapsed {
-                previous = max(previous, duration)
-            } else if duration < next?.durationSeconds ?? Int64.max {
-                next = milestone
-            }
-        }
+        let next = nextMilestone(Int64(elapsed))
+        let previous = lastReached(Int64(elapsed))?.durationSeconds ?? 0
         let milestoneFraction = next.map {
             percentage((elapsed - Double(previous)) / Double($0.durationSeconds - previous))
         } ?? (milestones.isEmpty ? 0 : 1)
-
-        let targetFraction: Double?
+        var targetFraction: Double?
         if let start, let target = tracker.targetAt, target > start {
             targetFraction = percentage(elapsed / elapsedTime(from: start, to: target))
-        } else {
-            targetFraction = nil
         }
         let estimates = estimates(for: elapsed)
         return TrackerProgress(
@@ -76,25 +66,16 @@ extension TrackerRecord {
     }
 
     func statistics(now: Date, period: StatisticsPeriod = .all, calendar: Calendar = .current) -> TrackerStatistics {
-        let first = sessions.map(\.startedAt).min() ?? now
-        var gregorian = Calendar(identifier: .gregorian)
-        gregorian.timeZone = calendar.timeZone
-        let from = period.cutoff(now, calendar: gregorian).map { max(first, $0) } ?? first
+        let from = windowStart(now: now, period: period, calendar: calendar) ?? now
         let current = activeSession.map { elapsedTime(from: $0.startedAt, to: now) } ?? 0
         var total: TimeInterval = 0
         var longest: TimeInterval = 0
-        var resets = 0
         for session in sessions {
             let end = session.endedAt.map { min($0, now) } ?? now
-            let elapsed = elapsedTime(from: max(session.startedAt, from), to: end)
-            total += elapsed
-            // The longest period is the full length of any period overlapping the window, so it is never shorter than the current one.
+            total += elapsedTime(from: max(session.startedAt, from), to: end)
             if end > from { longest = max(longest, elapsedTime(from: session.startedAt, to: end)) }
-            if let endedAt = session.endedAt, endedAt >= from, endedAt <= now {
-                resets += 1
-            }
         }
-
+        let resets = sessions.filter { $0.endedAt.map { $0 >= from && $0 <= now } ?? false }.count
         let documented = elapsedTime(from: from, to: now)
         let estimates = estimates(for: total)
         return TrackerStatistics(
@@ -106,10 +87,7 @@ extension TrackerRecord {
 
     /// The window matches `statistics`. Nil while it is empty, such as before a scheduled first start.
     func ribbon(now: Date, period: StatisticsPeriod = .all, calendar: Calendar = .current) -> PeriodRibbon? {
-        guard let first = sessions.map(\.startedAt).min() else { return nil }
-        var gregorian = Calendar(identifier: .gregorian)
-        gregorian.timeZone = calendar.timeZone
-        let from = period.cutoff(now, calendar: gregorian).map { max(first, $0) } ?? first
+        guard let from = windowStart(now: now, period: period, calendar: calendar) else { return nil }
         let span = elapsedTime(from: from, to: now)
         guard span > 0 else { return nil }
         func at(_ time: Date) -> Double { percentage(elapsedTime(from: from, to: time) / span) }
@@ -127,6 +105,22 @@ extension TrackerRecord {
     /// Whole seconds between two instants, rounded like every other duration of a record.
     func wholeSeconds(from start: Date, to end: Date) -> Int64 {
         wholeSeconds(elapsedTime(from: start, to: end))
+    }
+
+    func lastReached(_ elapsedSeconds: Int64) -> Milestone? {
+        milestones.filter { $0.durationSeconds <= elapsedSeconds }.max { $0.durationSeconds < $1.durationSeconds }
+    }
+
+    func nextMilestone(_ elapsedSeconds: Int64) -> Milestone? {
+        milestones.filter { $0.durationSeconds > elapsedSeconds }.min { $0.durationSeconds < $1.durationSeconds }
+    }
+
+    /// The first recorded start, or the period's cutoff when that is later. Gregorian like Android.
+    private func windowStart(now: Date, period: StatisticsPeriod, calendar: Calendar) -> Date? {
+        guard let first = sessions.map(\.startedAt).min() else { return nil }
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        return period.cutoff(now, calendar: gregorian).map { max(first, $0) } ?? first
     }
 
     private func estimates(for elapsed: TimeInterval) -> (money: Decimal?, consumption: Double?, time: TimeInterval?) {

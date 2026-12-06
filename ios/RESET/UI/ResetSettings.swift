@@ -54,16 +54,18 @@ struct ResetSettingsView: View {
                     Text("no_archived_trackers").foregroundStyle(.secondary)
                 } else {
                     ForEach(store.archivedRecords) { record in
+                        let tracker = record.tracker
                         NavigationLink(value: record.id) {
                             HStack(spacing: 10) {
-                                TrackerBadge(tracker: record.tracker)
+                                TrackerBadge(tracker: tracker)
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(record.tracker.name).font(.headline)
-                                    if record.tracker.name != record.tracker.category.label {
-                                        Text(record.tracker.category.label).font(.caption).foregroundStyle(.secondary)
+                                    Text(tracker.name).font(.headline)
+                                    if tracker.name != tracker.category.label {
+                                        Text(tracker.category.label).font(.caption).foregroundStyle(.secondary)
                                     }
                                 }
-                            }.padding(.vertical, 4)
+                            }
+                            .padding(.vertical, 4)
                         }
                     }
                 }
@@ -113,8 +115,8 @@ struct ResetSettingsView: View {
     private func prepareExport(asCSV: Bool) {
         do {
             let data = try asCSV ? store.exportCSV() : store.exportJSON()
-            let type: UTType = asCSV ? .commaSeparatedText : .json
-            export = ExportRequest(document: ResetFile(data: data), type: type, name: asCSV ? "reset-history" : "reset-backup")
+            export = ExportRequest(document: ResetFile(data: data), type: asCSV ? .commaSeparatedText : .json,
+                                   name: asCSV ? "reset-history" : "reset-backup")
             showsExport = true
         } catch { inform("export_error") }
     }
@@ -198,16 +200,15 @@ struct ResetFile: FileDocument {
     static var readableContentTypes: [UTType] { [.json, .commaSeparatedText] }
     let data: Data
 
-    init(data: Data) { self.data = data }
-
-    init(configuration: ReadConfiguration) throws {
-        guard let data = configuration.file.regularFileContents else {
-            throw CocoaError(.fileReadCorruptFile)
-        }
-        self.data = data
-    }
-
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
         FileWrapper(regularFileWithContents: data)
+    }
+}
+
+// In an extension, so the memberwise `init(data:)` stays.
+extension ResetFile {
+    init(configuration: ReadConfiguration) throws {
+        guard let data = configuration.file.regularFileContents else { throw CocoaError(.fileReadCorruptFile) }
+        self.data = data
     }
 }

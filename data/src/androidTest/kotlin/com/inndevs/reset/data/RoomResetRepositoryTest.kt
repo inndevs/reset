@@ -73,16 +73,8 @@ class RoomResetRepositoryTest {
             val before = repo.snapshot()
             assertEquals(dailyLostTime, before.single().tracker.dailyLostTime)
 
-            try {
-                repo.update(id, draft("An overlapping edit"), now)
-                fail("An edit cannot overlap recorded sessions")
-            } catch (_: IllegalArgumentException) {
-            }
-            try {
-                repo.importJson("""{"version":99,"trackers":[]}""")
-                fail("An unsupported backup cannot replace the database")
-            } catch (_: IllegalArgumentException) {
-            }
+            assertRejected { repo.update(id, draft("An overlapping edit"), now) }
+            assertRejected { repo.importJson("""{"version":99,"trackers":[]}""") }
             assertEquals(before, repo.snapshot())
 
             val backup = repo.exportJson()
@@ -110,12 +102,8 @@ class RoomResetRepositoryTest {
                 { repo.update(id, draft("Caffeine").copy(targetAt = start), now) },
                 { repo.update(id, draft("Caffeine").copy(targetAt = start.minusSeconds(60)), now) },
             )
-            for ((index, action) in rejected.withIndex()) {
-                try {
-                    action()
-                    fail("Rejected change $index was accepted")
-                } catch (_: IllegalArgumentException) {
-                }
+            for (action in rejected) {
+                assertRejected(action)
                 assertEquals(before, repo.snapshot())
             }
         }
@@ -252,6 +240,15 @@ class RoomResetRepositoryTest {
         withDatabase { db ->
             assertTrue(RoomResetRepository(db).snapshot().isEmpty())
         }
+    }
+
+    private suspend fun assertRejected(action: suspend () -> Unit) {
+        try {
+            action()
+        } catch (_: IllegalArgumentException) {
+            return
+        }
+        fail("The change was accepted")
     }
 
     private inline fun <T> withDatabase(block: (ResetDatabase) -> T): T {

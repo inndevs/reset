@@ -69,7 +69,7 @@ import java.time.Instant
 import kotlin.math.PI
 import kotlin.math.sin
 
-internal enum class RailState { REACHED, NEXT, UPCOMING }
+private enum class RailState { REACHED, NEXT, UPCOMING }
 
 private val railMarker = 32.dp
 private const val COLLAPSED_ROWS = 3
@@ -79,14 +79,9 @@ private const val BLOOM_MILLIS = 900
 
 /** A card that holds one vertical timeline. */
 @Composable
-internal fun RailCard(
-    title: String,
-    summary: String,
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
+private fun RailCard(title: String, summary: String, content: @Composable ColumnScope.() -> Unit) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -98,11 +93,7 @@ internal fun RailCard(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    title,
-                    Modifier.weight(1f).semantics { heading() },
-                    style = MaterialTheme.typography.titleMedium,
-                )
+                Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                 Text(
                     summary,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -120,7 +111,7 @@ internal fun RailCard(
  * marker once, for the step that was just reached.
  */
 @Composable
-internal fun RailRow(
+private fun RailRow(
     state: RailState,
     accent: Color,
     last: Boolean,
@@ -148,20 +139,23 @@ internal fun RailRow(
             }
         },
     ) {
-        // Colour marks what is reached or due next. Later steps stay quiet until their turn.
-        val marker = if (bloomKey == null) Modifier.size(railMarker) else Modifier.size(railMarker)
-            .drawBehind {
-                val t = bloom.value
-                if (t < 1f) {
-                    val out = 1f - (1f - t) * (1f - t)
-                    drawCircle(accent, size.minDimension / 2 + 12.dp.toPx() * out, alpha = 0.4f * (1f - t), style = Stroke(2.dp.toPx()))
+        val marker = Modifier.size(railMarker).then(
+            if (bloomKey == null) Modifier
+            else Modifier
+                .drawBehind {
+                    val t = bloom.value
+                    if (t < 1f) {
+                        val out = 1f - (1f - t) * (1f - t)
+                        drawCircle(accent, size.minDimension / 2 + 12.dp.toPx() * out, alpha = 0.4f * (1f - t), style = Stroke(2.dp.toPx()))
+                    }
                 }
-            }
-            .graphicsLayer {
-                val scale = 1f + 0.25f * sin(PI.toFloat() * (bloom.value / 0.6f).coerceAtMost(1f))
-                scaleX = scale
-                scaleY = scale
-            }
+                .graphicsLayer {
+                    val scale = 1f + 0.25f * sin(PI.toFloat() * (bloom.value / 0.6f).coerceAtMost(1f))
+                    scaleX = scale
+                    scaleY = scale
+                },
+        )
+        // Colour marks what is reached or due next. Later steps stay quiet until their turn.
         when (state) {
             RailState.REACHED -> Box(marker.background(accent.copy(alpha = 0.15f), CircleShape), Alignment.Center) {
                 if (symbol != null) Glyph(symbol, Modifier.size(19.dp), accent)
@@ -226,6 +220,11 @@ private fun <T> List<T>.aroundNext(reached: Int): List<T> {
 }
 
 @Composable
+internal fun NoteText(text: String, modifier: Modifier = Modifier) {
+    Text(text, modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+}
+
+@Composable
 private fun RailProgress(fraction: Float, accent: Color) {
     ResetProgressBar(fraction, accent, MaterialTheme.colorScheme.surfaceContainerHighest, Modifier.padding(top = 8.dp), height = 5.dp)
 }
@@ -240,9 +239,9 @@ internal fun MilestoneCard(
     progress: TrackerProgress,
     startedAt: Instant?,
     accent: Color,
-    celebrate: Milestone? = null,
-    celebrateKey: Any? = celebrate,
-    pulse: Boolean = true,
+    celebrate: Milestone?,
+    celebrateKey: Any?,
+    pulse: Boolean,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val reached = milestones.count { it.durationSeconds <= progress.elapsedSeconds }
@@ -251,13 +250,7 @@ internal fun MilestoneCard(
         title = stringResource(R.string.tracker_milestones),
         summary = stringResource(R.string.reached_of_total, reached, milestones.size),
     ) {
-        if (milestones.isEmpty()) {
-            Text(
-                stringResource(R.string.tracker_milestone_none),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
+        if (milestones.isEmpty()) NoteText(stringResource(R.string.tracker_milestone_none))
         visible.forEachIndexed { index, milestone ->
             val state = when {
                 milestone.durationSeconds <= progress.elapsedSeconds -> RailState.REACHED
@@ -340,12 +333,7 @@ internal fun RecoveryCard(category: Category, progress: TrackerProgress) {
             StageRow(stage, state, progress, stages.getOrNull(reached - 1), last = index == visible.lastIndex)
         }
         if (stages.size > COLLAPSED_ROWS) RailToggle(expanded) { expanded = !expanded }
-        Text(
-            stringResource(R.string.recovery_disclaimer),
-            Modifier.padding(top = 6.dp, bottom = 4.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall,
-        )
+        NoteText(stringResource(R.string.recovery_disclaimer), Modifier.padding(top = 6.dp, bottom = 4.dp))
     }
 }
 

@@ -113,11 +113,7 @@ final class TrackerStore: ObservableObject {
 
     func setArchived(_ id: UUID, archived: Bool, now: Date = .now) throws {
         try updateRecord(id) { record in
-            if archived {
-                if record.tracker.archivedAt == nil { record.tracker.archivedAt = try BackupDate.atStoragePrecision(now) }
-            } else {
-                record.tracker.archivedAt = nil
-            }
+            record.tracker.archivedAt = try archived ? record.tracker.archivedAt ?? BackupDate.atStoragePrecision(now) : nil
         }
     }
 
@@ -133,15 +129,12 @@ final class TrackerStore: ObservableObject {
         guard active.count == activeIDs.count, active == Set(activeRecords.map(\.id)) else {
             throw TrackerStoreError.invalidInput
         }
-        let ordered = activeIDs + archivedRecords.map(\.id)
-        let positions = Dictionary(uniqueKeysWithValues: ordered.enumerated().map { ($0.element, $0.offset) })
-        let updated = try records.map { current in
-            guard let index = positions[current.id] else { throw TrackerStoreError.invalidInput }
-            var record = current
+        let byID = Dictionary(uniqueKeysWithValues: records.map { ($0.id, $0) })
+        try save((activeIDs + archivedRecords.map(\.id)).enumerated().map { index, id in
+            var record = byID[id]!
             record.tracker.sortOrder = index
             return record
-        }.sorted { $0.tracker.sortOrder < $1.tracker.sortOrder }
-        try save(updated)
+        })
     }
 
     func addJournalEntry(trackerID: UUID, content: String, now: Date = .now) throws {
@@ -214,7 +207,6 @@ final class TrackerStore: ObservableObject {
 
     private static let keptPrefix = "trackers.unreadable-"
 
-    /// Removes every copy of an unreadable store that a restore left beside the store. Best effort.
     private func removeKeptCopies() {
         guard let directory = try? storageURL().deletingLastPathComponent(),
               let files = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else { return }

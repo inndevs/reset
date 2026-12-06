@@ -5,7 +5,6 @@
     <string name="tab_settings">Ayarlar</string>
     <string name="add_tracker">Sayaç ekle</string>
     <string name="dashboard_heading">İlerlemen</string>
-    <string name="dashboard_first_steps">Senin için önemli değişiklikleri takip et.</string>
     <string name="your_trackers">Sayaçların</string>
     <string name="all_milestones_done">Tüm dönüm noktalarına ulaşıldı</string>
     <string name="next_milestone_short">Sıradaki · %1$s</string>

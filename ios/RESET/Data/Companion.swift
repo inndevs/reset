@@ -53,14 +53,9 @@ extension TrackerRecord {
             )
         }
 
-        var gregorian = Calendar(identifier: .gregorian)
-        gregorian.timeZone = calendar.timeZone
-        let local = gregorian.dateComponents([.year, .month, .day, .hour], from: now)
-        var utc = Calendar(identifier: .gregorian)
-        utc.timeZone = TimeZone(secondsFromGMT: 0) ?? calendar.timeZone
-        let midnight = utc.date(from: DateComponents(year: local.year, month: local.month, day: local.day)) ?? now
-        let epochDay = Int((midnight.timeIntervalSince1970 / 86_400).rounded(.down))
-        let steady = CueLine(rawValue: CueLine.steady1.rawValue + ((epochDay % 3) + 3) % 3) ?? .steady1
+        let localSeconds = now.timeIntervalSince1970 + Double(calendar.timeZone.secondsFromGMT(for: now))
+        let epochDay = Int((localSeconds / 86_400).rounded(.down))
+        let steady = CueLine(rawValue: CueLine.steady1.rawValue + (epochDay % 3 + 3) % 3) ?? .steady1
         guard let session else { return cue(.steady, .calm, steady) }
         if session.startedAt > now { return cue(.scheduled, .sleepy, .scheduled) }
 
@@ -72,7 +67,7 @@ extension TrackerRecord {
         }
 
         let last = lastReached(elapsed)
-        let next = milestones.filter { $0.durationSeconds > elapsed }.min { $0.durationSeconds < $1.durationSeconds }
+        let next = nextMilestone(elapsed)
         if let last {
             let sinceLast = elapsed - last.durationSeconds
             let window = next.map { min(firstSeconds, ($0.durationSeconds - last.durationSeconds) / 4) } ?? firstSeconds
@@ -99,7 +94,7 @@ extension TrackerRecord {
             if next.durationSeconds - elapsed <= reach { return cue(.close, .eager, .close, milestone: next) }
         }
 
-        let localHour = local.hour ?? 12
+        let localHour = calendar.component(.hour, from: now)
         if !restarted && elapsed < firstSeconds { return cue(.first, .calm, .first) }
         if restarted && elapsed < recentSeconds { return cue(.restartRecent, .tender, .restart) }
         if localHour >= 23 || localHour < 5 { return cue(.night, .sleepy, .night) }
@@ -112,10 +107,6 @@ extension TrackerRecord {
         let elapsed = wholeSeconds(from: start, to: now)
         return lastReached(elapsed).flatMap { elapsed - $0.durationSeconds < windowSeconds ? $0 : nil }
     }
-
-    fileprivate func lastReached(_ elapsedSeconds: Int64) -> Milestone? {
-        milestones.filter { $0.durationSeconds <= elapsedSeconds }.max { $0.durationSeconds < $1.durationSeconds }
-    }
 }
 
 enum Companion {
@@ -125,13 +116,15 @@ enum Companion {
     /// id to its highest celebrated milestone.
     static func dashboardCue(records: [TrackerRecord], now: Date, calendar: Calendar = .current,
                              celebrated: [UUID: Int64] = [:]) -> CompanionCue {
-        var best: CompanionCue?
-        for record in records where record.tracker.archivedAt == nil {
-            guard let session = record.activeSession else { continue }
-            let cue = record.companionCue(now: now, calendar: calendar, celebratedSeconds: celebrated[session.id] ?? 0)
-            if best.map({ cue.kind < $0.kind }) ?? true { best = cue }
-        }
-        return best ?? CompanionCue(kind: .hello, mood: .calm, line: .hello)
+        records.lazy
+            .filter { $0.tracker.archivedAt == nil }
+            .compactMap { record in
+                record.activeSession.map {
+                    record.companionCue(now: now, calendar: calendar, celebratedSeconds: celebrated[$0.id] ?? 0)
+                }
+            }
+            .min { $0.kind < $1.kind }
+            ?? CompanionCue(kind: .hello, mood: .calm, line: .hello)
     }
 
     /// `celebrated` without anything that should no longer play: a tracker's newest reached
@@ -140,21 +133,15 @@ enum Companion {
     /// what is reached now, so milestones that come round again after the start was moved forward
     /// are celebrated again.
     static func settledCelebrations(records: [TrackerRecord], now: Date, celebrated: [UUID: Int64]) -> [UUID: Int64] {
-        var utc = Calendar(identifier: .gregorian)
-        utc.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
         var result: [UUID: Int64] = [:]
         for record in records {
             guard let session = record.activeSession else { continue }
             let elapsed = session.startedAt < now ? record.wholeSeconds(from: session.startedAt, to: now) : -1
             let reached = record.lastReached(elapsed)?.durationSeconds ?? 0
             let stored = celebrated[session.id].map { min($0, reached) }.flatMap { $0 > 0 ? $0 : nil }
-            var settled = stored
-            if reached > stored ?? 0,
-               elapsed - reached >= day
-                || record.companionCue(now: now, calendar: utc, celebratedSeconds: stored ?? 0).kind == .restartFresh {
-                settled = reached
-            }
-            if let settled { result[session.id] = settled }
+            let settle = reached > stored ?? 0 && (elapsed - reached >= day
+                || record.companionCue(now: now, celebratedSeconds: stored ?? 0).kind == .restartFresh)
+            result[session.id] = settle ? reached : stored
         }
         return result
     }

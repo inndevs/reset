@@ -15,16 +15,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 
 @Serializable
-enum class Category {
-    NICOTINE,
-    ALCOHOL,
-    CANNABIS,
-    CAFFEINE,
-    SUGAR,
-    SOCIAL_MEDIA,
-    GAMBLING,
-    CUSTOM,
-}
+enum class Category { NICOTINE, ALCOHOL, CANNABIS, CAFFEINE, SUGAR, SOCIAL_MEDIA, GAMBLING, CUSTOM }
 
 @Serializable
 data class Tracker(
@@ -100,9 +91,7 @@ data class MilestoneDraft(val durationSeconds: Long, val title: String)
 const val SECONDS_PER_DAY = 86_400L
 const val SECONDS_PER_HOUR = 3_600L
 
-val defaultMilestoneSeconds = listOf(12 * 3_600L, SECONDS_PER_DAY) +
-    listOf(3, 7, 14, 30, 60, 90, 180, 365, 730, 1_095, 1_460, 1_825).map {
-        it * SECONDS_PER_DAY
-    }
+val defaultMilestoneSeconds = listOf(12 * SECONDS_PER_HOUR) +
+    listOf(1, 3, 7, 14, 30, 60, 90, 180, 365, 730, 1_095, 1_460, 1_825).map { it * SECONDS_PER_DAY }
 
 val defaultMilestones = defaultMilestoneSeconds.map { MilestoneDraft(it, "") }

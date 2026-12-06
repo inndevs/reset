@@ -77,7 +77,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.inndevs.reset.domain.Celebration
 import com.inndevs.reset.domain.CompanionCue
-import com.inndevs.reset.domain.Milestone
 import com.inndevs.reset.domain.RiloMood
 import java.util.UUID
 import kotlin.math.PI
@@ -91,13 +90,13 @@ import kotlinx.coroutines.launch
 
 /**
  * Colours of the companion. [face] fills the inside of the ring on a surface and is null on
- * the hero, where the backdrop shows through. The alpha of [track] and [cheek] is kept and
- * scaled by the pose.
+ * the hero, where the backdrop shows through. The alpha of [track], [cheek] and [shadow] is
+ * kept and scaled by the pose.
  */
 @Immutable
-data class RiloPalette(val ring: Color, val track: Color, val face: Color?, val eyes: Color, val cheek: Color) {
+data class RiloPalette(val ring: Color, val track: Color, val face: Color?, val eyes: Color, val cheek: Color, val shadow: Color) {
     companion object {
-        val Hero = RiloPalette(HeroMint, HeroMint.copy(alpha = 0.16f), null, HeroInk, HeroDawn)
+        val Hero = RiloPalette(HeroMint, HeroMint.copy(alpha = 0.16f), null, HeroInk, HeroDawn, Color.Black.copy(alpha = 0.22f))
 
         @Composable
         fun surface(): RiloPalette {
@@ -109,6 +108,7 @@ data class RiloPalette(val ring: Color, val track: Color, val face: Color?, val 
                 face = scheme.primaryContainer,
                 eyes = scheme.onPrimaryContainer,
                 cheek = HeroDawn.copy(alpha = if (dark) 0.9f else 0.8f),
+                shadow = scheme.onSurface.copy(alpha = 0.10f),
             )
         }
     }
@@ -121,7 +121,7 @@ enum class BubbleTail { TopEnd, Start, None }
  * starts at the tuft; without it the body is the open brand ring. A new non-null
  * [celebrateKey] plays the milestone celebration once: the smile becomes the brand check
  * and back. [quiet] drops every hop. [greet] hops twice on entry; [interactive] hops on a
- * tap and must stay off inside clickable containers.
+ * tap and must stay off inside clickable containers. [grounded] draws the ground shadow.
  *
  * One canvas, drawn from state that is read in the draw phase only. Hidden from
  * accessibility and never mirrored. Give it a square size of at least 32 dp; below that
@@ -137,8 +137,73 @@ fun Rilo(
     quiet: Boolean = false,
     greet: Boolean = false,
     interactive: Boolean = false,
+    grounded: Boolean = progress == null,
 ) {
-    RiloFigure(mood, modifier, palette, progress, celebrateKey, quiet, greet, interactive, grounded = progress == null)
+    val reduce = LocalReduceMotion.current
+    val target = progress?.let { if (it.isNaN()) 0f else it.coerceIn(0f, 1f) }
+    val puppet = remember { RiloPuppet(mood) }
+    val ring = remember { Animatable(target ?: 0f) }
+    val party = remember { Animatable(0f) }
+    val hop = remember { Animatable(1f) }
+    val clock = rememberIdleClock(idleMotionAllowed())
+    val scope = rememberCoroutineScope()
+
+    suspend fun playHop(lift: Float, tuft: Float, count: Int, millis: Int) {
+        puppet.hopLift = lift
+        puppet.hopTuft = tuft
+        puppet.hopCount = count
+        hop.snapTo(0f)
+        hop.animateTo(1f, tween(millis, easing = LinearEasing))
+    }
+
+    LaunchedEffect(mood, reduce) { puppet.moveTo(mood, reduce) }
+    LaunchedEffect(target, reduce) {
+        if (target == null) return@LaunchedEffect
+        val change = target - ring.value
+        when {
+            reduce || abs(change) < RISING_STEP -> ring.snapTo(target)
+            change > 0f -> ring.animateTo(target, tween(Motion.Settle, easing = Motion.SettleEasing))
+            else -> {
+                // Reaching a milestone empties the ring a moment before its celebration arrives; holding
+                // the full ring until then lets the celebration start from it. Any other drop just snaps.
+                delay(RING_DROP_HOLD_MILLIS)
+                ring.snapTo(target)
+            }
+        }
+    }
+    LaunchedEffect(celebrateKey, reduce) {
+        // A key that changes halfway must not leave the pose stuck between the face and the mark.
+        party.snapTo(0f)
+        if (celebrateKey == null || reduce || !celebrateKey.isFreshCelebration()) return@LaunchedEffect
+        puppet.celebrateFrom = puppet.shownSweep
+        puppet.fullCelebration = !quiet
+        party.animateTo(CELEBRATION_MILLIS.toFloat(), tween(CELEBRATION_MILLIS.toInt(), easing = LinearEasing))
+        party.snapTo(0f)
+    }
+    LaunchedEffect(Unit) {
+        if (greet && !quiet && !reduce) {
+            delay(GREETING_DELAY_MILLIS)
+            playHop(lift = 0.06f, tuft = 0.03f, count = 2, millis = 640)
+        }
+    }
+    val tap = if (interactive && !quiet && !reduce) {
+        Modifier.pointerInput(Unit) {
+            detectTapGestures { if (!hop.isRunning) scope.launch { playHop(lift = 0.05f, tuft = 0.02f, count = 1, millis = 260) } }
+        }
+    } else Modifier
+    Spacer(
+        modifier.defaultMinSize(56.dp, 56.dp).clearAndSetSemantics {}.then(tap).graphicsLayer().drawBehind {
+            puppet.draw(
+                scope = this,
+                palette = palette,
+                grounded = grounded,
+                ring = if (target == null) -1f else ring.value,
+                party = party.value,
+                hop = hop.value,
+                seconds = clock.longValue / 1e9f,
+            )
+        },
+    )
 }
 
 /**
@@ -161,7 +226,7 @@ fun RiloRing(
         return
     }
     Box(modifier.size(size)) {
-        RiloFigure(mood, Modifier.matchParentSize(), RiloPalette.Hero, fraction, celebrateKey, quiet, grounded = false)
+        Rilo(mood, Modifier.matchParentSize(), progress = fraction, celebrateKey = celebrateKey, quiet = quiet, grounded = false)
         if (glyph != null) {
             // Centred on the lower end of the ring, which spans the middle 69 % of the box.
             Box(
@@ -173,7 +238,7 @@ fun RiloRing(
     }
 }
 
-/** The ring from before the companion: it starts at the top and holds the glyph in its centre. */
+/** The ring without the companion: it starts at the top and holds the glyph in its centre. */
 @Composable
 private fun PlainRing(fraction: Float, modifier: Modifier, size: Dp, glyph: (@Composable () -> Unit)?) {
     val shown = rememberRising(if (fraction.isNaN()) 0f else fraction.coerceIn(0f, 1f))
@@ -204,7 +269,6 @@ private fun PlainRing(fraction: Float, modifier: Modifier, size: Dp, glyph: (@Co
 fun RiloBubble(
     text: String,
     modifier: Modifier = Modifier,
-    onHero: Boolean = true,
     tail: BubbleTail = BubbleTail.TopEnd,
     onClick: (() -> Unit)? = null,
     leading: (@Composable () -> Unit)? = null,
@@ -224,7 +288,7 @@ fun RiloBubble(
                 translationY = (1f - enter.value) * rise
             }
             .clip(shape)
-            .background(if (onHero) HeroMint.copy(alpha = 0.13f) else MaterialTheme.colorScheme.secondaryContainer)
+            .background(HeroMint.copy(alpha = 0.13f))
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(
                 start = if (tail == BubbleTail.Start) 12.dp + TAIL else 12.dp,
@@ -238,7 +302,7 @@ fun RiloBubble(
         leading?.invoke()
         Text(
             text,
-            color = if (onHero) HeroInk else MaterialTheme.colorScheme.onSecondaryContainer,
+            color = HeroInk,
             style = MaterialTheme.typography.bodyMedium,
             maxLines = maxLines,
             overflow = TextOverflow.Ellipsis,
@@ -298,7 +362,7 @@ val LocalCompanion: ProvidableCompositionLocal<CompanionState> = compositionLoca
  * One playing or played celebration. [key] goes to [Rilo], [RiloRing] and, unless [quiet], to
  * [ResetHero]. [cue] is the cue that started it.
  */
-data class CelebrationRun(val key: Any, val quiet: Boolean, val milestone: Milestone, val cue: CompanionCue? = null)
+data class CelebrationRun(val key: Any, val quiet: Boolean, val cue: CompanionCue)
 
 /**
  * Latches the first [cue] that asks for a celebration: confirms it with a haptic and
@@ -326,7 +390,6 @@ fun rememberCelebration(cue: CompanionCue): CelebrationRun? {
         run = CelebrationRun(
             CelebrationStamp(session, milestone.durationSeconds, SystemClock.uptimeMillis()),
             quiet = cue.celebration == Celebration.QUIET,
-            milestone = milestone,
             cue = cue,
         )
         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
@@ -345,12 +408,11 @@ fun cueWhileCelebrating(run: CelebrationRun?, live: CompanionCue): CompanionCue 
     var over by remember { mutableStateOf<Any?>(null) }
     val key = run?.key
     LaunchedEffect(key) {
-        if (key == null) return@LaunchedEffect
-        val left = if (key is CelebrationStamp) key.startedAt + CELEBRATION_MILLIS + 100L - SystemClock.uptimeMillis() else 0L
-        if (left > 0) delay(left)
+        if (key !is CelebrationStamp) return@LaunchedEffect
+        delay(key.startedAt + CELEBRATION_MILLIS + 100L - SystemClock.uptimeMillis())
         over = key
     }
-    return run?.cue?.takeIf { key != over } ?: live
+    return if (run != null && key != over) run.cue else live
 }
 
 private data class CelebrationStamp(val sessionId: UUID, val seconds: Long, val startedAt: Long)
@@ -358,91 +420,6 @@ private data class CelebrationStamp(val sessionId: UUID, val seconds: Long, val 
 /** False for a run that has already played, so a hero scrolled back into view does not repeat it. */
 internal fun Any.isFreshCelebration(): Boolean =
     this !is CelebrationStamp || SystemClock.uptimeMillis() - startedAt < CELEBRATION_MILLIS
-
-@Composable
-private fun RiloFigure(
-    mood: RiloMood,
-    modifier: Modifier,
-    palette: RiloPalette,
-    progress: Float?,
-    celebrateKey: Any?,
-    quiet: Boolean,
-    greet: Boolean = false,
-    interactive: Boolean = false,
-    grounded: Boolean,
-) {
-    val reduce = LocalReduceMotion.current
-    val shadow = if (palette.face == null) Color.Black.copy(alpha = 0.22f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
-    val target = progress?.let { if (it.isNaN()) 0f else it.coerceIn(0f, 1f) }
-    val puppet = remember { RiloPuppet(mood) }
-    val ring = remember { Animatable(target ?: 0f) }
-    val party = remember { Animatable(0f) }
-    val hop = remember { Animatable(1f) }
-    val clock = rememberIdleClock(idleMotionAllowed())
-    val scope = rememberCoroutineScope()
-
-    LaunchedEffect(mood, reduce) {
-        // A fresh animatable per change: retargeting and restarting the blend then land in the same frame.
-        if (!puppet.aims(mood)) puppet.retarget(mood, Animatable(if (reduce) 1f else 0f))
-        // Also finishes a blend that a change of the motion setting cut short.
-        puppet.settle(reduce)
-    }
-    LaunchedEffect(target, reduce) {
-        if (target == null) return@LaunchedEffect
-        val change = target - ring.value
-        when {
-            reduce || abs(change) < RISING_STEP -> ring.snapTo(target)
-            change > 0f -> ring.animateTo(target, tween(Motion.Settle, easing = Motion.SettleEasing))
-            else -> {
-                // Reaching a milestone empties the ring a moment before its celebration arrives; holding
-                // the full ring until then lets the celebration start from it. Any other drop just snaps.
-                delay(RING_DROP_HOLD_MILLIS)
-                ring.snapTo(target)
-            }
-        }
-    }
-    LaunchedEffect(celebrateKey, reduce) {
-        // A key that changes halfway must not leave the pose stuck between the face and the mark.
-        party.snapTo(0f)
-        if (celebrateKey == null || reduce || !celebrateKey.isFreshCelebration()) return@LaunchedEffect
-        puppet.celebrateFrom = puppet.shownSweep
-        puppet.fullCelebration = !quiet
-        party.animateTo(CELEBRATION_MILLIS.toFloat(), tween(CELEBRATION_MILLIS.toInt(), easing = LinearEasing))
-        party.snapTo(0f)
-    }
-    LaunchedEffect(Unit) {
-        if (greet && !quiet && !reduce) {
-            delay(GREETING_DELAY_MILLIS)
-            puppet.setHop(lift = 0.06f, tuft = 0.03f, count = 2)
-            hop.snapTo(0f)
-            hop.animateTo(1f, tween(2 * Motion.Standard, easing = LinearEasing))
-        }
-    }
-    val tap = if (interactive && !quiet && !reduce) {
-        Modifier.pointerInput(Unit) {
-            detectTapGestures {
-                if (!hop.isRunning) scope.launch {
-                    puppet.setHop(lift = 0.05f, tuft = 0.02f, count = 1)
-                    hop.snapTo(0f)
-                    hop.animateTo(1f, tween(260, easing = LinearEasing))
-                }
-            }
-        }
-    } else Modifier
-    Spacer(
-        modifier.defaultMinSize(56.dp, 56.dp).clearAndSetSemantics {}.then(tap).graphicsLayer().drawBehind {
-            puppet.draw(
-                scope = this,
-                palette = palette,
-                shadow = if (grounded) shadow else Color.Unspecified,
-                ring = if (target == null) -1f else ring.value,
-                party = party.value,
-                hop = hop.value,
-                seconds = clock.longValue / 1e9f,
-            )
-        },
-    )
-}
 
 /**
  * Everything Rilo needs between frames, kept out of the snapshot system: the pose being
@@ -455,12 +432,8 @@ private class RiloPuppet(mood: RiloMood) {
     private var to = mood.pose()
     private val pose = FloatArray(POSE_SIZE)
     private var blend: Animatable<Float, AnimationVector1D> by mutableStateOf(Animatable(1f))
-    private var breathPeriod = mood.breathSeconds()
     private var breathPhase = 0f
     private var lastSeconds = 0f
-    private var hopLift = 0f
-    private var hopTuft = 0f
-    private var hopCount = 1
     private val mouth = Path()
     private val paint = Paint().apply {
         isAntiAlias = true
@@ -472,33 +445,25 @@ private class RiloPuppet(mood: RiloMood) {
     var shownSweep = BRAND_SWEEP
     var celebrateFrom = BRAND_SWEEP
     var fullCelebration = false
+    var hopLift = 0f
+    var hopTuft = 0f
+    var hopCount = 1
 
-    fun aims(mood: RiloMood) = aim == mood
-
-    fun retarget(mood: RiloMood, next: Animatable<Float, AnimationVector1D>) {
-        val t = blend.value
-        for (i in 0 until POSE_SIZE) from[i] += (to[i] - from[i]) * t
-        aim = mood
-        to = mood.pose()
-        breathPeriod = mood.breathSeconds()
-        blend = next
-    }
-
-    /** Runs the blend toward the aimed pose to its end. */
-    suspend fun settle(snap: Boolean) {
-        val current = blend
-        if (snap) current.snapTo(1f)
-        else if (current.isRunning || current.value != 1f) current.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = 180f))
-    }
-
-    fun setHop(lift: Float, tuft: Float, count: Int) {
-        hopLift = lift
-        hopTuft = tuft
-        hopCount = count
+    /** Blends toward [mood], and finishes a blend that a change of the motion setting cut short. */
+    suspend fun moveTo(mood: RiloMood, reduce: Boolean) {
+        if (aim != mood) {
+            val t = blend.value
+            for (i in 0 until POSE_SIZE) from[i] += (to[i] - from[i]) * t
+            aim = mood
+            to = mood.pose()
+            // A fresh animatable, so the new target and the restarted blend land in the same frame.
+            blend = Animatable(if (reduce) 1f else 0f)
+        }
+        if (reduce) blend.snapTo(1f) else blend.animateTo(1f, spring(dampingRatio = 0.7f, stiffness = 180f))
     }
 
     /** [ring] is the progress from 0 to 1, or negative for the brand ring. [party] is the celebration time in milliseconds, 0 when none plays. */
-    fun draw(scope: DrawScope, palette: RiloPalette, shadow: Color, ring: Float, party: Float, hop: Float, seconds: Float) {
+    fun draw(scope: DrawScope, palette: RiloPalette, grounded: Boolean, ring: Float, party: Float, hop: Float, seconds: Float) {
         val side = min(scope.size.width, scope.size.height)
         if (side <= 0f) return
         val dp = side / scope.density
@@ -519,6 +484,7 @@ private class RiloPuppet(mood: RiloMood) {
             pose[i] = mood + (MarkPose[i] - mood) * check
         }
 
+        val breathPeriod = if (aim == RiloMood.TENDER || aim == RiloMood.SLEEPY) 6f else 4.4f
         breathPhase = (breathPhase + (seconds - lastSeconds).coerceIn(0f, 0.25f) / breathPeriod) % 1f
         lastSeconds = seconds
         val breath = (0.5f - 0.5f * cos(TAU * breathPhase)) * alive
@@ -561,9 +527,9 @@ private class RiloPuppet(mood: RiloMood) {
             canvas.translate((scope.size.width - side) / 2, (scope.size.height - side) / 2)
             canvas.scale(side, side)
 
-            if (shadow != Color.Unspecified && dp >= SHADOW_FROM_DP) {
+            if (grounded && dp >= SHADOW_FROM_DP) {
                 val shrink = (1f - 3.5f * lift).coerceAtLeast(0f)
-                paint.fill(shadow, shrink)
+                paint.fill(palette.shadow, shrink)
                 canvas.drawOval(0.5f - 0.17f * shrink, 0.930f - 0.022f, 0.5f + 0.17f * shrink, 0.930f + 0.022f, paint)
             }
 
@@ -737,11 +703,6 @@ private fun RiloMood.pose(): FloatArray = when (this) {
     RiloMood.PROUD -> ProudPose
     RiloMood.TENDER -> TenderPose
     RiloMood.SLEEPY -> SleepyPose
-}
-
-private fun RiloMood.breathSeconds(): Float = when (this) {
-    RiloMood.TENDER, RiloMood.SLEEPY -> 6.0f
-    else -> 4.4f
 }
 
 // The brand mark scaled to a ring radius of 0.30, see brand/reset-mark.svg.

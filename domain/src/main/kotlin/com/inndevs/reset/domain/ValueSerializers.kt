@@ -10,39 +10,21 @@ import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
-internal object UuidSerializer : KSerializer<UUID> {
-    override val descriptor = PrimitiveSerialDescriptor("UUID", PrimitiveKind.STRING)
+internal abstract class StringSerializer<T : Any>(name: String, private val parse: (String) -> T) : KSerializer<T> {
+    override val descriptor = PrimitiveSerialDescriptor(name, PrimitiveKind.STRING)
 
-    override fun serialize(encoder: Encoder, value: UUID) = encoder.encodeString(value.toString())
+    override fun serialize(encoder: Encoder, value: T) = encoder.encodeString(value.toString())
 
-    override fun deserialize(decoder: Decoder): UUID {
-        val text = decoder.decodeString()
-        val id = UUID.fromString(text)
-        require(text.equals(id.toString(), ignoreCase = true))
-        return id
-    }
+    override fun deserialize(decoder: Decoder): T = parse(decoder.decodeString())
 }
 
-internal object InstantSerializer : KSerializer<Instant> {
-    override val descriptor = PrimitiveSerialDescriptor("Instant", PrimitiveKind.STRING)
+/** Rejects ids that UUID.fromString would silently accept in a non-canonical form. */
+internal object UuidSerializer : StringSerializer<UUID>("UUID", { text ->
+    UUID.fromString(text).also { require(text.equals(it.toString(), ignoreCase = true)) }
+})
 
-    override fun serialize(encoder: Encoder, value: Instant) = encoder.encodeString(value.toString())
+internal object InstantSerializer : StringSerializer<Instant>("Instant", { Instant.parse(it) })
 
-    override fun deserialize(decoder: Decoder): Instant = Instant.parse(decoder.decodeString())
-}
+internal object DecimalSerializer : StringSerializer<BigDecimal>("Decimal", { it.toBigDecimal() })
 
-internal object DecimalSerializer : KSerializer<BigDecimal> {
-    override val descriptor = PrimitiveSerialDescriptor("Decimal", PrimitiveKind.STRING)
-
-    override fun serialize(encoder: Encoder, value: BigDecimal) = encoder.encodeString(value.toString())
-
-    override fun deserialize(decoder: Decoder): BigDecimal = decoder.decodeString().toBigDecimal()
-}
-
-internal object DurationSerializer : KSerializer<Duration> {
-    override val descriptor = PrimitiveSerialDescriptor("Duration", PrimitiveKind.STRING)
-
-    override fun serialize(encoder: Encoder, value: Duration) = encoder.encodeString(value.toString())
-
-    override fun deserialize(decoder: Decoder): Duration = Duration.parse(decoder.decodeString())
-}
+internal object DurationSerializer : StringSerializer<Duration>("Duration", { Duration.parse(it) })

@@ -110,14 +110,15 @@ import com.inndevs.reset.ui.ResetProgressBar
 import com.inndevs.reset.ui.Rilo
 import com.inndevs.reset.ui.RiloBubble
 import com.inndevs.reset.ui.RiloRing
+import com.inndevs.reset.ui.amount
 import com.inndevs.reset.ui.appLocale
 import com.inndevs.reset.ui.compactElapsed
 import com.inndevs.reset.ui.cueWhileCelebrating
 import com.inndevs.reset.ui.elapsedLabel
+import com.inndevs.reset.ui.money
 import com.inndevs.reset.ui.rememberCelebration
 import java.text.NumberFormat
 import java.time.Instant
-import java.util.Currency
 import java.util.UUID
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -169,16 +170,9 @@ private class Pulse(records: List<TrackerRecord>) {
         record.milestones.map { start + it.durationSeconds } + start
     }.toLongArray()
 
-    fun near(second: Long): Boolean {
-        for (edge in edges) if (edge - second in 0L..60L) return true
-        return false
-    }
+    fun near(second: Long) = edges.any { it - second in 0L..60L }
 
-    fun minutes(second: Long): Long {
-        var sum = 0L
-        for (start in starts) sum += Math.floorDiv(second - start, 60L)
-        return sum
-    }
+    fun minutes(second: Long) = starts.sumOf { Math.floorDiv(second - it, 60L) }
 }
 
 private data class NextUp(
@@ -416,7 +410,8 @@ private fun DashboardSummary(board: Board, compact: Boolean, stacked: Boolean, c
     val cue = cueWhileCelebrating(run, board.cue)
     val ringSize = if (stacked) 80.dp else 104.dp
     val fraction = nextUp?.fraction?.stepped()
-    val reached = board.reached.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.reached_milestone_count, it, it) }
+    val reached = board.reached.takeIf { it > 0 && !compact }
+        ?.let { pluralStringResource(R.plurals.reached_milestone_count, it, it) }
     val glyph: (@Composable () -> Unit)? = when {
         nextUp != null -> {
             { TrackerGlyph(nextUp.record.tracker.icon, nextUp.record.tracker.category, tint = HeroMint) }
@@ -426,7 +421,7 @@ private fun DashboardSummary(board: Board, compact: Boolean, stacked: Boolean, c
         }
         else -> null
     }
-    val ring: @Composable () -> Unit = {
+    val ring = @Composable {
         RiloRing(fraction, cue.mood, size = ringSize, celebrateKey = run?.key, quiet = run?.quiet == true, glyph = glyph)
     }
     ResetHero(
@@ -535,40 +530,25 @@ private fun HeroPill(label: String) {
 /** Before the first tracker: Rilo says hello and the question leads into the category tiles below. */
 @Composable
 private fun FirstRunHero(cue: CompanionCue, stacked: Boolean) {
-    val enabled = LocalCompanion.current.enabled
     val hello = companionText(cue)
-    val title: @Composable () -> Unit = {
-        Text(
-            stringResource(R.string.first_run_title),
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.semantics { heading() },
-        )
-    }
     ResetHero(scene = HeroScene(light = 0.12f, seed = 0, horizon = 0.72f)) {
         Column(Modifier.padding(HeroPadding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             when {
-                !enabled -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        title()
-                        Text(stringResource(R.string.dashboard_first_steps), color = HeroMuted, style = MaterialTheme.typography.bodyMedium)
-                    }
-                    RiloRing(0f, RiloMood.CALM, size = if (stacked) 80.dp else 104.dp) {
-                        Image(painterResource(R.drawable.reset_icon), null)
-                    }
-                }
+                !LocalCompanion.current.enabled -> Image(painterResource(R.drawable.reset_icon), null, Modifier.size(56.dp))
                 stacked -> {
                     Rilo(RiloMood.CALM, Modifier.align(Alignment.End).size(80.dp), greet = true, interactive = true)
                     if (hello != null) RiloBubble(hello, maxLines = Int.MAX_VALUE)
-                    title()
                 }
-                else -> {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Rilo(RiloMood.CALM, Modifier.size(96.dp), greet = true, interactive = true)
-                        if (hello != null) RiloBubble(hello, Modifier.weight(1f, fill = false), tail = BubbleTail.Start, maxLines = Int.MAX_VALUE)
-                    }
-                    title()
+                else -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Rilo(RiloMood.CALM, Modifier.size(96.dp), greet = true, interactive = true)
+                    if (hello != null) RiloBubble(hello, Modifier.weight(1f, fill = false), tail = BubbleTail.Start, maxLines = Int.MAX_VALUE)
                 }
             }
+            Text(
+                stringResource(R.string.first_run_title),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.semantics { heading() },
+            )
         }
     }
 }
@@ -681,7 +661,7 @@ private fun TrackerCard(
                         // A milestone is waiting to be celebrated inside.
                         if (pending) Box(Modifier.size(8.dp).background(accent, CircleShape))
                     }
-                    if (tracker.name != category) {
+                    if (!settings.compact && tracker.name != category) {
                         Text(category, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -711,37 +691,40 @@ private fun TrackerCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelMedium,
                 )
-                progress.targetFraction?.let {
+                val goal = progress.targetFraction
+                if (goal != null && !settings.compact) {
                     val percentage = remember(locale) { NumberFormat.getPercentInstance(locale) }
-                    Text(stringResource(R.string.goal_progress, percentage.format(it)), style = MaterialTheme.typography.labelMedium)
+                    Text(stringResource(R.string.goal_progress, percentage.format(goal)), style = MaterialTheme.typography.labelMedium)
                 }
             }
-            val stage = remember(tracker.category, progress.elapsedSeconds) {
-                recoveryProgress(tracker.category, progress.elapsedSeconds).latest
-            }
-            val estimates = settings.estimates &&
-                (progress.savedMoney != null || progress.savedTime != null || progress.avoidedConsumption != null)
-            if (stage != null || estimates) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (stage != null) StageChip(stage)
-                    val money = progress.savedMoney
-                    val currencyCode = tracker.currency
-                    if (estimates && money != null && currencyCode != null) {
-                        val currency = remember(locale, currencyCode) {
-                            NumberFormat.getCurrencyInstance(locale).apply { currency = Currency.getInstance(currencyCode) }
-                        }
-                        EstimateChip(stringResource(R.string.money_saved_short, currency.format(money)))
-                    }
-                    if (estimates) progress.savedTime?.let {
-                        EstimateChip(stringResource(R.string.time_saved_short, compactTrackerDuration(it.seconds)))
-                    }
-                    if (estimates) progress.avoidedConsumption?.let { consumption ->
-                        val number = remember(locale) { NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 } }
-                        EstimateChip(stringResource(R.string.consumption_avoided_short, number.format(consumption), tracker.consumptionUnit.orEmpty()))
-                    }
+            if (!settings.compact) {
+                val stage = remember(tracker.category, progress.elapsedSeconds) {
+                    recoveryProgress(tracker.category, progress.elapsedSeconds).latest
                 }
+                if (stage != null) StageChip(stage)
+                if (settings.estimates) Estimates(record, progress)
             }
         }
+    }
+}
+
+@Composable
+private fun Estimates(record: TrackerRecord, progress: TrackerProgress) {
+    val tracker = record.tracker
+    val saved = progress.savedMoney?.let { value ->
+        tracker.currency?.let { code -> stringResource(R.string.money_saved_short, money(value, code)) }
+    }
+    val time = progress.savedTime?.let { stringResource(R.string.time_saved_short, compactTrackerDuration(it.seconds)) }
+    val use = progress.avoidedConsumption?.let {
+        stringResource(R.string.consumption_avoided_short, amount(it), tracker.consumptionUnit.orEmpty())
+    }
+    val values = listOfNotNull(saved, time, use)
+    if (values.isNotEmpty()) {
+        Text(
+            values.joinToString(" · "),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -757,17 +740,6 @@ private fun StageChip(stage: RecoveryStage) {
         Glyph(areaSymbol(stage.area), Modifier.size(14.dp), color)
         Text(stringResource(recoveryTitle(stage)), style = MaterialTheme.typography.labelMedium, color = color)
     }
-}
-
-@Composable
-private fun EstimateChip(label: String) {
-    Text(
-        label,
-        modifier = Modifier.background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.small)
-            .padding(horizontal = 9.dp, vertical = 5.dp),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSecondaryContainer,
-    )
 }
 
 private val HeroPadding: Dp = 22.dp

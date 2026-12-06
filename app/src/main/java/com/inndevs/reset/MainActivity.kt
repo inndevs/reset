@@ -17,7 +17,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -30,9 +29,8 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FabPosition
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -83,8 +81,6 @@ import androidx.navigation.navArgument
 import com.inndevs.reset.dashboard.Dashboard
 import com.inndevs.reset.domain.Category
 import com.inndevs.reset.domain.RiloMood
-import com.inndevs.reset.domain.TrackerRecord
-import com.inndevs.reset.domain.settledCelebrations
 import com.inndevs.reset.insights.StatisticsScreen
 import com.inndevs.reset.insights.TimelineScreen
 import com.inndevs.reset.settings.AboutScreen
@@ -101,10 +97,8 @@ import com.inndevs.reset.widget.WidgetUpdates
 import dagger.hilt.android.AndroidEntryPoint
 import java.time.Instant
 import java.util.UUID
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.withContext
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -170,13 +164,14 @@ private fun ResetApp(
     val message by model.message.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
-    // The second is read only inside the screens that count it, so the shell is not recomposed by it.
+    // Only the screens that show seconds read the clock itself; the shell recomposes once a minute.
     val clock = liveInstant()
     val minute by remember(clock) { derivedStateOf { Math.floorDiv(clock.value.epochSecond, 60L) } }
 
-    val all = remember(records) { records.orEmpty() }
-    val active = remember(all) { all.filter { it.tracker.archivedAt == null } }
-    val archived = remember(all) { all.filter { it.tracker.archivedAt != null } }
+    val all = records.orEmpty()
+    // Moves with each minute and with every saved change, so a just-saved start is never ahead of it.
+    val minuteNow = remember(all, minute) { Instant.now() }
+    val (archived, active) = remember(all) { all.partition { it.tracker.archivedAt != null } }
     val loaded = records != null && celebrated != null
     val companion = remember(preferences.companion, celebrated) {
         CompanionState(preferences.companion, celebrated.orEmpty(), model::markCelebrated)
@@ -187,22 +182,18 @@ private fun ResetApp(
     fun addTracker(category: Category? = null) {
         if (!busy) nav.navigate(if (category == null) "new" else "new?category=${category.name}") { launchSingleTop = true }
     }
-    /** Leaves [entry] once its change is saved, unless the screen was already left in the meantime. */
+    /** Pops [entry] unless it was already left in the meantime. */
     fun leave(entry: NavBackStackEntry) {
         if (nav.currentBackStackEntry?.id == entry.id) nav.popBackStack()
     }
 
     LaunchedEffect(records, celebrated, minute) {
-        val known = records ?: return@LaunchedEffect
-        val stored = celebrated ?: return@LaunchedEffect
-        val at = Instant.now()
-        val settled = withContext(Dispatchers.Default) { settledCelebrations(known, at, stored) }
-        if (settled != stored) model.settleCelebrations(known, at)
+        if (loaded) model.settleCelebrations(all, Instant.now())
     }
 
     LaunchedEffect(widgetTracker, backStack == null, records == null) {
         if (widgetTracker != null && backStack != null && records != null) {
-            if (records.orEmpty().any { it.tracker.id == widgetTracker }) open(widgetTracker)
+            if (all.any { it.tracker.id == widgetTracker }) open(widgetTracker)
             onWidgetOpened()
         }
     }
@@ -214,8 +205,6 @@ private fun ResetApp(
 
     CompositionLocalProvider(LocalCompanion provides companion) {
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
-            contentColor = MaterialTheme.colorScheme.onBackground,
             topBar = {
                 if (current != null) {
                     val home = current == Tab.Dashboard
@@ -243,28 +232,25 @@ private fun ResetApp(
             },
             bottomBar = {
                 if (current != null) {
-                    Column {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-                            Tab.entries.forEach { tab ->
-                                NavigationBarItem(
-                                    selected = current == tab,
-                                    onClick = {
-                                        if (current != tab) nav.navigate(tab.route) {
-                                            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                            launchSingleTop = true
-                                            restoreState = true
-                                        }
-                                    },
-                                    icon = { TabIcon(tab) },
-                                    label = { Text(stringResource(tab.label), maxLines = 2) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    ),
-                                )
-                            }
+                    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
+                        Tab.entries.forEach { tab ->
+                            NavigationBarItem(
+                                selected = current == tab,
+                                onClick = {
+                                    if (current != tab) nav.navigate(tab.route) {
+                                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                },
+                                icon = { TabIcon(tab) },
+                                label = { Text(stringResource(tab.label), maxLines = 2) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                ),
+                            )
                         }
                     }
                 }
@@ -284,7 +270,6 @@ private fun ResetApp(
                     )
                 }
             },
-            floatingActionButtonPosition = FabPosition.End,
             snackbarHost = { SnackbarHost(snackbar) },
         ) { padding ->
             NavHost(
@@ -312,12 +297,12 @@ private fun ResetApp(
                 }
                 composable(Tab.Statistics.route) {
                     if (records == null) CenteredLoading()
-                    else StatisticsScreen(all, rememberMinuteInstant(all, minute), ::open, onAdd = { addTracker() })
+                    else StatisticsScreen(all, minuteNow, ::open, onAdd = { addTracker() })
                 }
                 composable(Tab.Timeline.route) {
                     if (records == null) CenteredLoading()
                     else TimelineScreen(
-                        all, rememberMinuteInstant(all, minute), ::open,
+                        all, minuteNow, ::open,
                         onAddJournal = { id, note -> model.change(R.string.journal_saved) { addJournalEntry(id, note) } },
                         onDeleteJournal = { id -> model.change { deleteJournalEntry(id) } },
                     )
@@ -336,11 +321,10 @@ private fun ResetApp(
                         onExport = model::backup,
                         onImport = model::restore,
                         onDelete = { model.deleteLocalData() },
-                        companion = preferences.companion,
                         onCompanion = model::setCompanion,
                     )
                 }
-                // A screen that is on its way out still takes taps, so every pop asks first whether it is still in front.
+                // A screen on its way out still takes taps, so every pop checks it is still resumed.
                 composable("about") { AboutScreen(onBack = dropUnlessResumed { nav.popBackStack() }) }
                 composable(
                     "new?category={category}",
@@ -410,15 +394,7 @@ private fun ResetApp(
     }
 }
 
-/**
- * The clock for a screen that shows no seconds. It moves with each [minute] and with every
- * change to [records], so a start that was just saved is never ahead of it.
- */
-@Composable
-private fun rememberMinuteInstant(records: List<TrackerRecord>, minute: Long): Instant =
-    remember(records, minute) { Instant.now() }
-
-/** Loading is usually over before anything needs to be shown, so the indicator waits a moment. */
+/** Loading is usually over before it is noticed, so the indicator waits a moment. */
 @Composable
 private fun CenteredLoading() {
     var late by remember { mutableStateOf(false) }
@@ -440,7 +416,8 @@ private fun TabIcon(tab: Tab) {
     if (icon != null) {
         Icon(icon, contentDescription = null)
     } else {
-        val tint = androidx.compose.material3.LocalContentColor.current
+        // material-icons-core has no bar chart.
+        val tint = LocalContentColor.current
         Canvas(Modifier.size(24.dp)) {
             listOf(0.36f, 0.62f, 0.86f).forEachIndexed { index, height ->
                 val x = size.width * (index + 1) / 4

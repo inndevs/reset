@@ -5,7 +5,6 @@
     <string name="tab_settings">Instellingen</string>
     <string name="add_tracker">Teller toevoegen</string>
     <string name="dashboard_heading">Je voortgang</string>
-    <string name="dashboard_first_steps">Volg de veranderingen die voor jou belangrijk zijn.</string>
     <string name="your_trackers">Je tellers</string>
     <string name="all_milestones_done">Alle mijlpalen bereikt</string>
     <string name="next_milestone_short">Volgende · %1$s</string>

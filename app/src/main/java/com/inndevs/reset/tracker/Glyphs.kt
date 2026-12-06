@@ -20,7 +20,7 @@ import com.inndevs.reset.domain.Category
 import com.inndevs.reset.domain.RecoveryArea
 import kotlin.math.min
 
-internal val categoryIcons = listOf(
+private val categoryIcons = listOf(
     "nicotine", "alcohol", "cannabis", "caffeine", "sugar", "social", "gambling", "custom",
 )
 
@@ -83,7 +83,7 @@ internal fun ringBitmap(sizePx: Int, strokePx: Float, fraction: Float): Bitmap {
 }
 
 /** Draws the 24-unit line icons shared by the app and its widgets. */
-internal class GlyphPen {
+private class GlyphPen {
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND

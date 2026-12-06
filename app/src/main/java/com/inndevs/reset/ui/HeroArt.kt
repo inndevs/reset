@@ -23,7 +23,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -82,6 +81,7 @@ internal fun HeroBackdrop(scene: HeroScene, burstKey: Any?, modifier: Modifier =
             burst.floatValue = IDLE
         }
     }
+    // Only these reach the cache lambda, so a change of light alone does not rebuild the landscape.
     val seed = scene.seed
     val horizon = scene.horizon
     val glowFromEnd = scene.glowFromEnd
@@ -93,8 +93,8 @@ internal fun HeroBackdrop(scene: HeroScene, burstKey: Any?, modifier: Modifier =
             val ridges = Random(seed)
             val far = ridge(ridges, horizonY, 9.dp.toPx(), rtl)
             val near = ridge(ridges, horizonY + 16.dp.toPx(), 12.dp.toPx(), rtl)
-            val stars = Stars(Random(seed xor STAR_SALT), w, h, rtl, this)
-            val motes = Motes(Random(seed xor MOTE_SALT), w, this)
+            val stars = seedStars(Random(seed xor STAR_SALT), rtl)
+            val motes = seedMotes(Random(seed xor MOTE_SALT))
             val glowX = if (rtl) glowFromEnd.toPx() else w - glowFromEnd.toPx()
             val glowRadius = max(0.55f * w, 1f)
             val glowDrop = 14.dp.toPx()
@@ -125,7 +125,11 @@ internal fun HeroBackdrop(scene: HeroScene, burstKey: Any?, modifier: Modifier =
                 val played = burst.floatValue
                 lit.update(level, glowX, horizonY + glowDrop - level * glowLift, glowRadius)
                 drawRect(lit.sky)
-                stars.draw(this, seconds, (1f - level).pow(1.5f))
+                val starlight = (1f - level).pow(1.5f)
+                if (starlight > 0.01f) stars.forEach { star ->
+                    val twinkle = 0.10f * sin(TAU * seconds / star.period + star.phase)
+                    drawCircle(HeroInk, star.radius, Offset(star.x, star.y), ((star.alpha + twinkle) * starlight).coerceIn(0f, 1f))
+                }
                 drawRect(lit.glow, alpha = (1f + 0.1f * sin(TAU * seconds / 5.2f)) / GLOW_HEADROOM)
                 if (played >= 0f) {
                     val extra = if (reduce) 1f - played / REDUCED_BURST_MILLIS
@@ -135,7 +139,17 @@ internal fun HeroBackdrop(scene: HeroScene, burstKey: Any?, modifier: Modifier =
                 drawPath(far, HeroRidgeFar)
                 drawPath(near, HeroRidgeNear)
                 if (played >= 0f && !reduce) {
-                    motes.draw(this, played, horizonY, sway)
+                    motes.forEach { mote ->
+                        val p = (played - mote.start) / mote.duration
+                        if (p <= 0f || p >= 1f) return@forEach
+                        val eased = 1f - (1f - p) * (1f - p)
+                        drawCircle(
+                            if (mote.warm) HeroDawn else HeroMint,
+                            mote.radius,
+                            Offset(mote.x + sway * sin(TAU * p + mote.phase), horizonY - mote.rise * eased),
+                            0.9f * min(p / 0.2f, 1f) * min((1f - p) / 0.5f, 1f),
+                        )
+                    }
                     if (played < BAND_MILLIS) {
                         val travel = played / BAND_MILLIS
                         val left = -bandWidth + travel * (1.8f * w)
@@ -183,84 +197,36 @@ private class LitBrushes {
     }
 }
 
+private class Star(val x: Float, val y: Float, val radius: Float, val alpha: Float, val period: Float, val phase: Float)
+
+private class Mote(
+    val x: Float, val radius: Float, val rise: Float, val phase: Float, val start: Float, val duration: Float, val warm: Boolean,
+)
+
 /** Twelve seeded stars in the top 55 % and the end-side 65 % of the card. */
-private class Stars(random: Random, width: Float, height: Float, rtl: Boolean, scope: CacheDrawScope) {
-    private val x = FloatArray(COUNT)
-    private val y = FloatArray(COUNT)
-    private val radius = FloatArray(COUNT)
-    private val alpha = FloatArray(COUNT)
-    private val period = FloatArray(COUNT)
-    private val phase = FloatArray(COUNT)
-
-    init {
-        with(scope) {
-            for (i in 0 until COUNT) {
-                val fromStart = 0.35f + 0.65f * random.nextFloat()
-                x[i] = (if (rtl) 1f - fromStart else fromStart) * width
-                y[i] = 0.55f * random.nextFloat() * height
-                radius[i] = (0.6f + 0.7f * random.nextFloat()).dp.toPx()
-                alpha[i] = 0.12f + 0.33f * random.nextFloat()
-                period[i] = 3f + 4f * random.nextFloat()
-                phase[i] = TAU * random.nextFloat()
-            }
-        }
-    }
-
-    fun draw(scope: DrawScope, seconds: Float, visibility: Float) {
-        if (visibility <= 0.01f) return
-        for (i in 0 until COUNT) {
-            val twinkle = 0.10f * sin(TAU * seconds / period[i] + phase[i])
-            scope.drawCircle(HeroInk, radius[i], Offset(x[i], y[i]), ((alpha[i] + twinkle) * visibility).coerceIn(0f, 1f))
-        }
-    }
-
-    private companion object {
-        const val COUNT = 12
-    }
+private fun CacheDrawScope.seedStars(random: Random, rtl: Boolean) = List(12) {
+    val fromStart = 0.35f + 0.65f * random.nextFloat()
+    Star(
+        x = (if (rtl) 1f - fromStart else fromStart) * size.width,
+        y = 0.55f * random.nextFloat() * size.height,
+        radius = (0.6f + 0.7f * random.nextFloat()).dp.toPx(),
+        alpha = 0.12f + 0.33f * random.nextFloat(),
+        period = 3f + 4f * random.nextFloat(),
+        phase = TAU * random.nextFloat(),
+    )
 }
 
 /** Sixteen seeded motes that rise from the horizon between 100 and 1500 ms of a burst. */
-private class Motes(random: Random, width: Float, scope: CacheDrawScope) {
-    private val x = FloatArray(COUNT)
-    private val radius = FloatArray(COUNT)
-    private val rise = FloatArray(COUNT)
-    private val phase = FloatArray(COUNT)
-    private val start = FloatArray(COUNT)
-    private val duration = FloatArray(COUNT)
-    private val warm = BooleanArray(COUNT)
-
-    init {
-        with(scope) {
-            for (i in 0 until COUNT) {
-                x[i] = (0.06f + 0.88f * random.nextFloat()) * width
-                radius[i] = (1.5f + 1.5f * random.nextFloat()).dp.toPx()
-                rise[i] = (50f + 60f * random.nextFloat()).dp.toPx()
-                phase[i] = TAU * random.nextFloat()
-                start[i] = 100f + 600f * random.nextFloat()
-                duration[i] = 600f + 200f * random.nextFloat()
-                warm[i] = random.nextFloat() < 0.6f
-            }
-        }
-    }
-
-    fun draw(scope: DrawScope, millis: Float, horizonY: Float, sway: Float) {
-        for (i in 0 until COUNT) {
-            val p = (millis - start[i]) / duration[i]
-            if (p <= 0f || p >= 1f) continue
-            val eased = 1f - (1f - p) * (1f - p)
-            val alpha = 0.9f * min(p / 0.2f, 1f) * min((1f - p) / 0.5f, 1f)
-            scope.drawCircle(
-                if (warm[i]) HeroDawn else HeroMint,
-                radius[i],
-                Offset(x[i] + sway * sin(TAU * p + phase[i]), horizonY - rise[i] * eased),
-                alpha,
-            )
-        }
-    }
-
-    private companion object {
-        const val COUNT = 16
-    }
+private fun CacheDrawScope.seedMotes(random: Random) = List(16) {
+    Mote(
+        x = (0.06f + 0.88f * random.nextFloat()) * size.width,
+        radius = (1.5f + 1.5f * random.nextFloat()).dp.toPx(),
+        rise = (50f + 60f * random.nextFloat()).dp.toPx(),
+        phase = TAU * random.nextFloat(),
+        start = 100f + 600f * random.nextFloat(),
+        duration = 600f + 200f * random.nextFloat(),
+        warm = random.nextFloat() < 0.6f,
+    )
 }
 
 /** A ridge filled to the bottom. Sampled along the reading direction, so right-to-left layouts mirror it. */
@@ -367,14 +333,13 @@ fun PeriodRibbonBar(ribbon: PeriodRibbon, color: Color, track: Color, notch: Col
             onDrawBehind {
                 clipPath(outline) {
                     drawRect(track)
-                    for (i in ribbon.stretches.indices) {
-                        val stretch = ribbon.stretches[i]
-                        val start = stretch.first.coerceIn(0f, 1f) * w
-                        val length = max(stretch.second.coerceIn(0f, 1f) * w - start, visible)
+                    ribbon.stretches.forEach { (from, to) ->
+                        val start = from.coerceIn(0f, 1f) * w
+                        val length = max(to.coerceIn(0f, 1f) * w - start, visible)
                         drawRect(color, Offset(if (rtl) w - start - length else start, 0f), Size(length, h))
                     }
-                    for (i in ribbon.restarts.indices) {
-                        val at = ribbon.restarts[i].coerceIn(0f, 1f)
+                    ribbon.restarts.forEach { restart ->
+                        val at = restart.coerceIn(0f, 1f)
                         // Kept off the rounded ends: a restart moments ago would otherwise cut the cap off and leave the bar looking clipped.
                         val centre = ((if (rtl) 1f - at else at) * w).coerceIn(radius, w - radius)
                         drawRect(notch, Offset(centre - notchWidth / 2, 0f), Size(notchWidth, h))

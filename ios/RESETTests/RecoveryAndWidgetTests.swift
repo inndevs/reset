@@ -66,7 +66,7 @@ struct RecoveryAndWidgetTests {
         #expect(Set(payload.keys) == ["id", "name", "category", "startedAt", "milestones"])
 
         let restored = try JSONDecoder().decode(WidgetTracker.self, from: snapshot)
-        let url = try #require(restored.url)
+        let url = restored.url
         #expect(restored.name == tracker.name)
         #expect(restored.category == tracker.category)
         #expect(url.scheme == "inndevs-reset")

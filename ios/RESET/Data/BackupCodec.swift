@@ -64,17 +64,12 @@ enum BackupCodec {
                 previousEnd = session.endedAt
             }
             let milestones = record.milestones.map { MilestoneDraft(durationSeconds: $0.durationSeconds, title: $0.title) }
-            guard TrackerValidation.validMilestones(milestones) else { throw TrackerStoreError.invalidBackup }
-            for milestone in record.milestones {
-                guard milestone.trackerId == tracker.id, milestoneIDs.insert(milestone.id).inserted else {
-                    throw TrackerStoreError.invalidBackup
-                }
-            }
-            for entry in record.journalEntries {
-                guard entry.trackerId == tracker.id, journalIDs.insert(entry.id).inserted,
-                      TrackerValidation.validJournal(entry.content) else {
-                    throw TrackerStoreError.invalidBackup
-                }
+            guard TrackerValidation.validMilestones(milestones),
+                  record.milestones.allSatisfy({ $0.trackerId == tracker.id && milestoneIDs.insert($0.id).inserted }),
+                  record.journalEntries.allSatisfy({
+                      $0.trackerId == tracker.id && journalIDs.insert($0.id).inserted && TrackerValidation.validJournal($0.content)
+                  }) else {
+                throw TrackerStoreError.invalidBackup
             }
         }
     }

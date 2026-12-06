@@ -6,7 +6,6 @@
     <string name="tab_settings">設定</string>
     <string name="add_tracker">トラッカーを追加</string>
     <string name="dashboard_heading">進捗</string>
-    <string name="dashboard_first_steps">大切にしたい変化を記録しましょう。</string>
     <string name="your_trackers">トラッカー</string>
     <string name="all_milestones_done">すべての節目を達成</string>
     <string name="next_milestone_short">次 · %1$s</string>

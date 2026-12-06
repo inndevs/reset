@@ -5,7 +5,6 @@
     <string name="tab_settings">Налаштування</string>
     <string name="add_tracker">Додати лічильник</string>
     <string name="dashboard_heading">Ваш прогрес</string>
-    <string name="dashboard_first_steps">Відстежуйте зміни, важливі для вас.</string>
     <string name="your_trackers">Ваші лічильники</string>
     <string name="all_milestones_done">Усі етапи пройдено</string>
     <string name="next_milestone_short">Далі · %1$s</string>

@@ -4,26 +4,15 @@ struct TrackerEditorView: View {
     @EnvironmentObject private var store: TrackerStore
     @Environment(\.dismiss) private var dismiss
     private let record: TrackerRecord?
-    @State private var category: Category
-    @State private var name: String
-    @State private var icon: String
-    @State private var color: String
-    @State private var startedAt: Date
-    @State private var targetAt: Date?
-    @State private var dailyCost: String
-    @State private var currency: String
-    @State private var dailyUse: String
-    @State private var useUnit: String
-    @State private var dailyLostMinutes: String
-    @State private var milestones: [MilestoneDraft]
+    // State, not a constant: a rebuilt view would otherwise compare against a newer "now".
+    @State private var initial: Fields
+    @State private var fields: Fields
     @State private var editedName: Bool
+    @State private var showsEstimates: Bool
     @State private var milestoneEditor: MilestoneEdit?
     @State private var error: String?
-    @State private var showsEstimates: Bool
     @State private var showsDiscard = false
-    @State private var initial: Fields
 
-    /// Everything the form edits, to tell whether closing it would lose input.
     private struct Fields: Equatable {
         var category: Category
         var name, icon, color: String
@@ -33,18 +22,11 @@ struct TrackerEditorView: View {
         var milestones: [MilestoneDraft]
     }
 
-    private var fields: Fields {
-        Fields(category: category, name: name, icon: icon, color: color, startedAt: startedAt, targetAt: targetAt,
-               dailyCost: dailyCost, currency: currency, dailyUse: dailyUse, useUnit: useUnit,
-               dailyLostMinutes: dailyLostMinutes, milestones: milestones)
-    }
-
     /// `category` preselects the category of a new tracker, such as from the first-run tiles.
     init(record: TrackerRecord?, category: Category? = nil) {
         self.record = record
         let tracker = record?.tracker
         let initialCategory = tracker?.category ?? category ?? .nicotine
-        // Held as state: a rebuilt view would otherwise compare against a newer "now".
         let fields = Fields(
             category: initialCategory, name: tracker?.name ?? (initialCategory == .custom ? "" : initialCategory.label),
             icon: tracker?.icon ?? initialCategory.iconKey, color: tracker?.color ?? initialCategory.defaultColor,
@@ -57,18 +39,7 @@ struct TrackerEditorView: View {
                 .map { MilestoneDraft(durationSeconds: $0.durationSeconds, title: $0.title) } ?? MilestoneDraft.defaults
         )
         _initial = State(initialValue: fields)
-        _category = State(initialValue: fields.category)
-        _name = State(initialValue: fields.name)
-        _icon = State(initialValue: fields.icon)
-        _color = State(initialValue: fields.color)
-        _startedAt = State(initialValue: fields.startedAt)
-        _targetAt = State(initialValue: fields.targetAt)
-        _dailyCost = State(initialValue: fields.dailyCost)
-        _currency = State(initialValue: fields.currency)
-        _dailyUse = State(initialValue: fields.dailyUse)
-        _useUnit = State(initialValue: fields.useUnit)
-        _dailyLostMinutes = State(initialValue: fields.dailyLostMinutes)
-        _milestones = State(initialValue: fields.milestones)
+        _fields = State(initialValue: fields)
         _editedName = State(initialValue: tracker != nil)
         _showsEstimates = State(initialValue: tracker?.dailyCost != nil || tracker?.dailyConsumption != nil || tracker?.dailyLostTime != nil)
     }
@@ -78,7 +49,7 @@ struct TrackerEditorView: View {
             Form {
                 categorySection
                 dateSection
-                if category == .alcohol { Section { AlcoholWithdrawalNotice() } }
+                if fields.category == .alcohol { Section { AlcoholWithdrawalNotice() } }
                 appearanceSection
                 milestoneSection
                 estimateSection
@@ -98,18 +69,17 @@ struct TrackerEditorView: View {
             }
             .discardConfirmation($showsDiscard, isDirty: fields != initial) { dismiss() }
             .alert("tracker_editor_save", isPresented: .init(get: { error != nil }, set: { if !$0 { error = nil } })) {
-                Button("tracker_dialog_ok", role: .cancel) { error = nil }
+                Button("tracker_dialog_ok", role: .cancel) {}
             } message: { Text(error ?? "") }
             .sheet(item: $milestoneEditor) { editing in
+                let replaced = editing.draft?.durationSeconds
                 MilestoneEditorView(
                     initial: editing.draft,
-                    usedDurations: Set(milestones.map(\.durationSeconds)).subtracting(editing.draft.map { [$0.durationSeconds] } ?? []),
+                    usedDurations: Set(fields.milestones.map(\.durationSeconds).filter { $0 != replaced }),
                     save: { changed in
-                        if let duration = editing.draft?.durationSeconds {
-                            milestones.removeAll { $0.durationSeconds == duration }
-                        }
-                        milestones.append(changed)
-                        milestones.sort { $0.durationSeconds < $1.durationSeconds }
+                        fields.milestones.removeAll { $0.durationSeconds == replaced }
+                        fields.milestones.append(changed)
+                        fields.milestones.sort { $0.durationSeconds < $1.durationSeconds }
                     }
                 )
             }
@@ -118,13 +88,13 @@ struct TrackerEditorView: View {
 
     private var categorySection: some View {
         Section("tracker_editor_category") {
-            Picker("tracker_editor_category", selection: Binding(get: { category }, set: selectCategory)) {
+            Picker("tracker_editor_category", selection: Binding(get: { fields.category }, set: selectCategory)) {
                 ForEach(Category.allCases, id: \.self) { option in
                     Label(option.label, systemImage: option.symbol).tag(option)
                 }
             }
-            TextField("tracker_editor_name", text: Binding(get: { name }, set: {
-                name = $0
+            TextField("tracker_editor_name", text: Binding(get: { fields.name }, set: {
+                fields.name = $0
                 editedName = true
             }))
             .accessibilityIdentifier("trackerEditor.name")
@@ -133,14 +103,13 @@ struct TrackerEditorView: View {
 
     private var dateSection: some View {
         Section("tracker_editor_time") {
-            DatePicker("tracker_started", selection: $startedAt)
-            if let date = targetAt {
-                DatePicker("tracker_editor_target", selection: Binding(get: { targetAt ?? date }, set: { targetAt = $0 }))
-                Button("tracker_editor_remove_target", role: .destructive) { targetAt = nil }
+            DatePicker("tracker_started", selection: $fields.startedAt)
+            if let target = fields.targetAt {
+                DatePicker("tracker_editor_target", selection: Binding(get: { target }, set: { fields.targetAt = $0 }))
+                Button("tracker_editor_remove_target", role: .destructive) { fields.targetAt = nil }
             } else {
                 Button("tracker_editor_set_target") {
-                    let start = max(startedAt, .now)
-                    targetAt = Calendar.current.date(byAdding: .day, value: 30, to: start)
+                    fields.targetAt = Calendar.current.date(byAdding: .day, value: 30, to: max(fields.startedAt, .now))
                 }
             }
         }
@@ -149,54 +118,48 @@ struct TrackerEditorView: View {
     private var appearanceSection: some View {
         Section {
             DisclosureGroup("tracker_editor_appearance") {
-                Picker("tracker_editor_icon", selection: $icon) {
-                    if !Category.allCases.contains(where: { $0.iconKey == icon }) {
-                        Text(category.label).tag(icon)
+                Picker("tracker_editor_icon", selection: $fields.icon) {
+                    if !Category.allCases.contains(where: { $0.iconKey == fields.icon }) {
+                        Text(fields.category.label).tag(fields.icon)
                     }
                     ForEach(Category.allCases, id: \.self) { option in
                         Label(option.label, systemImage: option.symbol).tag(option.iconKey)
                     }
                 }
-                Picker("tracker_editor_color", selection: $color) {
-                    if !Self.palette.contains(where: { $0.hex == color }) {
-                        Label {
-                            Text(color)
-                        } icon: {
-                            Image(systemName: "circle.fill").foregroundStyle(ResetColor.swatch(color))
-                        }.tag(color)
+                Picker("tracker_editor_color", selection: $fields.color) {
+                    if !Self.palette.contains(where: { $0.hex == fields.color }) {
+                        swatch(fields.color, name: fields.color)
                     }
-                    ForEach(Self.palette, id: \.hex) { entry in
-                        Label {
-                            Text(L10n.text(entry.key))
-                        } icon: {
-                            Image(systemName: "circle.fill").foregroundStyle(ResetColor.swatch(entry.hex))
-                        }.tag(entry.hex)
-                    }
+                    ForEach(Self.palette, id: \.hex) { swatch($0.hex, name: L10n.text($0.key)) }
                 }
             }
         }
     }
 
+    private func swatch(_ hex: String, name: String) -> some View {
+        Label {
+            Text(name)
+        } icon: {
+            Image(systemName: "circle.fill").foregroundStyle(ResetColor.swatch(hex))
+        }
+        .tag(hex)
+    }
+
     private var milestoneSection: some View {
         Section {
             DisclosureGroup("tracker_milestones") {
-                ForEach(milestones, id: \.durationSeconds) { milestone in
+                ForEach(fields.milestones, id: \.durationSeconds) { milestone in
                     Button {
                         milestoneEditor = MilestoneEdit(draft: milestone)
                     } label: {
+                        let duration = TrackerFormat.duration(milestone.durationSeconds)
                         VStack(alignment: .leading, spacing: 3) {
-                            let duration = TrackerFormat.duration(milestone.durationSeconds)
                             Text(milestone.title.isEmpty ? duration : milestone.title)
                             if !milestone.title.isEmpty { Text(duration).font(.caption).foregroundStyle(.secondary) }
                         }
                     }
-                    .contextMenu {
-                        Button("delete", systemImage: "trash", role: .destructive) {
-                            milestones.removeAll { $0.durationSeconds == milestone.durationSeconds }
-                        }
-                    }
                 }
-                .onDelete { milestones.remove(atOffsets: $0) }
+                .onDelete { fields.milestones.remove(atOffsets: $0) }
                 Button("tracker_editor_add_milestone", systemImage: "plus") {
                     milestoneEditor = MilestoneEdit(draft: nil)
                 }
@@ -208,67 +171,66 @@ struct TrackerEditorView: View {
         Section {
             DisclosureGroup("tracker_estimates", isExpanded: $showsEstimates) {
                 Text("tracker_estimates_help").font(.footnote).foregroundStyle(.secondary)
-                TextField("tracker_daily_cost", text: $dailyCost).keyboardType(.decimalPad)
-                TextField("tracker_currency", text: $currency).textInputAutocapitalization(.characters)
-                TextField("tracker_daily_lost_time", text: $dailyLostMinutes).keyboardType(.decimalPad)
-                TextField("tracker_daily_use", text: $dailyUse).keyboardType(.decimalPad)
-                TextField("tracker_use_unit", text: $useUnit)
+                TextField("tracker_daily_cost", text: $fields.dailyCost).keyboardType(.decimalPad)
+                TextField("tracker_currency", text: $fields.currency).textInputAutocapitalization(.characters)
+                TextField("tracker_daily_lost_time", text: $fields.dailyLostMinutes).keyboardType(.decimalPad)
+                TextField("tracker_daily_use", text: $fields.dailyUse).keyboardType(.decimalPad)
+                TextField("tracker_use_unit", text: $fields.useUnit)
             }
         }
     }
 
     private func selectCategory(_ new: Category) {
-        if !editedName { name = new == .custom ? "" : new.label }
-        if icon == category.iconKey { icon = new.iconKey }
-        if color == category.defaultColor { color = new.defaultColor }
-        category = new
+        let old = fields.category
+        if !editedName { fields.name = new == .custom ? "" : new.label }
+        if fields.icon == old.iconKey { fields.icon = new.iconKey }
+        if fields.color == old.defaultColor { fields.color = new.defaultColor }
+        fields.category = new
     }
 
     private func save() {
-        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let now = Date.now
-        let trimmedUnit = useUnit.trimmingCharacters(in: .whitespacesAndNewlines)
-        let currencyCode = currency.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        func trim(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+        let f = fields
+        let name = trim(f.name)
+        let unit = trim(f.useUnit)
+        let currency = trim(f.currency).uppercased()
         let existing = record?.tracker
-        let cost = dailyCost == Self.costText(existing?.dailyCost) ? existing?.dailyCost : Self.decimal(dailyCost)
-        let use = dailyUse == Self.useText(existing?.dailyConsumption) ? existing?.dailyConsumption
-            : Self.decimal(dailyUse, fractionLimit: 16).map { NSDecimalNumber(decimal: $0).doubleValue }
-        let timeMinutes = Self.decimal(dailyLostMinutes)
+        let cost = f.dailyCost == Self.costText(existing?.dailyCost) ? existing?.dailyCost : Self.decimal(f.dailyCost)
+        let use = f.dailyUse == Self.useText(existing?.dailyConsumption) ? existing?.dailyConsumption
+            : Self.decimal(f.dailyUse, fractionLimit: 16).map { NSDecimalNumber(decimal: $0).doubleValue }
+        let minutes = Self.decimal(f.dailyLostMinutes)
 
-        guard !trimmedName.isEmpty, trimmedName.utf16.count <= 100 else { fail("tracker_editor_name_error"); return }
-        if let latest = record?.sessions.compactMap(\.endedAt).max(), startedAt < latest {
-            fail("tracker_editor_start_history_error")
-            return
+        guard !name.isEmpty, name.utf16.count <= 100 else { return fail("tracker_editor_name_error") }
+        if let latest = record?.sessions.compactMap(\.endedAt).max(), f.startedAt < latest {
+            return fail("tracker_editor_start_history_error")
         }
-        if let targetAt, targetAt != record?.tracker.targetAt, targetAt <= startedAt {
-            fail("tracker_editor_target_error")
-            return
+        if let target = f.targetAt, target != existing?.targetAt, target <= f.startedAt {
+            return fail("tracker_editor_target_error")
         }
-        if !dailyCost.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            guard let cost, cost >= 0 else { fail("tracker_bad_number"); return }
-            guard currencyCode == existing?.currency || Locale.Currency.isoCurrencies.contains(where: { $0.identifier == currencyCode }) else {
-                fail("tracker_bad_currency")
-                return
+        if !trim(f.dailyCost).isEmpty {
+            guard let cost, cost >= 0 else { return fail("tracker_bad_number") }
+            guard currency == existing?.currency || Locale.Currency.isoCurrencies.contains(where: { $0.identifier == currency }) else {
+                return fail("tracker_bad_currency")
             }
         }
-        if !dailyUse.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            guard let use, (0...1_000_000_000_000).contains(use) else { fail("tracker_bad_number"); return }
-            guard !trimmedUnit.isEmpty, trimmedUnit.utf16.count <= 40 else { fail("tracker_bad_unit"); return }
+        if !trim(f.dailyUse).isEmpty {
+            guard let use, (0...1_000_000_000_000).contains(use) else { return fail("tracker_bad_number") }
+            guard !unit.isEmpty, unit.utf16.count <= 40 else { return fail("tracker_bad_unit") }
         }
-        if !dailyLostMinutes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            guard let timeMinutes, timeMinutes >= 0, timeMinutes <= 1_440 else { fail("tracker_bad_lost_time"); return }
+        if !trim(f.dailyLostMinutes).isEmpty {
+            guard let minutes, (0...1_440).contains(minutes) else { return fail("tracker_bad_lost_time") }
         }
 
-        let savedTime = (dailyLostMinutes == Self.minutesText(existing?.dailyLostTime)) ? existing?.dailyLostTime
-            : timeMinutes.map { (NSDecimalNumber(decimal: $0).doubleValue * 60).rounded() }
+        let lostTime = f.dailyLostMinutes == Self.minutesText(existing?.dailyLostTime) ? existing?.dailyLostTime
+            : minutes.map { (NSDecimalNumber(decimal: $0).doubleValue * 60).rounded() }
         let draft = TrackerDraft(
-            name: trimmedName, category: category, icon: icon, color: color, startedAt: startedAt, targetAt: targetAt,
-            dailyConsumption: use, consumptionUnit: use == nil ? nil : trimmedUnit,
-            dailyCost: cost, currency: cost == nil ? nil : currencyCode, milestones: milestones, dailyLostTime: savedTime
+            name: name, category: f.category, icon: f.icon, color: f.color, startedAt: f.startedAt, targetAt: f.targetAt,
+            dailyConsumption: use, consumptionUnit: use == nil ? nil : unit,
+            dailyCost: cost, currency: cost == nil ? nil : currency, milestones: f.milestones, dailyLostTime: lostTime
         )
         do {
-            if let record { try store.update(record.id, draft: draft, now: now) }
-            else { _ = try store.create(draft, now: now) }
+            if let record { try store.update(record.id, draft: draft, now: .now) }
+            else { _ = try store.create(draft, now: .now) }
             dismiss()
         } catch { fail("data_error") }
     }
@@ -293,14 +255,13 @@ struct TrackerEditorView: View {
         value.map { ($0 / 60).formatted(.number.grouping(.never).precision(.fractionLength(0...3))) } ?? ""
     }
 
+    /// Parses digits of any script with the locale's decimal separator; rejects anything else.
     private static func decimal(_ input: String, fractionLimit: Int = 12) -> Decimal? {
         let input = input.trimmingCharacters(in: .whitespacesAndNewlines)
-        let separator = Locale.current.decimalSeparator ?? "."
-        let parts = input.components(separatedBy: separator)
-        guard !input.isEmpty, parts.count <= 2 else { return nil }
+        let parts = input.components(separatedBy: Locale.current.decimalSeparator ?? ".")
         let digits = parts.joined()
-        guard !digits.isEmpty, digits.count <= 40, digits.allSatisfy({ (0...9).contains($0.wholeNumberValue ?? -1) }),
-              parts.count != 2 || parts[1].count <= fractionLimit else { return nil }
+        guard !digits.isEmpty, digits.count <= 40, parts.count <= 2, (parts.count == 1 || parts[1].count <= fractionLimit),
+              digits.allSatisfy({ (0...9).contains($0.wholeNumberValue ?? -1) }) else { return nil }
         let normalized = parts.map { $0.compactMap(\.wholeNumberValue).map(String.init).joined() }
         return Decimal(string: normalized.joined(separator: "."), locale: Locale(identifier: "en_US_POSIX"))
     }
@@ -339,10 +300,10 @@ private struct MilestoneEditorView: View {
         self.initial = initial
         self.usedDurations = usedDurations
         self.save = save
-        let exactUnit = initial.flatMap { value in Unit.allCases.last { value.durationSeconds.isMultiple(of: $0.rawValue) } } ?? .days
+        let unit = initial.flatMap { value in Unit.allCases.last { value.durationSeconds.isMultiple(of: $0.rawValue) } } ?? .days
         _title = State(initialValue: initial?.title ?? "")
-        _amount = State(initialValue: initial.map { ($0.durationSeconds / exactUnit.rawValue).formatted(.number.grouping(.never)) } ?? "")
-        _unit = State(initialValue: exactUnit)
+        _amount = State(initialValue: initial.map { ($0.durationSeconds / unit.rawValue).formatted(.number.grouping(.never)) } ?? "")
+        _unit = State(initialValue: unit)
     }
 
     var body: some View {
@@ -368,16 +329,20 @@ private struct MilestoneEditorView: View {
 
     private func commit() {
         let number = amount.compactMap(\.wholeNumberValue).map(String.init).joined()
-        guard number.count == amount.count, let amount = Int64(number),
-              amount > 0, amount <= (100 * Unit.years.rawValue) / unit.rawValue else {
+        guard number.count == amount.count, let count = Int64(number),
+              count > 0, count <= 100 * Unit.years.rawValue / unit.rawValue else {
             error = L10n.text("tracker_milestone_bad_amount")
             return
         }
-        let seconds = amount * unit.rawValue
-        guard !usedDurations.contains(seconds) else { error = L10n.text("tracker_milestone_duplicate"); return }
-        let finalTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard finalTitle.utf16.count <= 100 else { error = L10n.text("milestone_name_too_long"); return }
-        save(MilestoneDraft(durationSeconds: seconds, title: finalTitle))
-        dismiss()
+        let seconds = count * unit.rawValue
+        let title = self.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        if usedDurations.contains(seconds) {
+            error = L10n.text("tracker_milestone_duplicate")
+        } else if title.utf16.count > 100 {
+            error = L10n.text("milestone_name_too_long")
+        } else {
+            save(MilestoneDraft(durationSeconds: seconds, title: title))
+            dismiss()
+        }
     }
 }

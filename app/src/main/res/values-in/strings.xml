@@ -5,7 +5,6 @@
     <string name="tab_settings">Pengaturan</string>
     <string name="add_tracker">Tambah pelacak</string>
     <string name="dashboard_heading">Progres Anda</string>
-    <string name="dashboard_first_steps">Pantau perubahan yang penting bagi Anda.</string>
     <string name="your_trackers">Pelacak Anda</string>
     <string name="all_milestones_done">Semua tonggak tercapai</string>
     <string name="next_milestone_short">Berikutnya · %1$s</string>

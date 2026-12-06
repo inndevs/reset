@@ -97,8 +97,7 @@ struct DashboardView: View {
         }.min { $0.remaining < $1.remaining }
         let cue = Companion.dashboardCue(records: store.activeRecords, now: now, celebrated: celebrated.values)
         let reached = rows.reduce(0) { count, row in
-            count + (row.record.activeSession.map { $0.startedAt <= now } ?? false
-                     ? row.record.milestones.filter { $0.durationSeconds <= row.progress.elapsedSeconds }.count : 0)
+            count + row.record.milestones.filter { $0.durationSeconds <= row.progress.elapsedSeconds }.count
         }
 
         return LazyVStack(alignment: .leading, spacing: 14) {
@@ -121,15 +120,15 @@ struct DashboardView: View {
 
     private func hero(_ nearest: NextUp?, cue live: CompanionCue, reached: Int, seed: Int) -> some View {
         let cue = CelebrationRun.cue(live, during: run)
-        let line = companion && !compact ? Companion.text(cue) : nil
+        let speaks = companion && !compact
+        let line = speaks ? Companion.text(cue) : nil
         // A line about another tracker than the one in the headline shows whose it is and leads there.
         // The night and steady lines are about no tracker in particular, so they carry no symbol.
-        let other = cue.kind < .night
-            ? cue.trackerId.flatMap { id in id == nearest?.record.id ? nil : store.activeRecords.first { $0.id == id } } : nil
+        let other = cue.kind < .night && cue.trackerId != nearest?.record.id
+            ? store.activeRecords.first(where: { $0.id == cue.trackerId }) : nil
         // On the dashboard a reached milestone can be any tracker's, so VoiceOver hears the name first.
-        let reachedLine = companion && !compact ? Companion.text(live) : nil
         let owner = store.activeRecords.first { $0.id == live.trackerId }?.tracker.name
-        let announcement = reachedLine.map { line in owner.map { "\($0): \(line)" } ?? line }
+        let announcement = (speaks ? Companion.text(live) : nil).map { line in owner.map { "\($0): \(line)" } ?? line }
         return VStack(alignment: .leading, spacing: 12) {
             if let nearest {
                 NavigationLink(value: nearest.record.id) {
@@ -140,14 +139,14 @@ struct DashboardView: View {
                 heroTitle(nil, cue: cue, reached: reached)
             }
             if let line {
+                let spoken = Companion.text(cue, spoken: true) ?? line
                 if let other {
                     NavigationLink(value: other.id) { RiloBubble(text: line, leading: other.tracker.symbol) }
                         .buttonStyle(.plain)
                         // Spoken with the tracker's name in front: the symbol alone says nothing to VoiceOver.
-                        .accessibilityLabel(Text(verbatim: "\(other.tracker.name): \(Companion.text(cue, spoken: true) ?? line)"))
+                        .accessibilityLabel(Text(verbatim: "\(other.tracker.name): \(spoken)"))
                 } else {
-                    RiloBubble(text: line)
-                        .accessibilityLabel(Text(verbatim: Companion.text(cue, spoken: true) ?? line))
+                    RiloBubble(text: line).accessibilityLabel(Text(verbatim: spoken))
                 }
             }
         }
@@ -247,7 +246,7 @@ struct DashboardView: View {
 
     @ViewBuilder private func estimates(_ tracker: Tracker, progress: TrackerProgress) -> some View {
         let money = progress.savedMoney.flatMap { amount in
-            tracker.currency.map { L10n.text("money_saved_short", TrackerFormat.money(amount, currency: $0)) }
+            tracker.currency.map { L10n.text("money_saved_short", amount.formatted(.currency(code: $0))) }
         }
         let time = progress.savedTime.map {
             L10n.text("time_saved_short", TrackerFormat.remaining(Int64($0)))

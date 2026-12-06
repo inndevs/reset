@@ -187,8 +187,7 @@ abstract class ResetDatabase : RoomDatabase() {
             databaseName,
         ).addCallback(object : Callback() {
             override fun onOpen(db: SupportSQLiteDatabase) {
-                // SQLite stores personal notes and tracker names in ordinary tables.
-                // Enable zeroing of deleted cells on the write connection.
+                // Zero deleted personal text on disk. The transaction pins the pragma to the write connection.
                 if (db.isExecPerConnectionSQLSupported) {
                     db.execPerConnectionSQL("PRAGMA secure_delete = ON", null)
                 } else {

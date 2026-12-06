@@ -24,21 +24,19 @@ struct TrackerEntry: TimelineEntry {
     }
 
     static func timeline(trackers: [WidgetTracker], at now: Date = .now) -> Timeline<Self> {
-        // SwiftUI updates the timer. Timeline entries refresh the day count and the labels.
-        let nextUpdate = now.addingTimeInterval(6 * 3_600)
+        // SwiftUI ticks the timer. Entries refresh the day count and the labels.
         let dates = WidgetTracker.timelineDates(for: trackers, at: now)
-        return Timeline(entries: dates.map { TrackerEntry(date: $0, trackers: trackers) }, policy: .after(nextUpdate))
+        return Timeline(entries: dates.map { TrackerEntry(date: $0, trackers: trackers) }, policy: .after(now.addingTimeInterval(6 * 3_600)))
     }
 }
 
 struct SingleTrackerProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> TrackerEntry {
-        TrackerEntry.preview()
+        .preview()
     }
 
     func snapshot(for configuration: TrackerIntent, in context: Context) async -> TrackerEntry {
-        if context.isPreview { return TrackerEntry.preview() }
-        return TrackerEntry(date: .now, trackers: trackers(for: configuration))
+        context.isPreview ? .preview() : TrackerEntry(date: .now, trackers: trackers(for: configuration))
     }
 
     func timeline(for configuration: TrackerIntent, in context: Context) async -> Timeline<TrackerEntry> {
@@ -47,28 +45,30 @@ struct SingleTrackerProvider: AppIntentTimelineProvider {
 
     private func trackers(for configuration: TrackerIntent) -> [WidgetTracker] {
         let trackers = WidgetSnapshot.read()
-        if let trackerID = configuration.tracker?.id {
-            return trackers.filter { $0.id.uuidString == trackerID }
-        }
-        return Array(trackers.prefix(1))
+        guard let id = configuration.tracker?.id else { return Array(trackers.prefix(1)) }
+        return trackers.filter { $0.id.uuidString == id }
     }
 }
 
 struct OverviewProvider: TimelineProvider {
     func placeholder(in context: Context) -> TrackerEntry {
-        TrackerEntry.preview()
+        .preview()
     }
 
     func getSnapshot(in context: Context, completion: @escaping (TrackerEntry) -> Void) {
-        let entry = context.isPreview ? TrackerEntry.preview() : TrackerEntry(date: .now, trackers: WidgetSnapshot.read())
-        completion(entry)
+        completion(context.isPreview ? .preview() : TrackerEntry(date: .now, trackers: WidgetSnapshot.read()))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<TrackerEntry>) -> Void) {
+        // Entries follow the trackers on screen; the entry keeps all of them for the "more" line.
         let trackers = WidgetSnapshot.read()
-        let visibleCount = context.family == .systemLarge ? 4 : 2
-        let visibleTimeline = TrackerEntry.timeline(trackers: Array(trackers.prefix(visibleCount)))
-        let entries = visibleTimeline.entries.map { TrackerEntry(date: $0.date, trackers: trackers) }
-        completion(Timeline(entries: entries, policy: visibleTimeline.policy))
+        let timeline = TrackerEntry.timeline(trackers: Array(trackers.prefix(overviewCapacity(context.family))))
+        let entries = timeline.entries.map { TrackerEntry(date: $0.date, trackers: trackers) }
+        completion(Timeline(entries: entries, policy: timeline.policy))
     }
+}
+
+/// How many trackers the overview widget lists.
+func overviewCapacity(_ family: WidgetFamily) -> Int {
+    family == .systemLarge ? 4 : 2
 }

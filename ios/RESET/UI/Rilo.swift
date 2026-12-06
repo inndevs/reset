@@ -34,7 +34,6 @@ struct CelebrationStamp: Hashable {
 struct CelebrationRun: Equatable {
     let key: CelebrationStamp
     let quiet: Bool
-    let milestone: Milestone
     /// The cue that started the run.
     let cue: CompanionCue
     /// Set once the celebration has played.
@@ -117,7 +116,7 @@ private struct CelebrationHost: ViewModifier {
                 if let latched = run?.key, latched.sessionId == session, latched.seconds == milestone.durationSeconds { return }
                 run = CelebrationRun(
                     key: CelebrationStamp(sessionId: session, seconds: milestone.durationSeconds, startedAt: .now),
-                    quiet: cue.celebration == .quiet, milestone: milestone, cue: cue
+                    quiet: cue.celebration == .quiet, cue: cue
                 )
                 // The animation, the burst and the haptic say nothing to VoiceOver.
                 if let announcement { AccessibilityNotification.Announcement(announcement).post() }
@@ -212,7 +211,7 @@ struct RiloRing: View {
     }
 }
 
-/// The ring from before the companion: it starts at the top and holds the glyph in its centre.
+/// The ring without the companion: it starts at the top and holds the glyph in its centre.
 private struct PlainRing: View {
     let fraction: Double
     let size: CGFloat
@@ -246,7 +245,6 @@ private struct PlainRing: View {
 /// (`.topEnd`, where the bubble fills the given width and sits at its end) or beside the start.
 struct RiloBubble: View {
     let text: String
-    var onHero = true
     var tail: BubbleTail = .topEnd
     /// A symbol in front of the line, for a cue about another tracker.
     var leading: String? = nil
@@ -266,18 +264,14 @@ struct RiloBubble: View {
             // Large text gets every line it needs: an ellipsis would cut what Rilo says.
             Text(text).font(.subheadline)
                 .lineLimit(dynamicTypeSize >= .xxLarge ? nil : lineLimit)
-                .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .foregroundStyle(onHero ? ResetColor.heroInk : ResetColor.onSecondaryContainer)
+        .foregroundStyle(ResetColor.heroInk)
         .padding(.leading, tail == .start ? 12 + bubbleTail : 12)
         .padding(.top, tail == .topEnd ? 9 + bubbleTail : 9)
         .padding(.trailing, 12)
         .padding(.bottom, 9)
-        .background {
-            BubbleShape(tail: tail, rtl: direction == .rightToLeft)
-                .fill(onHero ? AnyShapeStyle(ResetColor.mint.opacity(0.13)) : AnyShapeStyle(ResetColor.secondaryContainer))
-        }
+        .background(ResetColor.mint.opacity(0.13), in: BubbleShape(tail: tail, rtl: direction == .rightToLeft))
         .frame(maxWidth: tail == .topEnd ? .infinity : nil, alignment: .trailing)
         .opacity(shown ? 1 : 0)
         .offset(y: shown ? 0 : 6)
@@ -362,14 +356,16 @@ private final class RiloPuppet {
         let mark = side < 32
         let progressMode = target != nil && !mark
 
-        if aim != mood {
-            let t = aim == nil ? 1 : blend(now, reduce)
+        if aim == nil {
+            from = Pose.of(mood)
+            to = from
+        } else if aim != mood {
+            let t = blend(now, reduce)
             for index in from.indices { from[index] += (to[index] - from[index]) * t }
             to = Pose.of(mood)
-            if aim == nil { from = to }
-            blendStart = aim == nil ? .distantPast : now
-            aim = mood
+            blendStart = now
         }
+        aim = mood
         let ringValue = target.map { ring.value($0, now: now, reduce: reduce, dropHold: 0.15) } ?? 0
 
         var time = 0.0

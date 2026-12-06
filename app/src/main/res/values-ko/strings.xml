@@ -6,7 +6,6 @@
     <string name="tab_settings">설정</string>
     <string name="add_tracker">트래커 추가</string>
     <string name="dashboard_heading">나의 진행 상황</string>
-    <string name="dashboard_first_steps">나에게 의미 있는 변화를 기록하세요.</string>
     <string name="your_trackers">내 트래커</string>
     <string name="all_milestones_done">모든 중간 목표 달성</string>
     <string name="next_milestone_short">다음 · %1$s</string>

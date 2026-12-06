@@ -61,6 +61,7 @@ private struct TrackerWidgetView: View {
                         .font(.title2.weight(.semibold))
                     if showsProgress {
                         milestone(for: tracker)
+                            .tint(WidgetPalette.mint)
                             .layoutPriority(1)
                     }
                     if showsProgress || family == .systemSmall {
@@ -82,32 +83,25 @@ private struct TrackerWidgetView: View {
     private func milestone(for tracker: WidgetTracker) -> some View {
         if let reached = tracker.recentMilestone(at: entry.date) {
             // For a day the widget stays on the milestone that was just reached.
-            ProgressView(value: 1) {
-                milestoneLabel(L10n.text("event_milestone", reached.title.isEmpty ? durationLabel(reached.duration) : reached.title))
-            }
-            .tint(WidgetPalette.mint)
+            ProgressView(value: 1) { milestoneLabel(L10n.text("event_milestone", title(of: reached))) }
         } else if let next = tracker.nextMilestone(at: entry.date) {
             let previous = tracker.milestones.last { $0.duration < next.duration }?.duration ?? 0
             let start = tracker.startedAt.addingTimeInterval(previous)
             let end = tracker.startedAt.addingTimeInterval(next.duration)
-            let label = L10n.text("widget_next", next.title.isEmpty ? durationLabel(next.duration) : next.title)
+            let label = L10n.text("widget_next", title(of: next))
             if start < end {
                 ProgressView(timerInterval: start...end, countsDown: false) {
                     milestoneLabel(label)
                 } currentValueLabel: {
                     EmptyView()
                 }
-                .tint(WidgetPalette.mint)
             } else {
                 milestoneLabel(label)
             }
         } else if tracker.milestones.isEmpty {
             milestoneLabel(L10n.text("widget_no_milestones"))
         } else {
-            ProgressView(value: 1) {
-                milestoneLabel(L10n.text("widget_milestones_complete"))
-            }
-            .tint(WidgetPalette.mint)
+            ProgressView(value: 1) { milestoneLabel(L10n.text("widget_milestones_complete")) }
         }
     }
 
@@ -118,12 +112,13 @@ private struct TrackerWidgetView: View {
             .lineLimit(1)
     }
 
-    private func durationLabel(_ duration: TimeInterval) -> String {
+    private func title(of milestone: WidgetMilestone) -> String {
+        guard milestone.title.isEmpty else { return milestone.title }
         let formatter = DateComponentsFormatter()
         formatter.allowedUnits = [.day, .hour, .minute, .second]
         formatter.maximumUnitCount = 2
         formatter.unitsStyle = .abbreviated
-        return formatter.string(from: duration) ?? ""
+        return formatter.string(from: milestone.duration) ?? ""
     }
 }
 
@@ -137,8 +132,7 @@ private struct OverviewWidgetView: View {
             if entry.trackers.isEmpty {
                 EmptyWidget(message: L10n.text("widget_empty"))
             } else {
-                let capacity = family == .systemLarge ? 4 : 2
-                let visible = entry.trackers.prefix(capacity)
+                let visible = entry.trackers.prefix(overviewCapacity(family))
                 let remaining = entry.trackers.count - visible.count
                 VStack(alignment: .leading, spacing: 7) {
                     Text("RESET")
@@ -148,13 +142,7 @@ private struct OverviewWidgetView: View {
                         .widgetAccentable()
                     Spacer(minLength: 0)
                     ForEach(visible) { tracker in
-                        if let url = tracker.url {
-                            Link(destination: url) {
-                                row(for: tracker)
-                            }
-                        } else {
-                            row(for: tracker)
-                        }
+                        Link(destination: tracker.url) { row(for: tracker) }
                     }
                     if remaining > 0 {
                         Text(verbatim: L10n.text("widget_more", Int64(remaining)))
@@ -266,7 +254,7 @@ private struct EmptyWidget: View {
     }
 }
 
-private let dashboardURL = URL(string: "inndevs-reset://dashboard")
+private let dashboardURL = URL(string: "inndevs-reset://dashboard")!
 
 private enum WidgetPalette {
     static let surface = Color(red: 0.07, green: 0.16, blue: 0.14)

@@ -36,9 +36,7 @@ class RoomResetRepository(private val database: ResetDatabase) : ResetRepository
         draft.milestones.validateMilestones()
 
         database.withTransaction {
-            val sortOrder = nextSortOrder()
-            val tracker = draft.toTracker(id, now.toStoragePrecision(), sortOrder)
-            dao.insertTracker(tracker.toEntity())
+            dao.insertTracker(draft.toTracker(id, now.toStoragePrecision(), nextSortOrder()).toEntity())
             dao.insertSession(AbstinenceSession(UUID.randomUUID(), id, start).toEntity())
             dao.insertMilestones(draft.milestones.map {
                 Milestone(UUID.randomUUID(), id, it.durationSeconds, it.title.trim()).toEntity()
@@ -92,10 +90,7 @@ class RoomResetRepository(private val database: ResetDatabase) : ResetRepository
     override suspend fun setArchived(id: UUID, archived: Boolean, now: Instant) {
         database.withTransaction {
             val tracker = requireRecord(id).tracker
-            val archivedAt = when {
-                archived -> tracker.archivedAt ?: now.toStoragePrecision()
-                else -> null
-            }
+            val archivedAt = if (archived) tracker.archivedAt ?: now.toStoragePrecision() else null
             if (tracker.archivedAt != archivedAt) dao.updateTracker(tracker.copy(archivedAt = archivedAt).toEntity())
         }
     }
@@ -126,8 +121,7 @@ class RoomResetRepository(private val database: ResetDatabase) : ResetRepository
 
     override suspend fun deleteAll() {
         withContext(Dispatchers.IO) { database.clearAllTables() }
-        // Room's FULL checkpoint and VACUUM rewrite the database. Truncate the
-        // log afterward so frames written before deletion are cleared as well.
+        // clearAllTables vacuums the database but keeps the log, which still holds the deleted rows.
         truncateWriteAheadLog()
     }
 
@@ -140,9 +134,9 @@ class RoomResetRepository(private val database: ResetDatabase) : ResetRepository
         database.withTransaction {
             dao.deleteTrackers()
             dao.insertTrackers(imported.map { it.tracker.toEntity() })
-            dao.insertSessions(imported.flatMap { record -> record.sessions.map(AbstinenceSession::toEntity) })
-            dao.insertMilestones(imported.flatMap { record -> record.milestones.map(Milestone::toEntity) })
-            dao.insertJournal(imported.flatMap { record -> record.journalEntries.map(JournalEntry::toEntity) })
+            dao.insertSessions(imported.flatMap { it.sessions }.map(AbstinenceSession::toEntity))
+            dao.insertMilestones(imported.flatMap { it.milestones }.map(Milestone::toEntity))
+            dao.insertJournal(imported.flatMap { it.journalEntries }.map(JournalEntry::toEntity))
         }
         truncateWriteAheadLog()
     }
@@ -159,8 +153,7 @@ class RoomResetRepository(private val database: ResetDatabase) : ResetRepository
         }
     }
 
-    private suspend fun requireRecord(id: UUID): TrackerRecord =
-        requireNotNull(dao.record(id.toString())).toDomain()
+    private suspend fun requireRecord(id: UUID) = requireNotNull(dao.record(id.toString())).toDomain()
 
     private suspend fun nextSortOrder(): Int {
         val max = dao.maxSortOrder() ?: -1

@@ -234,7 +234,7 @@ private const val TILE_MIN_WIDTH = 260f
 private const val ROW_MIN_WIDTH = 230f
 
 /** [stacked] cells put the name above the clock; otherwise the two share one line. */
-internal data class OverviewLayout(
+private data class OverviewLayout(
     val columns: Int,
     val shown: Int,
     val rowHeight: Float,
@@ -247,7 +247,7 @@ internal data class OverviewLayout(
  * once they do not. A widget too narrow for a name beside a clock stacks them in one
  * column. When trackers remain, the last cell reports how many are hidden.
  */
-internal fun overviewLayout(count: Int, width: Float, height: Float): OverviewLayout {
+private fun overviewLayout(count: Int, width: Float, height: Float): OverviewLayout {
     val gap = OVERVIEW_GAP.value
     val inner = height - OVERVIEW_PADDING.value * 2
     fun plan(available: Float, heading: Boolean): OverviewLayout {
@@ -292,13 +292,12 @@ private fun TrackerCell(
     val context = LocalContext.current
     val cell = modifier.background(ImageProvider(R.drawable.widget_row))
         .clickable(actionStartActivity(trackerIntent(context, record)))
-    val line = GlanceModifier.fillMaxWidth().padding(horizontal = inset)
     if (stages == null) {
         TrackerLine(record, now, cell.padding(horizontal = inset), stacked, ring, inset, clockSize)
         return
     }
     Column(cell) {
-        TrackerLine(record, now, line.height(head), stacked, ring, inset, clockSize)
+        TrackerLine(record, now, GlanceModifier.fillMaxWidth().padding(horizontal = inset).height(head), stacked, ring, inset, clockSize)
         AndroidRemoteViews(
             stages,
             GlanceModifier.fillMaxWidth().defaultWeight()
@@ -366,15 +365,13 @@ private fun SingleTracker(
     val record = if (selected == null) records.firstOrNull()
     else records.firstOrNull { it.tracker.id.toString() == selected }
     if (record == null) {
-        if (selected != null) {
-            val intent = Intent(context, WidgetConfigurationActivity::class.java).apply {
-                action = AppWidgetManager.ACTION_APPWIDGET_CONFIGURE
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-            }
-            EmptyWidget(R.string.widget_choose, intent)
-        } else {
-            EmptyWidget(R.string.widget_empty, trackerIntent(context))
-        }
+        if (selected == null) EmptyWidget(R.string.widget_empty, trackerIntent(context))
+        else EmptyWidget(
+            R.string.widget_choose,
+            Intent(context, WidgetConfigurationActivity::class.java)
+                .setAction(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+        )
         return
     }
     val size = LocalSize.current
@@ -420,10 +417,9 @@ private fun TrackerStrip(
     val stageWidth = stageRoom(clockSize)
     val stages = if (stageWidth < STRIP_STAGE_MIN) null else
         stageViews(context, record, now, size.height.value - STRIP_STAGE_INSET * 2, stageWidth, scale)
-    val reached = milestoneDay(record, now) != null
     Row(modifier.padding(horizontal = padding), verticalAlignment = Alignment.Vertical.CenterVertically) {
         if (showRing) {
-            ProgressGlyph(record, progress, ring, reached)
+            ProgressGlyph(record, progress, ring, milestoneDay(record, now) != null)
             Spacer(GlanceModifier.width(9.dp))
         }
         Column(if (stages == null) GlanceModifier.defaultWeight() else GlanceModifier.width(clockWidth.dp)) {
@@ -560,14 +556,14 @@ private const val STAGE_TEXT_MAX_LINES = 4
  * Which recovery stages a block shows: [pages] the launcher turns, each with [rows]
  * rows, and each stage with [textLines] of description.
  */
-internal data class StagePlan(val pages: List<List<RecoveryStage>>, val rows: Int, val textLines: Int)
+private data class StagePlan(val pages: List<List<RecoveryStage>>, val rows: Int, val textLines: Int)
 
 /**
  * Fits the stages reached so far and the one due next into [height] dp. When they do
  * not fit on one page they are split into equal pages, newest first. Rows that end up
  * with height to spare add lines of description.
  */
-internal fun stagePlan(stages: List<RecoveryStage>, reached: Int, height: Float, width: Float, scale: Float): StagePlan? {
+private fun stagePlan(stages: List<RecoveryStage>, reached: Int, height: Float, width: Float, scale: Float): StagePlan? {
     val capacity = (height / (STAGE_LINE * scale)).toInt()
     // The coming stage needs a second line and room for its time to stand apart from
     // the reached ones. Without that the block turns through the reached stages alone.
@@ -672,10 +668,9 @@ private fun PercentLabel(progress: TrackerProgress) {
  * an alcohol period stay plain, as they do in the app.
  */
 private fun milestoneDay(record: TrackerRecord, now: Instant): Milestone? {
-    val reached = record.recentMilestone(now) ?: return null
     val start = record.activeSession?.startedAt ?: return null
-    val sober = record.tracker.category == Category.ALCOHOL && Duration.between(start, now).seconds < 72 * 3_600
-    return reached.takeUnless { sober }
+    val quiet = record.tracker.category == Category.ALCOHOL && now < start.plusSeconds(72L * 3_600)
+    return if (quiet) null else record.recentMilestone(now)
 }
 
 /**
@@ -716,10 +711,6 @@ private fun TintedBitmap(bitmap: android.graphics.Bitmap, size: Dp, tint: ColorP
 private fun BrandMark(size: Dp) {
     Image(ImageProvider(R.drawable.reset_icon), contentDescription = null, modifier = GlanceModifier.size(size))
 }
-
-@Composable
-private fun ElapsedClock(record: TrackerRecord, now: Instant, availableWidth: Float, maxSp: Float) =
-    ElapsedClock(record, now, clockSp(LocalContext.current, record, now, availableWidth, maxSp))
 
 @Composable
 private fun ElapsedClock(record: TrackerRecord, now: Instant, fontSize: Float) {

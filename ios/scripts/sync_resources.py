@@ -3,6 +3,7 @@
 
 import argparse
 import json
+import math
 import plistlib
 import re
 import sys
@@ -24,7 +25,6 @@ ANDROID_LOCALES = {
     "values-pt-rBR": "pt-BR",
 }
 FORMAT = re.compile(r"%(\d+\$)?(0\d+)?([ds])")
-PLURAL_VARIABLE = "count"
 
 
 def quote(value):
@@ -53,32 +53,26 @@ def android_strings(directory):
             if element.tag == "string":
                 strings[key] = android_text(element)
             elif element.tag == "plurals":
-                counts = {
-                    item.attrib["quantity"]: android_text(item)
-                    for item in element
-                }
                 plurals[key] = {
-                    "NSStringLocalizedFormatKey": f"%#@{PLURAL_VARIABLE}@",
-                    PLURAL_VARIABLE: {
+                    "NSStringLocalizedFormatKey": "%#@count@",
+                    "count": {
                         "NSStringFormatSpecTypeKey": "NSStringPluralRuleType",
                         "NSStringFormatValueTypeKey": "lld",
-                        **counts,
+                        **{item.attrib["quantity"]: android_text(item) for item in element},
                     },
                 }
     return strings, plurals
 
 
 def localized_files():
-    extra_path = ROOT / "ios/scripts/ios_strings.json"
-    extras = json.loads(extra_path.read_text(encoding="utf-8"))
+    extras = json.loads((ROOT / "ios/scripts/ios_strings.json").read_text(encoding="utf-8"))
     base_strings, base_plurals = android_strings(ANDROID_RESOURCES / "values")
     for directory in sorted(ANDROID_RESOURCES.glob("values*")):
         if not (directory / "recovery_strings.xml").is_file():
             continue
         locale = ANDROID_LOCALES.get(directory.name, directory.name.removeprefix("values-"))
         strings, plurals = android_strings(directory)
-        strings = base_strings | strings
-        plurals = base_plurals | plurals
+        strings, plurals = base_strings | strings, base_plurals | plurals
         for key, translations in extras.items():
             if key in strings or key in plurals:
                 raise ValueError(f"{key} overrides an Android localization key")
@@ -93,18 +87,12 @@ def localized_files():
 def constant_seconds(expression):
     day = 86_400
     units = {"MINUTE": 60, "HOUR": 3_600, "SECONDS_PER_DAY": day, "WEEK": 7 * day, "YEAR": 365 * day}
-    quantities = (component.strip() for component in expression.split("*"))
-    seconds = 1
-    for quantity in quantities:
-        seconds *= units[quantity] if quantity in units else int(quantity)
-    return seconds
+    return math.prod(units.get(part.strip()) or int(part) for part in expression.split("*"))
 
 
 def recovery_file():
     catalog = (ROOT / "domain/src/main/kotlin/com/inndevs/reset/domain/Recovery.kt").read_text()
-    strings = (
-        ROOT / "app/src/main/java/com/inndevs/reset/tracker/RecoveryStrings.kt"
-    ).read_text()
+    strings = (ROOT / "app/src/main/java/com/inndevs/reset/tracker/RecoveryStrings.kt").read_text()
     source_section, stage_section = catalog.split("enum class RecoveryStage")
     stage_section = stage_section.split("data class RecoveryProgress")[0]
     source_pattern = re.compile(r'^    ([A-Z0-9_]+)\("([^"]+)", "([^"]+)"\),$', re.M)

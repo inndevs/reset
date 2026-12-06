@@ -5,7 +5,6 @@
     <string name="tab_settings">الإعدادات</string>
     <string name="add_tracker">إضافة متتبّع</string>
     <string name="dashboard_heading">تقدّمك</string>
-    <string name="dashboard_first_steps">تابع التغييرات التي تهمّك.</string>
     <string name="your_trackers">متتبّعاتك</string>
     <string name="all_milestones_done">تحقّقت كل المحطات</string>
     <string name="next_milestone_short">التالي · %1$s</string>

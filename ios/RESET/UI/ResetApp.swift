@@ -21,13 +21,7 @@ struct ResetApp: App {
 enum ResetAppearance: String, CaseIterable {
     case system, light, dark
 
-    var label: String {
-        switch self {
-        case .system: return L10n.text("system_theme")
-        case .light: return L10n.text("light_theme")
-        case .dark: return L10n.text("dark_theme")
-        }
-    }
+    var label: String { L10n.text("\(rawValue)_theme") }
 
     var colorScheme: ColorScheme? {
         switch self {
@@ -38,14 +32,12 @@ enum ResetAppearance: String, CaseIterable {
     }
 }
 
-/// What "Delete local data" resets besides the trackers: the display settings and the celebrated milestones.
+/// What "Delete local data" resets besides the trackers. Removing a key returns its `@AppStorage` to the default.
 @MainActor
 enum ResetPreferences {
-    static let keys = ["reset.theme", "reset.compact", "reset.seconds", "reset.estimates", "reset.companion"]
-
-    /// Removing a key returns its `@AppStorage` to the default.
-    static func clear(celebrated: CelebratedStore, defaults: UserDefaults = .standard) {
-        keys.forEach(defaults.removeObject(forKey:))
+    static func clear(celebrated: CelebratedStore) {
+        ["reset.theme", "reset.compact", "reset.seconds", "reset.estimates", "reset.companion"]
+            .forEach(UserDefaults.standard.removeObject(forKey:))
         celebrated.clear()
     }
 }
@@ -127,7 +119,7 @@ private struct ResetRoot: View {
             TrackerOrderView(records: store.activeRecords)
         }
         .onOpenURL(perform: openWidget)
-        // Milestones that are old news must not all celebrate at once after an update or a restore.
+        // Old milestones must not all celebrate at once after an update or a restore.
         .onChange(of: store.records, initial: true) { settle() }
         .onChange(of: scenePhase) { settle() }
         .onReceive(minute) { _ in settle() }
@@ -168,9 +160,8 @@ private struct ResetRoot: View {
     }
 }
 
-/// Shown when the stored trackers cannot be read. Retrying alone would be a dead end, so a
-/// backup can be restored or the device data cleared. The unreadable file can be exported
-/// first, as it is: clearing removes it for good.
+/// Shown when the stored trackers cannot be read: retry, restore a backup, or clear the data,
+/// after exporting the unreadable file as it is if wanted.
 private struct LoadFailureView: View {
     @EnvironmentObject private var store: TrackerStore
     @EnvironmentObject private var celebrated: CelebratedStore

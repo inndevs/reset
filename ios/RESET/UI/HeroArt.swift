@@ -168,8 +168,7 @@ private final class Landscape {
         if visibility > 0.01 {
             for star in stars {
                 let twinkle = 0.10 * sin(2 * .pi * seconds / star.period + star.phase)
-                let dot = CGRect(x: star.x - star.radius, y: star.y - star.radius, width: 2 * star.radius, height: 2 * star.radius)
-                context.fill(Path(ellipseIn: dot), with: .color(ResetColor.heroInk.opacity(min(max((star.alpha + twinkle) * visibility, 0), 1))))
+                context.fill(dot(star.x, star.y, star.radius), with: .color(ResetColor.heroInk.opacity(min(max((star.alpha + twinkle) * visibility, 0), 1))))
             }
         }
 
@@ -202,10 +201,9 @@ private final class Landscape {
                 guard p > 0, p < 1 else { continue }
                 let eased = 1 - (1 - p) * (1 - p)
                 let alpha = 0.9 * min(p / 0.2, 1) * min((1 - p) / 0.5, 1)
-                let x = mote.x + 8 * sin(2 * .pi * p + mote.phase)
-                let y = horizonY - mote.rise * eased
-                let dot = CGRect(x: x - mote.radius, y: y - mote.radius, width: 2 * mote.radius, height: 2 * mote.radius)
-                context.fill(Path(ellipseIn: dot), with: .color((mote.warm ? ResetColor.heroDawn : ResetColor.mint).opacity(alpha)))
+                let center = (x: mote.x + 8 * sin(2 * .pi * p + mote.phase), y: horizonY - mote.rise * eased)
+                context.fill(dot(center.x, center.y, mote.radius),
+                             with: .color((mote.warm ? ResetColor.heroDawn : ResetColor.mint).opacity(alpha)))
             }
             if played < bandMillis {
                 let travel = played / bandMillis
@@ -227,6 +225,10 @@ private final class Landscape {
         let scrim = Gradient(colors: [ResetColor.heroSurface.opacity(0.55), ResetColor.heroSurface.opacity(0)])
         context.fill(frame, with: .linearGradient(scrim, startPoint: CGPoint(x: rtl ? w : 0, y: 0),
                                                   endPoint: CGPoint(x: rtl ? 0.4 * w : 0.6 * w, y: 0)))
+    }
+
+    private func dot(_ x: Double, _ y: Double, _ radius: Double) -> Path {
+        Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: 2 * radius, height: 2 * radius))
     }
 
     private func build(seed: Int, w: Double, h: Double, horizonY: Double, rtl: Bool) {
@@ -286,17 +288,15 @@ private struct SeededRandom {
 }
 
 extension View {
-    /// The dark card that leads a screen. With a `scene` it shows the dawn backdrop instead of the
-    /// plain gradient, and a fresh `burstKey` plays the milestone burst once. The faint border keeps
-    /// its edge in dark mode, where the card nearly matches the background.
-    func heroStyle(scene: HeroScene? = nil, burstKey: CelebrationStamp? = nil) -> some View {
+    /// The dark card that leads a screen, over the dawn backdrop of `scene`. A fresh `burstKey`
+    /// plays the milestone burst once. The faint border keeps its edge in dark mode, where the
+    /// card nearly matches the background.
+    func heroStyle(scene: HeroScene, burstKey: CelebrationStamp? = nil) -> some View {
         let shape = RoundedRectangle(cornerRadius: 29)
         return foregroundStyle(ResetColor.heroInk)
             .padding(22)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                if let scene { HeroBackdrop(scene: scene, burstKey: burstKey) } else { ResetColor.hero }
-            }
+            .background { HeroBackdrop(scene: scene, burstKey: burstKey) }
             .clipShape(shape)
             .overlay { shape.strokeBorder(ResetColor.mint.opacity(0.10)) }
             .contentShape(shape)
@@ -343,19 +343,16 @@ struct ResetProgressBar: View {
                             .frame(width: length)
                     }
                 }
-                // Overlays, so the halo can spill over the bar without changing its height.
+                // An overlay, so the halo can spill over the bar without changing its height.
                 .overlay(alignment: .leading) {
                     if glow && length > 0 {
-                        Circle().fill(RadialGradient(colors: [.white.opacity(0.30), .white.opacity(0)], center: .center, startRadius: 0, endRadius: 10))
-                            .frame(width: 20, height: 20)
-                            .offset(x: head - 10)
-                    }
-                }
-                .overlay(alignment: .leading) {
-                    if glow && length > 0 {
-                        Circle().fill(color).overlay(Circle().fill(.white.opacity(0.25)))
-                            .frame(width: height + 2, height: height + 2)
-                            .offset(x: head - (height + 2) / 2)
+                        ZStack {
+                            Circle().fill(RadialGradient(colors: [.white.opacity(0.30), .white.opacity(0)], center: .center, startRadius: 0, endRadius: 10))
+                            Circle().fill(color).overlay(Circle().fill(.white.opacity(0.25)))
+                                .frame(width: height + 2, height: height + 2)
+                        }
+                        .frame(width: 20, height: 20)
+                        .offset(x: head - 10)
                     }
                 }
         }

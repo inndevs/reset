@@ -3,7 +3,6 @@ package com.inndevs.reset.domain
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
-import java.time.ZoneOffset
 import java.util.UUID
 
 enum class RiloMood { CALM, EAGER, PROUD, TENDER, SLEEPY }
@@ -82,7 +81,7 @@ fun TrackerRecord.companionCue(
     }
 
     val last = lastReached(elapsed)
-    val next = milestones.filter { it.durationSeconds > elapsed }.minByOrNull { it.durationSeconds }
+    val next = nextMilestone(elapsed)
     if (last != null) {
         val sinceLast = elapsed - last.durationSeconds
         val window = next?.let { minOf(FIRST_SECONDS, (it.durationSeconds - last.durationSeconds) / 4) } ?: FIRST_SECONDS
@@ -142,8 +141,7 @@ fun dashboardCue(
  * milestone counts as celebrated once it is a day old or while a fresh restart outranks
  * it, and sessions that are no longer running are dropped. A stored value never stays above
  * what is reached now, so milestones that come round again after the start was moved forward
- * are celebrated again. After an update or a restored backup this leaves at most one
- * celebration per tracker.
+ * are celebrated again.
  */
 fun settledCelebrations(records: List<TrackerRecord>, now: Instant, celebrated: Map<UUID, Long>): Map<UUID, Long> = buildMap {
     for (record in records) {
@@ -151,12 +149,9 @@ fun settledCelebrations(records: List<TrackerRecord>, now: Instant, celebrated: 
         val elapsed = if (session.startedAt < now) Duration.between(session.startedAt, now).seconds else -1L
         val reached = record.lastReached(elapsed)?.durationSeconds ?: 0L
         val stored = celebrated[session.id]?.coerceAtMost(reached)?.takeIf { it > 0 }
-        val last = reached.takeIf { it > (stored ?: 0L) }
-        val settled = last?.takeIf {
-            elapsed - it >= SECONDS_PER_DAY ||
-                record.companionCue(now, ZoneOffset.UTC, stored ?: 0L).kind == CueKind.RESTART_FRESH
-        } ?: stored
-        if (settled != null) put(session.id, settled)
+        val settle = reached > (stored ?: 0L) && (elapsed - reached >= SECONDS_PER_DAY ||
+            record.companionCue(now, celebratedSeconds = stored ?: 0L).kind == CueKind.RESTART_FRESH)
+        (if (settle) reached else stored)?.let { put(session.id, it) }
     }
 }
 
@@ -166,6 +161,3 @@ fun TrackerRecord.recentMilestone(now: Instant, windowSeconds: Long = SECONDS_PE
     val elapsed = Duration.between(start, now).seconds
     return lastReached(elapsed)?.takeIf { elapsed - it.durationSeconds < windowSeconds }
 }
-
-private fun TrackerRecord.lastReached(elapsedSeconds: Long): Milestone? =
-    milestones.filter { it.durationSeconds <= elapsedSeconds }.maxByOrNull { it.durationSeconds }

@@ -6,7 +6,6 @@
     <string name="tab_settings">设置</string>
     <string name="add_tracker">添加计时器</string>
     <string name="dashboard_heading">你的进度</string>
-    <string name="dashboard_first_steps">记录对你重要的改变。</string>
     <string name="your_trackers">你的计时器</string>
     <string name="all_milestones_done">已达成所有里程碑</string>
     <string name="next_milestone_short">下一项 · %1$s</string>

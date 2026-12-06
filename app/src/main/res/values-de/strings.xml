@@ -5,7 +5,6 @@
     <string name="tab_settings">Einstellungen</string>
     <string name="add_tracker">Tracker hinzufügen</string>
     <string name="dashboard_heading">Dein Fortschritt</string>
-    <string name="dashboard_first_steps">Behalte Veränderungen im Blick, die dir wichtig sind.</string>
     <string name="your_trackers">Deine Tracker</string>
     <string name="all_milestones_done">Alle Meilensteine erreicht</string>
     <string name="next_milestone_short">Als Nächstes · %1$s</string>

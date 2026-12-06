@@ -6,7 +6,6 @@
     <string name="tab_settings">Cài đặt</string>
     <string name="add_tracker">Thêm bộ theo dõi</string>
     <string name="dashboard_heading">Tiến độ của bạn</string>
-    <string name="dashboard_first_steps">Theo dõi những thay đổi có ý nghĩa với bạn.</string>
     <string name="your_trackers">Bộ theo dõi của bạn</string>
     <string name="all_milestones_done">Đã đạt tất cả cột mốc</string>
     <string name="next_milestone_short">Tiếp theo · %1$s</string>

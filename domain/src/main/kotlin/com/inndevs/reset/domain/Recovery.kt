@@ -55,10 +55,7 @@ enum class RecoverySource(val label: String, val url: String) {
     SCHWIMMER_2019("Schwimmer et al., JAMA 2019", "https://doi.org/10.1001/jama.2018.20579"),
 }
 
-/**
- * What research describes at a given time after stopping. Stages are general
- * population findings with references to the original sources.
- */
+/** What research describes at a given time after stopping, in the general population. */
 enum class RecoveryStage(
     val category: Category,
     val afterSeconds: Long,
@@ -164,8 +161,9 @@ fun recoveryProgress(category: Category, elapsedSeconds: Long): RecoveryProgress
     val next = stages.getOrNull(reached)
     val from = latest?.afterSeconds ?: 0L
     val fraction = when {
-        next == null -> if (stages.isEmpty()) 0f else 1f
-        else -> ((elapsedSeconds - from).toDouble() / (next.afterSeconds - from)).coerceIn(0.0, 1.0).toFloat()
+        next != null -> ((elapsedSeconds - from).toDouble() / (next.afterSeconds - from)).coerceIn(0.0, 1.0).toFloat()
+        stages.isEmpty() -> 0f
+        else -> 1f
     }
     return RecoveryProgress(stages, reached, latest, next, fraction)
 }

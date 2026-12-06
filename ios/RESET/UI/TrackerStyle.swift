@@ -17,15 +17,9 @@ enum ResetColor {
     static let ink = adaptive(lighter: 0x172822, darker: 0xE4ECE7)
     static let primaryContainer = adaptive(lighter: 0xCEEDDF, darker: 0x214C3D)
     static let onPrimaryContainer = adaptive(lighter: 0x124534, darker: 0xD0F5E5)
-    static let secondaryContainer = adaptive(lighter: 0xDFEDE1, darker: 0x2C403B)
-    static let onSecondaryContainer = adaptive(lighter: 0x253F32, darker: 0xD4E9E2)
     static let surfaceHighest = adaptive(lighter: 0xDCE5DA, darker: 0x304338)
     static let accentTrack = adaptive(lighter: 0x0D5946, darker: 0xA2E8D0, lighterAlpha: 0.14, darkerAlpha: 0.16)
     static let surfaceCheek = adaptive(lighter: 0xF2C28F, darker: 0xF2C28F, lighterAlpha: 0.8, darkerAlpha: 0.9)
-    static let hero = LinearGradient(
-        colors: [color(0x173B31), color(0x122923), color(0x244C3D)],
-        startPoint: .topLeading, endPoint: .bottomTrailing
-    )
 
     static func color(_ hex: UInt32) -> Color { Color(uiColor: rgb(hex)) }
 
@@ -37,7 +31,7 @@ enum ResetColor {
         let hex = UInt32(value.dropFirst(), radix: 16) ?? 0x087A68
         return Color(uiColor: UIColor { traits in
             let dark = traits.userInterfaceStyle == .dark
-            let surface = luminance(dark ? 0x17251F : 0xFCFBF5)
+            let surface = luminance(components(dark ? 0x17251F : 0xFCFBF5))
             var channels = components(hex)
             let target = dark ? 1.0 : 0.0
             for _ in 0..<12 {
@@ -71,8 +65,6 @@ enum ResetColor {
         [16, 8, 0].map { Double((hex >> $0) & 255) / 255 }
     }
 
-    private static func luminance(_ hex: UInt32) -> Double { luminance(components(hex)) }
-
     private static func luminance(_ channels: [Double]) -> Double {
         zip(channels, [0.2126, 0.7152, 0.0722]).reduce(0) { result, channel in
             let (value, coefficient) = channel
@@ -84,12 +76,11 @@ enum ResetColor {
 
 extension View {
     func resetCard(padding: CGFloat = 17) -> some View {
-        self.padding(padding)
+        let shape = RoundedRectangle(cornerRadius: 23)
+        return self.padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(ResetColor.card, in: RoundedRectangle(cornerRadius: 23))
-            .overlay {
-                RoundedRectangle(cornerRadius: 23).strokeBorder(ResetColor.border)
-            }
+            .background(ResetColor.card, in: shape)
+            .overlay { shape.strokeBorder(ResetColor.border) }
     }
 
     /// For a sheet with unsaved input: a swipe cannot dismiss it, and Cancel asks before discarding.
@@ -144,27 +135,27 @@ extension Category {
 
     var defaultColor: String {
         switch self {
-        case .nicotine: return "#087A68"
-        case .alcohol: return "#3269BA"
-        case .cannabis: return "#7655A9"
-        case .caffeine: return "#B0503A"
-        case .sugar: return "#A16618"
-        case .socialMedia: return "#984C77"
-        case .gambling: return "#566C35"
-        case .custom: return "#455976"
+        case .nicotine: "#087A68"
+        case .alcohol: "#3269BA"
+        case .cannabis: "#7655A9"
+        case .caffeine: "#B0503A"
+        case .sugar: "#A16618"
+        case .socialMedia: "#984C77"
+        case .gambling: "#566C35"
+        case .custom: "#455976"
         }
     }
 
     var symbol: String {
         switch self {
-        case .nicotine: return "lungs"
-        case .alcohol: return "wineglass"
-        case .cannabis: return "leaf"
-        case .caffeine: return "cup.and.saucer"
-        case .sugar: return "cube"
-        case .socialMedia: return "bubble.left.and.bubble.right"
-        case .gambling: return "dice"
-        case .custom: return "sparkle"
+        case .nicotine: "lungs"
+        case .alcohol: "wineglass"
+        case .cannabis: "leaf"
+        case .caffeine: "cup.and.saucer"
+        case .sugar: "cube"
+        case .socialMedia: "bubble.left.and.bubble.right"
+        case .gambling: "dice"
+        case .custom: "sparkle"
         }
     }
 }
@@ -178,17 +169,17 @@ extension Tracker {
 extension RecoveryArea {
     var symbol: String {
         switch self {
-        case .body: return "heart"
-        case .brain: return "brain"
-        case .mind: return "sparkle"
+        case .body: "heart"
+        case .brain: "brain"
+        case .mind: "sparkle"
         }
     }
 
     var accent: Color {
         switch self {
-        case .body: return ResetColor.trackerAccent("#B0503A")
-        case .brain: return ResetColor.trackerAccent("#7655A9")
-        case .mind: return ResetColor.trackerAccent("#3269BA")
+        case .body: ResetColor.trackerAccent("#B0503A")
+        case .brain: ResetColor.trackerAccent("#7655A9")
+        case .mind: ResetColor.trackerAccent("#3269BA")
         }
     }
 }
@@ -246,10 +237,6 @@ enum TrackerFormat {
         if limit >= 3_600 { return L10n.text("tracker_hours_mins", limit / 3_600, limit / 60 % 60) }
         if limit >= 60 { return L10n.text("tracker_mins", limit / 60) }
         return L10n.text("tracker_seconds", Int(limit))
-    }
-
-    static func money(_ amount: Decimal, currency: String) -> String {
-        amount.formatted(.currency(code: currency))
     }
 
     static func consumption(_ amount: Double, unit: String?) -> String {

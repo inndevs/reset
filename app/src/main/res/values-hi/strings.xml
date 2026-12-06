@@ -5,7 +5,6 @@
     <string name="tab_settings">सेटिंग्स</string>
     <string name="add_tracker">ट्रैकर जोड़ें</string>
     <string name="dashboard_heading">आपकी प्रगति</string>
-    <string name="dashboard_first_steps">अपने लिए मायने रखने वाले बदलावों पर नज़र रखें।</string>
     <string name="your_trackers">आपके ट्रैकर</string>
     <string name="all_milestones_done">सभी पड़ाव पूरे हुए</string>
     <string name="next_milestone_short">अगला · %1$s</string>

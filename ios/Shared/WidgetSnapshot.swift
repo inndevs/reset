@@ -23,8 +23,8 @@ struct WidgetTracker: Codable, Identifiable, Sendable {
         return date < startedAt.addingTimeInterval(last.duration + 86_400) ? last : nil
     }
 
-    var url: URL? {
-        URL(string: "inndevs-reset://tracker/\(id.uuidString)")
+    var url: URL {
+        URL(string: "inndevs-reset://tracker/\(id.uuidString)")!
     }
 
     /// When a widget showing `trackers` must be drawn again within `window` seconds after `now`.
@@ -82,27 +82,24 @@ struct WidgetMilestone: Codable, Sendable {
 }
 
 enum WidgetSnapshot {
-    private static let appGroup = "group.com.inndevs.reset"
-
-    static var directory: URL? {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)?
-            .appendingPathComponent("Widget", isDirectory: true)
-    }
+    private static let directory = FileManager.default
+        .containerURL(forSecurityApplicationGroupIdentifier: "group.com.inndevs.reset")?
+        .appendingPathComponent("Widget", isDirectory: true)
+    private static let file = directory?.appendingPathComponent("trackers.json")
 
     static func read() -> [WidgetTracker] {
-        guard let file = directory?.appendingPathComponent("trackers.json"),
-              let data = try? Data(contentsOf: file) else { return [] }
+        guard let file, let data = try? Data(contentsOf: file) else { return [] }
         return (try? JSONDecoder().decode([WidgetTracker].self, from: data)) ?? []
     }
 
+    /// Returns whether the file changed.
     static func write(_ trackers: [WidgetTracker]) throws -> Bool {
-        guard var directory else { return false }
+        guard var directory, let file else { return false }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         var properties = URLResourceValues()
         properties.isExcludedFromBackup = true
         try directory.setResourceValues(properties)
 
-        let file = directory.appendingPathComponent("trackers.json")
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
         let data = try encoder.encode(trackers)
@@ -112,11 +109,9 @@ enum WidgetSnapshot {
     }
 
     static func discard() throws {
-        guard let file = directory?.appendingPathComponent("trackers.json") else { return }
+        guard let file else { return }
         do {
             try FileManager.default.removeItem(at: file)
-        } catch let error as CocoaError where error.code == .fileNoSuchFile {
-            return
-        }
+        } catch CocoaError.fileNoSuchFile {}
     }
 }

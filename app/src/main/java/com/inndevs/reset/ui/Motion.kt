@@ -40,8 +40,6 @@ import androidx.lifecycle.compose.currentStateAsState
 val LocalReduceMotion: ProvidableCompositionLocal<Boolean> = staticCompositionLocalOf { false }
 
 object Motion {
-    const val Quick = 180
-    const val Standard = 320
     const val Settle = 700
     val SettleEasing: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 }
@@ -90,10 +88,9 @@ internal fun idleMotionAllowed(): Boolean {
 
 /**
  * Animation time in nanoseconds that advances only while [running] and never jumps after a
- * pause. Read it in a draw lambda only, so a tick redraws without recomposing. Idle motion is
- * slow, so the value moves about thirty times a second however fast the display refreshes.
- * It waits for frames as an infinite animation, which UI tests switch off instead of
- * waiting for it to end.
+ * pause. Read it in a draw lambda only, so a tick redraws without recomposing. It ticks about
+ * thirty times a second, which is enough for slow idle motion. Waiting for frames as an
+ * infinite animation lets UI tests switch it off instead of waiting for it to end.
  */
 @Composable
 internal fun rememberIdleClock(running: Boolean): LongState {

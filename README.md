@@ -2,9 +2,9 @@
 
 <img src="brand/reset-wordmark.svg" alt="RESET wordmark" width="218" height="64">
 
-RESET tracks abstinence across substances and habits. It works offline and stores trackers, sessions, and journal entries on the device. The Android app is available on Google Play. The native [iPhone app](ios/) is available to build from source.
+RESET tracks abstinence from substances and habits. It works offline and keeps trackers, sessions, and journal entries on the device. The Android app is on Google Play; the native [iPhone app](ios/) builds from source.
 
-[**Current Google Play release**](https://play.google.com/store/apps/details?id=com.schneidermayer.reset) · [Signed APK](https://github.com/inndevs/reset/releases/latest) · [Product website](https://inndevs.com/reset/) · Android 8.0+ · 20 languages
+[**Google Play**](https://play.google.com/store/apps/details?id=com.inndevs.reset) · [Signed APK](https://github.com/inndevs/reset/releases/latest) · [Product website](https://inndevs.com/reset/) · Android 8.0+ · 20 languages
 
 <table>
   <tr>
@@ -29,33 +29,33 @@ RESET tracks abstinence across substances and habits. It works offline and store
   </tr>
 </table>
 
-Install RESET from Google Play. To install it without Google Play, download the APK from the latest GitHub release, open it on your Android device, and follow the system installation prompts. APK releases with the same application ID and signing key can update an installation in place.
+Install RESET from Google Play, or open the APK from the latest GitHub release on your device. Later APK releases update an APK install in place, but not a Google Play install.
 
 ## Moving to the new Android package
 
-Android version 0.5.0 introduces `com.inndevs.reset`. Android installs it separately from [RESET 0.4.0 and earlier](https://play.google.com/store/apps/details?id=com.schneidermayer.reset).
+Since 0.5.0 the Android app is `com.inndevs.reset`, which installs separately from [RESET 0.4.0 and earlier](https://play.google.com/store/apps/details?id=com.schneidermayer.reset).
 
 1. In the previous app, open **Settings → Data and privacy → Export JSON backup** and save the file.
 2. In the new app, open **Settings → Data and privacy → Import JSON backup** and select that file. Importing replaces the tracker data in the new app.
-3. Check your trackers, sessions, and journal entries in the new app before removing the previous installation. Add your Home Screen widgets again and choose any display settings you want to carry over.
+3. Check your data before removing the previous app. Add your widgets again and redo your display settings.
 
 ## Using RESET
 
-- On first start, RESET shows a grid of categories. Choose one to open the tracker editor with that category selected.
-- Add independent trackers for predefined categories or custom habits. Set a past or future start date and time, an optional goal, and your own milestones. The editor previews the tracker’s card while you edit and asks before discarding changes.
-- View all active trackers on the dashboard. Its header shows the time left until the milestone that is due next. Drag a tracker’s handle to reorder it. Compact view, seconds, and estimates are available in Settings.
-- Rilo, the ring from the RESET logo drawn as a character, appears on the dashboard and on each tracker. Its ring fills as the next milestone approaches, and it adds a short line that depends on the tracker’s state, for example shortly before a milestone or after a restart. During the first 72 hours of an alcohol tracker it shows no line. Turn Rilo off under **Settings → Show Rilo** to see a plain progress ring instead.
-- When a tracker reaches a milestone, RESET plays a short animation with a haptic the next time that tracker is on screen, once per milestone. With the system’s reduced-motion setting on, the animation is replaced by a brief fade.
-- Open a tracker to see what research describes for body, brain, and mind at each stage after stopping. Source links are in Settings → About. The stages are general findings, not medical advice.
-- Choose **Add journal entry** on a tracker’s screen or on the Timeline to save a note.
-- Choose **Start a new period** on a tracker’s screen to restart it. Before you confirm, the dialog lists what stays: the period that is ending, the total tracked time, and the longest period. The previous period and any note remain in the history. Archived trackers can be restored from Settings. To permanently remove a tracker and its history, open it and choose **Delete tracker**.
-- Statistics shows the current and longest period, total tracked time, restarts, and estimates for each tracker over a week, month, quarter, year, or all time. A bar marks the abstinent stretches, the gaps between them, and each restart in the selected range.
-- Add a compact, progress, or overview widget from the Android launcher and resize it. Each widget fills the space it has. Next to the timer it lists the stages you have reached and, where there is room, the one that comes next. A widget too small to list them all turns through them a page at a time, and a large one adds each stage’s description. The overview gives every tracker its own stages and switches to two columns when that shows more trackers. Widget timers and page turns run in the launcher. RESET refreshes progress at each new day, milestone, and stage. For 24 hours after a milestone, a widget shows a full ring and the milestone that was reached instead of the next one, except during the first 72 hours of an alcohol tracker.
-- Export or restore a JSON backup in Settings, or download session history as CSV. An import replaces the local tracker data. Exported files may contain sensitive information. Keep them somewhere private.
+- On first start, choose a category to open the tracker editor.
+- Each tracker has a category or custom habit, a past or future start, an optional goal, and your own milestones. The editor asks before discarding changes; on Android it also previews the card.
+- The dashboard lists active trackers and shows the time left until the next milestone. Drag a tracker’s handle to reorder it. Compact view, seconds, and estimates are set in Settings.
+- Rilo, the ring from the RESET logo drawn as a character, sits on the dashboard and each tracker. Its ring fills toward the next milestone, and it adds a short line that fits the tracker’s state, except during the first 72 hours of an alcohol tracker. **Settings → Show Rilo** swaps it for a plain progress ring.
+- A reached milestone plays a short animation with a haptic the next time the tracker is on screen, once per milestone; with reduced motion, a brief fade.
+- A tracker shows what research describes for body, brain, and mind at each stage after stopping. Sources are in Settings → About. The stages are general findings, not medical advice.
+- **Add journal entry** on a tracker or on the Timeline saves a note.
+- **Start a new period** restarts a tracker. The dialog lists what stays: the ending period, the total tracked time, and the longest period. Earlier periods and notes stay in the history. Archived trackers are restored from Settings; **Delete tracker** removes a tracker and its history for good.
+- Statistics shows the current and longest period, total tracked time, restarts, and estimates per tracker over a week, month, quarter, year, or all time. A bar marks abstinent stretches, gaps, and restarts in that range.
+- On Android, compact, progress, and overview widgets fill whatever size you give them. Beside the timer they list the stages reached and, with room, the next one; a small widget pages through them and a large one adds descriptions. The overview gives each tracker its own stages and uses two columns when that fits more trackers. Timers and page turns run in the launcher; RESET refreshes at each new day, milestone, and stage. For 24 hours after a milestone a widget shows a full ring and that milestone, except during the first 72 hours of an alcohol tracker. The iPhone widgets come in fixed small, medium, and large sizes.
+- Settings exports and restores a JSON backup and exports session history as CSV. An import replaces the local data. Exports may contain sensitive information.
 
-The app does not request Internet access. There is no account, advertising, or subscription. RESET includes an alcohol withdrawal safety notice with a source link. You can find the [privacy policy](https://inndevs.com/reset/#privacy) under Settings → Data and privacy.
+The app has no Internet permission, account, ads, or subscription. It shows an alcohol withdrawal safety notice with a source link. The [privacy policy](https://inndevs.com/reset/#privacy) is under Settings → Data and privacy.
 
-RESET supports Arabic, Bengali, Dutch, English, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Simplified Chinese, Spanish, Thai, Turkish, Ukrainian, and Vietnamese. On Android 13 and later, you can choose RESET’s language in Android’s app language settings.
+Languages: Arabic, Bengali, Dutch, English, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Simplified Chinese, Spanish, Thai, Turkish, Ukrainian, and Vietnamese. On Android 13 and later, pick one in the system’s app language settings.
 
 ## Build and verify locally
 
@@ -65,16 +65,14 @@ Use JDK 17 and the Android SDK with platform 36 and Build Tools 35.0.0.
 ./gradlew :app:assembleDebug :domain:test :data:testDebugUnitTest :app:lintDebug :data:lintDebug
 ```
 
-With an emulator or device attached, run the Android app and repository tests with `./gradlew :app:connectedDebugAndroidTest :data:connectedDebugAndroidTest`. The build output is in `app/build/outputs/apk/`.
+Device tests need an emulator or device: `./gradlew :app:connectedDebugAndroidTest :data:connectedDebugAndroidTest`. APKs land in `app/build/outputs/apk/`.
 
-- `app` contains the Compose features, navigation, preferences, and Glance widgets.
-- `domain` contains tracker and session models and the time, milestone, and statistics calculations.
-- `data` contains the Room repository, schema, and backup and CSV implementation.
+- `app`: Compose UI, navigation, preferences, Glance widgets.
+- `domain`: models and the time, milestone, and statistics calculations.
+- `data`: Room repository, schema, backup and CSV.
 
-For a signed release build, set `RESET_RELEASE_STORE` to the PKCS#12 keystore path and `RESET_RELEASE_PASSWORD` to its password. The signing alias is `reset`. Build with `./gradlew :app:assembleRelease`.
-
-For Google Play, set those variables to the Play upload keystore and its password, then run `./gradlew :app:bundleRelease`. Use the original app-signing keystore for standalone APKs. The [Play listing assets](store/google-play/) include the localized descriptions, release notes, and graphics.
+Release builds read the PKCS#12 keystore from `RESET_RELEASE_STORE` and its password from `RESET_RELEASE_PASSWORD` (alias `reset`). Use the app-signing keystore for `./gradlew :app:assembleRelease` (standalone APK) and the Play upload keystore for `./gradlew :app:bundleRelease`. Play listing texts and graphics are in [store/google-play](store/google-play/).
 
 ## iPhone
 
-Open `ios/RESET.xcodeproj` in Xcode. The iPhone app uses SwiftUI and WidgetKit and targets iOS 17 and later. It can restore a version 1 JSON backup exported from the Android app. See the [iOS build and release instructions](ios/README.md) for simulator tests, signing, and App Store materials.
+The SwiftUI and WidgetKit app in `ios/` targets iOS 17 and later and restores v1 JSON backups from Android. See [ios/README.md](ios/README.md) for building, tests, and App Store release.

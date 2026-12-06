@@ -43,7 +43,7 @@ private val estimatesKey = booleanPreferencesKey("estimates")
 private val companionKey = booleanPreferencesKey("companion")
 private val celebratedKey = stringSetPreferencesKey("celebrated")
 
-/** A picked backup is read into memory as a whole, so anything longer than this is not a backup. */
+/** The picker also offers files that are no backup, of any size; a longer file is rejected. */
 private const val MAX_IMPORT_CHARS = 16 * 1024 * 1024
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
@@ -75,9 +75,8 @@ private fun MutablePreferences.setCelebrated(celebrated: Map<UUID, Long>) {
 @HiltViewModel
 class ResetViewModel @Inject constructor(
     private val repository: ResetRepository,
-    @ApplicationContext applicationContext: Context,
+    @ApplicationContext private val context: Context,
 ) : ViewModel() {
-    private val context = applicationContext
     val records = repository.records
         .catch { showMessage(R.string.data_error) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null as List<TrackerRecord>?)
@@ -98,10 +97,7 @@ class ResetViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DisplaySettings())
 
-    /**
-     * The highest celebrated milestone of each session, in seconds; null until it has been
-     * read. It is not part of a backup and goes with "Delete local data".
-     */
+    /** The highest celebrated milestone of each session, in seconds; null until read. Not part of a backup. */
     val celebrated = preferences
         .map { decodeCelebrated(it[celebratedKey]) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null as Map<UUID, Long>?)
@@ -112,7 +108,7 @@ class ResetViewModel @Inject constructor(
     /** One operation at a time, so a queued change never runs inside an import or a deletion. */
     private val operations = Mutex()
 
-    /** Operations that are running or waiting. Main thread only. */
+    /** Running or waiting operations. Main thread only. */
     private var pending = 0
 
     private val _message = MutableStateFlow<Int?>(null)
@@ -126,23 +122,20 @@ class ResetViewModel @Inject constructor(
     fun setEstimates(enabled: Boolean) = preference { it[estimatesKey] = enabled }
     fun setCompanion(enabled: Boolean) = preference { it[companionKey] = enabled }
 
-    /** Records a played celebration. A lower value than the stored one changes nothing, so a repeated call is harmless. */
+    /** A lower value than the stored one changes nothing, so a repeated call is harmless. */
     fun markCelebrated(sessionId: UUID, seconds: Long) = preference(report = false) { values ->
         val stored = decodeCelebrated(values[celebratedKey])
         if ((stored[sessionId] ?: Long.MIN_VALUE) < seconds) values.setCelebrated(stored + (sessionId to seconds))
     }
 
-    /**
-     * Stores what [settledCelebrations] makes of the stored map for [records]. The map is
-     * read inside the write, so a celebration that is recorded at the same moment is kept.
-     */
+    /** Reads the stored map inside the write, so a celebration recorded at the same moment is kept. */
     fun settleCelebrations(records: List<TrackerRecord>, now: Instant) = preference(report = false) { values ->
         val stored = decodeCelebrated(values[celebratedKey])
         val settled = settledCelebrations(records, now, stored)
         if (settled != stored) values.setCelebrated(settled)
     }
 
-    /** [report] is off for bookkeeping the user did not ask for; it is simply tried again later. */
+    /** [report] is off for bookkeeping the user did not ask for; it is tried again later. */
     private fun preference(report: Boolean = true, update: (MutablePreferences) -> Unit) {
         viewModelScope.launch {
             try {
@@ -154,10 +147,8 @@ class ResetViewModel @Inject constructor(
     }
 
     /**
-     * Runs [action] on the repository. A change waits for whatever is running and is never
-     * lost. With [dropIfBusy] it is skipped instead while anything else runs: that is for
-     * the save of a form that stays open until [onComplete] closes it, where a second tap
-     * must not save twice.
+     * Runs [action] on the repository after whatever is already running. With [dropIfBusy] it is
+     * skipped instead while anything runs, so a second tap on a form's save does not save twice.
      */
     fun change(
         @StringRes success: Int? = null,
@@ -180,25 +171,24 @@ class ResetViewModel @Inject constructor(
         val contents = if (csv) repository.exportCsv() else repository.exportJson()
         withContext(Dispatchers.IO) {
             val stream = context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException()
-            stream.bufferedWriter(Charsets.UTF_8).use { it.write(contents) }
+            stream.bufferedWriter().use { it.write(contents) }
         }
     }
 
     fun restore(uri: Uri) = execute(R.string.import_error, R.string.import_completed) {
         val json = withContext(Dispatchers.IO) {
             val stream = context.contentResolver.openInputStream(uri) ?: throw IOException()
-            // Read with a limit: the picker also offers files that are no backup, of any size.
-            val text = StringBuilder()
-            val buffer = CharArray(8192)
-            stream.bufferedReader(Charsets.UTF_8).use { reader ->
-                while (true) {
-                    val count = reader.read(buffer)
-                    if (count < 0) break
-                    if (text.length + count > MAX_IMPORT_CHARS) throw IOException("backup too large")
-                    text.append(buffer, 0, count)
+            stream.bufferedReader().use { reader ->
+                buildString {
+                    val buffer = CharArray(8192)
+                    while (true) {
+                        val count = reader.read(buffer)
+                        if (count < 0) break
+                        if (length + count > MAX_IMPORT_CHARS) throw IOException("backup too large")
+                        append(buffer, 0, count)
+                    }
                 }
             }
-            text.toString()
         }
         repository.importJson(json)
         WidgetUpdates.request(context)

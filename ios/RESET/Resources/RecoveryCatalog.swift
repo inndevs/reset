@@ -65,19 +65,9 @@ enum RecoveryCatalog {
         let reached = stages.prefix { $0.afterSeconds <= elapsedSeconds }
         let latest = reached.last
         let next = stages.dropFirst(reached.count).first
-        let fraction: Double
-        if let next {
-            let start = latest?.afterSeconds ?? 0
-            fraction = min(1, max(0, Double(elapsedSeconds - start) / Double(next.afterSeconds - start)))
-        } else {
-            fraction = stages.isEmpty ? 0 : 1
-        }
-        return RecoveryProgress(
-            stages: stages,
-            reachedCount: reached.count,
-            latest: latest,
-            next: next,
-            fraction: fraction
-        )
+        let start = latest?.afterSeconds ?? 0
+        let fraction = next.map { min(1, max(0, Double(elapsedSeconds - start) / Double($0.afterSeconds - start))) }
+            ?? (stages.isEmpty ? 0 : 1)
+        return RecoveryProgress(stages: stages, reachedCount: reached.count, latest: latest, next: next, fraction: fraction)
     }
 }

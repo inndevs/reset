@@ -5,10 +5,13 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.inndevs.reset.R
+import java.math.BigDecimal
+import java.text.NumberFormat
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Currency
 import java.util.Locale
 
 @Composable
@@ -38,6 +41,17 @@ fun compactElapsed(totalSeconds: Long, showSeconds: Boolean = false): String {
     else stringResource(R.string.elapsed_compact_hours, hours, minutes)
     return if (showSeconds) stringResource(R.string.elapsed_with_seconds, base, seconds % 60) else base
 }
+
+@Composable
+fun money(amount: BigDecimal, code: String): String =
+    NumberFormat.getCurrencyInstance(appLocale()).apply { currency = Currency.getInstance(code) }.format(amount)
+
+/** An amount of use, with one decimal at most. */
+@Composable
+fun amount(value: Double): String = NumberFormat.getNumberInstance(appLocale()).apply { maximumFractionDigits = 1 }.format(value)
+
+@Composable
+fun consumption(value: Double, unit: String?): String = listOfNotNull(amount(value), unit?.takeIf { it.isNotBlank() }).joinToString(" ")
 
 @Composable
 fun localDate(time: Instant): String = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)

@@ -1,8 +1,6 @@
 package com.inndevs.reset.tracker
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -41,38 +39,35 @@ private const val SECONDS_PER_YEAR = 365 * SECONDS_PER_DAY
 private const val SECONDS_PER_MONTH = 30 * SECONDS_PER_DAY
 private const val SECONDS_PER_WEEK = 7 * SECONDS_PER_DAY
 
-@StringRes
-internal fun categoryResource(category: Category): Int = when (category) {
-    Category.NICOTINE -> R.string.tracker_cat_nicotine
-    Category.ALCOHOL -> R.string.tracker_cat_alcohol
-    Category.CANNABIS -> R.string.tracker_cat_cannabis
-    Category.CAFFEINE -> R.string.tracker_cat_caffeine
-    Category.SUGAR -> R.string.tracker_cat_sugar
-    Category.SOCIAL_MEDIA -> R.string.tracker_cat_social
-    Category.GAMBLING -> R.string.tracker_cat_gambling
-    Category.CUSTOM -> R.string.tracker_cat_custom
-}
-
 @Composable
-fun categoryLabel(category: Category): String = stringResource(categoryResource(category))
+fun categoryLabel(category: Category): String = stringResource(
+    when (category) {
+        Category.NICOTINE -> R.string.tracker_cat_nicotine
+        Category.ALCOHOL -> R.string.tracker_cat_alcohol
+        Category.CANNABIS -> R.string.tracker_cat_cannabis
+        Category.CAFFEINE -> R.string.tracker_cat_caffeine
+        Category.SUGAR -> R.string.tracker_cat_sugar
+        Category.SOCIAL_MEDIA -> R.string.tracker_cat_social
+        Category.GAMBLING -> R.string.tracker_cat_gambling
+        Category.CUSTOM -> R.string.tracker_cat_custom
+    },
+)
 
 fun trackerColor(value: String): Color =
     runCatching { Color(android.graphics.Color.parseColor(value)) }.getOrElse { Color(0xFF087A68) }
 
+/** The tracker colour, moved toward white or black until it has 4.5:1 contrast on the surface. */
 @Composable
 fun trackerAccent(value: String): Color {
-    val accent = trackerColor(value)
-    val surface = MaterialTheme.colorScheme.surface
-    val dark = surface.luminance() < 0.2f
-    val contrastColor = if (dark) Color.White else Color.Black
-    var accessible = accent
+    val surface = MaterialTheme.colorScheme.surface.luminance()
+    val toward = if (surface < 0.2f) Color.White else Color.Black
+    var accent = trackerColor(value)
     repeat(12) {
-        val lighter = maxOf(accessible.luminance(), surface.luminance())
-        val darker = minOf(accessible.luminance(), surface.luminance())
-        if ((lighter + 0.05f) / (darker + 0.05f) >= 4.5f) return accessible
-        accessible = lerp(accessible, contrastColor, 0.18f)
+        val ink = accent.luminance()
+        if ((maxOf(ink, surface) + 0.05f) / (minOf(ink, surface) + 0.05f) >= 4.5f) return accent
+        accent = lerp(accent, toward, 0.18f)
     }
-    return accessible
+    return accent
 }
 
 @Composable
@@ -80,33 +75,37 @@ fun milestoneLabel(milestone: Milestone): String =
     milestone.title.ifBlank { milestoneDuration(milestone.durationSeconds) }
 
 @Composable
-internal fun milestoneDuration(seconds: Long): String {
-    val (quantity, resource) = when {
-        seconds % SECONDS_PER_YEAR == 0L -> seconds / SECONDS_PER_YEAR to R.plurals.tracker_years
-        seconds % SECONDS_PER_DAY == 0L -> seconds / SECONDS_PER_DAY to R.plurals.tracker_days
-        seconds % SECONDS_PER_HOUR == 0L -> seconds / SECONDS_PER_HOUR to R.plurals.tracker_hours
-        seconds % SECONDS_PER_MINUTE == 0L -> seconds / SECONDS_PER_MINUTE to R.plurals.tracker_minutes
-        else -> seconds to R.plurals.tracker_seconds
-    }
-    return pluralStringResource(resource, quantity.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), quantity)
-}
+internal fun milestoneDuration(seconds: Long): String = plural(evenUnit(seconds, milestoneUnits))
 
 /** Time after stopping, in the largest unit that divides it evenly. */
 @Composable
-internal fun stageTime(seconds: Long): String {
-    val (quantity, resource) = stageTimeParts(seconds)
-    return pluralStringResource(resource, quantity.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), quantity)
-}
+internal fun stageTime(seconds: Long): String = plural(stageTimeParts(seconds))
 
 /** The count and plural resource behind [stageTime], for callers outside composition such as widgets. */
-internal fun stageTimeParts(seconds: Long): Pair<Long, Int> = when {
-    seconds % SECONDS_PER_YEAR == 0L -> seconds / SECONDS_PER_YEAR to R.plurals.tracker_years
-    seconds % SECONDS_PER_MONTH == 0L -> seconds / SECONDS_PER_MONTH to R.plurals.recovery_months
-    seconds % SECONDS_PER_WEEK == 0L -> seconds / SECONDS_PER_WEEK to R.plurals.recovery_weeks
-    seconds % SECONDS_PER_DAY == 0L -> seconds / SECONDS_PER_DAY to R.plurals.tracker_days
-    seconds % SECONDS_PER_HOUR == 0L -> seconds / SECONDS_PER_HOUR to R.plurals.tracker_hours
-    seconds % SECONDS_PER_MINUTE == 0L -> seconds / SECONDS_PER_MINUTE to R.plurals.tracker_minutes
-    else -> seconds to R.plurals.tracker_seconds
+internal fun stageTimeParts(seconds: Long): Pair<Long, Int> = evenUnit(seconds, stageUnits)
+
+private val milestoneUnits = listOf(
+    SECONDS_PER_YEAR to R.plurals.tracker_years,
+    SECONDS_PER_DAY to R.plurals.tracker_days,
+    SECONDS_PER_HOUR to R.plurals.tracker_hours,
+    SECONDS_PER_MINUTE to R.plurals.tracker_minutes,
+    1L to R.plurals.tracker_seconds,
+)
+
+private val stageUnits = listOf(
+    SECONDS_PER_YEAR to R.plurals.tracker_years,
+    SECONDS_PER_MONTH to R.plurals.recovery_months,
+    SECONDS_PER_WEEK to R.plurals.recovery_weeks,
+) + milestoneUnits.drop(1)
+
+/** [seconds] as a count of the largest unit that divides it evenly, with that unit's plural resource. */
+private fun evenUnit(seconds: Long, units: List<Pair<Long, Int>>): Pair<Long, Int> =
+    units.first { seconds % it.first == 0L }.let { (unit, plural) -> seconds / unit to plural }
+
+@Composable
+private fun plural(parts: Pair<Long, Int>): String {
+    val (quantity, resource) = parts
+    return pluralStringResource(resource, quantity.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), quantity)
 }
 
 @Composable
@@ -154,22 +153,20 @@ internal fun formattedTrackerDate(value: Instant): String = DateTimeFormatter
 internal fun AlcoholWithdrawalNotice() {
     val uriHandler = LocalUriHandler.current
     val source = stringResource(R.string.tracker_withdrawal_source_url)
-    Box(
+    Column(
         Modifier.fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(20.dp))
             .padding(16.dp),
     ) {
-        Column {
-            Text(stringResource(R.string.tracker_withdrawal_title), style = MaterialTheme.typography.titleSmall)
-            Text(
-                stringResource(R.string.tracker_withdrawal_body),
-                modifier = Modifier.padding(top = 6.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            TextButton(onClick = { runCatching { uriHandler.openUri(source) } }) {
-                Text(stringResource(R.string.tracker_withdrawal_source))
-            }
+        Text(stringResource(R.string.tracker_withdrawal_title), style = MaterialTheme.typography.titleSmall)
+        Text(
+            stringResource(R.string.tracker_withdrawal_body),
+            modifier = Modifier.padding(top = 6.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onClick = { runCatching { uriHandler.openUri(source) } }) {
+            Text(stringResource(R.string.tracker_withdrawal_source))
         }
     }
 }

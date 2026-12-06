@@ -2,10 +2,15 @@ package com.inndevs.reset.ui
 
 import android.provider.Settings
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -19,8 +24,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
@@ -135,25 +140,21 @@ private fun animationsDisabled(): Boolean {
 }
 
 /**
- * The dark card that leads a screen. With a [scene] it shows the dawn backdrop instead of
- * the plain gradient, and a new non-null [burstKey] plays the milestone burst once. The
- * faint border keeps its edge on the dark theme, where the card nearly matches the background.
+ * The dark card that leads a screen, over the dawn backdrop of [scene]. A new non-null
+ * [burstKey] plays the milestone burst once. The faint border keeps its edge on the dark
+ * theme, where the card nearly matches the background.
  */
 @Composable
 fun ResetHero(
+    scene: HeroScene,
     onClick: (() -> Unit)? = null,
-    scene: HeroScene? = null,
     burstKey: Any? = null,
     content: @Composable () -> Unit,
 ) {
     val body: @Composable () -> Unit = {
-        if (scene == null) {
-            Box(Modifier.background(Brush.linearGradient(listOf(Color(0xFF173B31), HeroSurface, Color(0xFF244C3D))))) { content() }
-        } else {
-            Box {
-                HeroBackdrop(scene, burstKey, Modifier.matchParentSize())
-                content()
-            }
+        Box {
+            HeroBackdrop(scene, burstKey, Modifier.matchParentSize())
+            content()
         }
     }
     val modifier = Modifier.fillMaxWidth()
@@ -161,6 +162,21 @@ fun ResetHero(
     val border = BorderStroke(1.dp, HeroMint.copy(alpha = 0.10f))
     if (onClick != null) Surface(onClick, modifier, color = HeroSurface, contentColor = HeroInk, shape = shape, border = border, content = body)
     else Surface(modifier, color = HeroSurface, contentColor = HeroInk, shape = shape, border = border, content = body)
+}
+
+internal val ScreenGutter = 20.dp
+
+/** The centred, width-limited list of the Statistics, Timeline and Settings tabs. */
+@Composable
+internal fun ScreenList(modifier: Modifier, content: LazyListScope.() -> Unit) {
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        LazyColumn(
+            Modifier.widthIn(max = 740.dp).fillMaxSize(),
+            contentPadding = PaddingValues(start = ScreenGutter, top = 8.dp, end = ScreenGutter, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = content,
+        )
+    }
 }
 
 /**

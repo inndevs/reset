@@ -106,9 +106,9 @@ struct TrackerDetailView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(tracker.name).font(.title2.weight(.semibold))
                         .accessibilityAddTraits(.isHeader)
-                    Text(L10n.text(archived ? "tracker_archived_tracker" : "tracker_current_period"))
-                        .font(.subheadline)
-                        .foregroundStyle(ResetColor.heroMuted)
+                    if archived {
+                        Text("tracker_archived_tracker").font(.subheadline).foregroundStyle(ResetColor.heroMuted)
+                    }
                 }
                 Spacer(minLength: 0)
                 if companion {
@@ -186,8 +186,9 @@ struct TrackerDetailView: View {
     }
 
     private func milestones(progress: TrackerProgress) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("tracker_milestones").font(.headline).accessibilityAddTraits(.isHeader)
+        let reachedCount = record.milestones.filter { $0.durationSeconds <= progress.elapsedSeconds }.count
+        return VStack(alignment: .leading, spacing: 10) {
+            CardHeader(title: "tracker_milestones", reached: reachedCount, total: record.milestones.count)
             if record.milestones.isEmpty {
                 Text("tracker_milestone_none").font(.subheadline).foregroundStyle(.secondary)
             } else {
@@ -222,7 +223,7 @@ struct TrackerDetailView: View {
         let stats = record.statistics(now: now)
         return VStack(alignment: .leading, spacing: 10) {
             Text("tracker_records").font(.headline).accessibilityAddTraits(.isHeader)
-            // The running period is the longest one: a quiet mark, only once there is history to compare with.
+            // The running period is the longest one, and there is an earlier one to compare it with.
             let isLongest = stats.resetCount > 0 && stats.currentSeconds >= stats.longestSeconds
             MetricLine(label: L10n.text("tracker_longest"), value: TrackerFormat.remaining(stats.longestSeconds),
                        spokenValue: TrackerFormat.spokenRemaining(stats.longestSeconds),
@@ -243,9 +244,11 @@ struct TrackerDetailView: View {
             }
             ForEach(completed) { session in
                 if let end = session.endedAt {
+                    let seconds = Int64(max(0, end.timeIntervalSince(session.startedAt)))
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(TrackerFormat.remaining(Int64(max(0, end.timeIntervalSince(session.startedAt)))))
+                        Text(TrackerFormat.remaining(seconds))
                             .font(.subheadline.weight(.semibold))
+                            .accessibilityLabel(Text(TrackerFormat.spokenRemaining(seconds)))
                         Text(L10n.text("tracker_history_range", TrackerFormat.date(session.startedAt), TrackerFormat.date(end)))
                             .font(.caption).foregroundStyle(.secondary)
                         if let note = session.note { Text(note).font(.subheadline) }
@@ -322,6 +325,24 @@ private struct StreakTimer: View {
     }
 }
 
+/// A card title with how many of its steps are reached.
+private struct CardHeader: View {
+    let title: LocalizedStringKey
+    let reached: Int
+    let total: Int
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title).font(.headline)
+            Spacer(minLength: 12)
+            Text(L10n.text("reached_of_total", reached, total))
+                .font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
 private struct RecoveryCard: View {
     let category: Category
     let elapsedSeconds: Int64
@@ -332,10 +353,7 @@ private struct RecoveryCard: View {
         let progress = RecoveryCatalog.progress(for: category.rawValue, elapsedSeconds: elapsedSeconds)
         if !progress.stages.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                Text("recovery_title").font(.headline).accessibilityAddTraits(.isHeader)
-                ResetProgressBar(fraction: Double(progress.reachedCount) / Double(progress.stages.count), color: ResetColor.accent,
-                                 label: L10n.text("recovery_title"))
-                    .accessibilityValue(Text(L10n.text("reached_of_total", progress.reachedCount, progress.stages.count)))
+                CardHeader(title: "recovery_title", reached: progress.reachedCount, total: progress.stages.count)
                 Picker("recovery_title", selection: $area) {
                     Text("recovery_all").tag(nil as RecoveryArea?)
                     ForEach(RecoveryArea.allCases.filter { area in progress.stages.contains { $0.area == area } }, id: \.self) { candidate in
@@ -492,7 +510,7 @@ struct EstimateMetrics: View {
 
     var body: some View {
         if let money, let currency = tracker.currency {
-            MetricLine(label: L10n.text("stats_money"), value: TrackerFormat.money(money, currency: currency))
+            MetricLine(label: L10n.text("stats_money"), value: money.formatted(.currency(code: currency)))
         }
         if let savedTime {
             MetricLine(label: L10n.text("tracker_saved_time"), value: TrackerFormat.remaining(Int64(savedTime)),

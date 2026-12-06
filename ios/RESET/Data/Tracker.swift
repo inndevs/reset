@@ -110,24 +110,20 @@ struct TrackerRecord: Codable, Equatable, Identifiable {
     var tracker: Tracker
     var sessions: [AbstinenceSession]
     var milestones: [Milestone]
-    var journalEntries: [JournalEntry]
+    var journalEntries: [JournalEntry] = []
 
     var id: UUID { tracker.id }
     var activeSession: AbstinenceSession? { sessions.last { $0.endedAt == nil } }
+}
 
-    init(tracker: Tracker, sessions: [AbstinenceSession], milestones: [Milestone], journalEntries: [JournalEntry] = []) {
-        self.tracker = tracker
-        self.sessions = sessions
-        self.milestones = milestones
-        self.journalEntries = journalEntries
-    }
-
+extension TrackerRecord {
+    /// Older stores and backups have no journal.
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         tracker = try container.decode(Tracker.self, forKey: .tracker)
         sessions = try container.decode([AbstinenceSession].self, forKey: .sessions)
         milestones = try container.decode([Milestone].self, forKey: .milestones)
-        journalEntries = container.contains(.journalEntries) ? try container.decode([JournalEntry].self, forKey: .journalEntries) : []
+        journalEntries = try container.decodeIfPresent([JournalEntry].self, forKey: .journalEntries) ?? []
     }
 }
 

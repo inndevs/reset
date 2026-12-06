@@ -62,10 +62,6 @@ struct StatisticsView: View {
             HStack(spacing: 10) {
                 TrackerBadge(tracker: tracker)
                 Text(tracker.name).font(.headline).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.forward").font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-                    .accessibilityHidden(true)
             }
             MetricLine(label: L10n.text("tracker_current_period"), value: TrackerFormat.elapsed(stats.currentSeconds),
                        spokenValue: TrackerFormat.spokenElapsed(stats.currentSeconds))
@@ -129,17 +125,19 @@ struct TrackerTimelineView: View {
                 JournalEditorView(initial: initial)
             }
         }
-        .alert("delete_journal", isPresented: $showsDelete) {
-            Button("delete", role: .destructive, action: deleteEntry)
-            Button("cancel", role: .cancel) { pendingDelete = nil }
+        .alert("delete_journal", isPresented: $showsDelete, presenting: pendingDelete) { id in
+            Button("delete", role: .destructive) {
+                do { try store.deleteJournalEntry(id) } catch { showsError = true }
+            }
+            Button("cancel", role: .cancel) {}
         }
         .dataErrorAlert($showsError)
     }
 
     @ViewBuilder private func timeline(at now: Date) -> some View {
-        let events = TimelineEntry.events(records: filteredRecords, now: now)
-        let calendar = Calendar.current
-        let groups = Dictionary(grouping: events) { calendar.startOfDay(for: $0.date) }
+        let groups = Dictionary(grouping: TimelineEntry.events(records: filteredRecords, now: now)) {
+            Calendar.current.startOfDay(for: $0.date)
+        }
         if groups.isEmpty {
             EmptyInsight(text: L10n.text("timeline_empty"))
         } else {
@@ -150,9 +148,7 @@ struct TrackerTimelineView: View {
                         .foregroundStyle(.secondary)
                         .accessibilityAddTraits(.isHeader)
                     LazyVStack(alignment: .leading, spacing: 11) {
-                        ForEach(groups[date] ?? []) { entry in
-                            entryRow(entry)
-                        }
+                        ForEach(groups[date] ?? [], content: entryRow)
                     }
                     // A continuous spine behind the icon circles ties the day together.
                     .background(alignment: .leading) {
@@ -165,7 +161,7 @@ struct TrackerTimelineView: View {
     }
 
     private func entryRow(_ entry: TimelineEntry) -> some View {
-        // A restart sits in the same calm family as a start, never in a warning colour.
+        // Starts and restarts are both beginnings, so both use the brand colour rather than a warning.
         let accent = entry.isSession ? ResetColor.accent : entry.stage?.area.accent ?? ResetColor.trackerAccent(entry.tracker.color)
         return HStack(alignment: .top, spacing: 8) {
             NavigationLink(value: entry.tracker.id) {
@@ -200,13 +196,6 @@ struct TrackerTimelineView: View {
                 .buttonStyle(.borderless)
             }
         }
-    }
-
-    private func deleteEntry() {
-        guard let pendingDelete else { return }
-        defer { self.pendingDelete = nil }
-        do { try store.deleteJournalEntry(pendingDelete) }
-        catch { showsError = true }
     }
 }
 
