@@ -8,8 +8,8 @@ RESET tracks abstinence across substances and habits. It works offline and store
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/dashboard.png" width="270" alt="Dashboard with the next milestone and a live timer for each tracker"></td>
-    <td><img src="docs/screenshots/tracker.png" width="270" alt="Tracker with days, hours and minutes, the next milestone and goal progress"></td>
+    <td><img src="docs/screenshots/dashboard.png" width="270" alt="Dashboard with Rilo, the time left until the next milestone and a live timer for each tracker"></td>
+    <td><img src="docs/screenshots/tracker.png" width="270" alt="Tracker with days, hours and minutes, the next milestone, goal progress and the buttons for a journal entry and a new period"></td>
     <td><img src="docs/screenshots/stages.png" width="270" alt="Recovery stages for body, brain and mind, each with its source"></td>
   </tr>
   <tr>
@@ -19,7 +19,7 @@ RESET tracks abstinence across substances and habits. It works offline and store
   </tr>
   <tr>
     <td><img src="docs/screenshots/widgets.png" width="270" alt="Progress, overview and compact home screen widgets"></td>
-    <td><img src="docs/screenshots/statistics.png" width="270" alt="Statistics with sessions, restarts and estimated savings for each tracker"></td>
+    <td><img src="docs/screenshots/statistics.png" width="270" alt="Statistics with periods, restarts and estimated savings for each tracker"></td>
     <td><img src="docs/screenshots/timeline.png" width="270" alt="Timeline of milestones, recovery stages and sessions"></td>
   </tr>
   <tr>
@@ -41,11 +41,16 @@ Android version 0.5.0 introduces `com.inndevs.reset`. Android installs it separa
 
 ## Using RESET
 
-- Add independent trackers for predefined categories or custom habits. Set a past or future start date and time, an optional goal, and your own milestones.
-- View all active trackers on the dashboard, which shows the milestone that is due next. Press and hold a tracker’s handle to reorder it. Compact view, seconds, and estimates are available in Settings.
+- On first start, RESET shows a grid of categories. Choose one to open the tracker editor with that category selected.
+- Add independent trackers for predefined categories or custom habits. Set a past or future start date and time, an optional goal, and your own milestones. The editor previews the tracker’s card while you edit and asks before discarding changes.
+- View all active trackers on the dashboard. Its header shows the time left until the milestone that is due next. Drag a tracker’s handle to reorder it. Compact view, seconds, and estimates are available in Settings.
+- Rilo, the ring from the RESET logo drawn as a character, appears on the dashboard and on each tracker. Its ring fills as the next milestone approaches, and it adds a short line that depends on the tracker’s state, for example shortly before a milestone or after a restart. During the first 72 hours of an alcohol tracker it shows no line. Turn Rilo off under **Settings → Show Rilo** to see a plain progress ring instead.
+- When a tracker reaches a milestone, RESET plays a short animation with a haptic the next time that tracker is on screen, once per milestone. With the system’s reduced-motion setting on, the animation is replaced by a brief fade.
 - Open a tracker to see what research describes for body, brain, and mind at each stage after stopping. Source links are in Settings → About. The stages are general findings, not medical advice.
-- Start a new session from a tracker’s details. The previous session and any note remain in the history. Archived trackers can be restored from Settings. To permanently remove a tracker and its history, open it and choose **Delete tracker**.
-- Add a compact, progress, or overview widget from the Android launcher and resize it. Each widget fills the space it has. Next to the timer it lists the stages you have reached and, where there is room, the one that comes next. A widget too small to list them all turns through them a page at a time, and a large one adds each stage’s description. The overview gives every tracker its own stages and switches to two columns when that shows more trackers. Widget timers and page turns run in the launcher. RESET refreshes progress at each new day, milestone, and stage.
+- Choose **Add journal entry** on a tracker’s screen or on the Timeline to save a note.
+- Choose **Start a new period** on a tracker’s screen to restart it. Before you confirm, the dialog lists what stays: the period that is ending, the total tracked time, and the longest period. The previous period and any note remain in the history. Archived trackers can be restored from Settings. To permanently remove a tracker and its history, open it and choose **Delete tracker**.
+- Statistics shows the current and longest period, total tracked time, restarts, and estimates for each tracker over a week, month, quarter, year, or all time. A bar marks the abstinent stretches, the gaps between them, and each restart in the selected range.
+- Add a compact, progress, or overview widget from the Android launcher and resize it. Each widget fills the space it has. Next to the timer it lists the stages you have reached and, where there is room, the one that comes next. A widget too small to list them all turns through them a page at a time, and a large one adds each stage’s description. The overview gives every tracker its own stages and switches to two columns when that shows more trackers. Widget timers and page turns run in the launcher. RESET refreshes progress at each new day, milestone, and stage. For 24 hours after a milestone, a widget shows a full ring and the milestone that was reached instead of the next one, except during the first 72 hours of an alcohol tracker.
 - Export or restore a JSON backup in Settings, or download session history as CSV. An import replaces the local tracker data. Exported files may contain sensitive information. Keep them somewhere private.
 
 The app does not request Internet access. There is no account, advertising, or subscription. RESET includes an alcohol withdrawal safety notice with a source link. You can find the [privacy policy](https://inndevs.com/reset/#privacy) under Settings → Data and privacy.

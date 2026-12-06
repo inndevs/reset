@@ -9,7 +9,9 @@ xcodebuild -project ios/RESET.xcodeproj -scheme RESET \
 
 The app and widgets use the 20 Android translations and the same sourced recovery catalog. After changing the Android strings or recovery stages, run `python3 ios/scripts/sync_resources.py` from the repository root. Add `--check` to verify the generated files.
 
-RESET saves trackers, history, and notes locally. Settings can restore Android or iOS RESET v1 JSON backups, export a backup, or export session history as CSV. The widget extension reads a local snapshot of active trackers through an App Group. The tracker store and the widget snapshot directory are marked for exclusion from device backups.
+RESET saves trackers, history, and notes locally. Settings can restore Android or iOS RESET v1 JSON backups, export a backup, or export session history as CSV. The widget extension reads a local snapshot of active trackers through an App Group. The tracker store and the widget snapshot directory are marked for exclusion from device backups. The app has the same first-run category grid, Rilo with its **Show Rilo** setting, milestone celebration, and restart dialog as the Android app.
+
+If the tracker store cannot be read, the app opens on a screen with four actions: try again, import a JSON backup, export the unreadable file as it is, and delete local data. Importing a backup keeps one copy of the unreadable file beside the store as `trackers.unreadable-<timestamp>.json`. Deleting local data, on that screen or in Settings, removes the copy.
 
 ## TestFlight and App Store
 
