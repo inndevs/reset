@@ -54,7 +54,6 @@
 "next_milestone_short" = "Далее · %1$@";
 "next_up" = "Далее";
 "no_archived_trackers" = "Архивных счётчиков нет.";
-"no_trackers" = "Начните с одного счётчика";
 "note" = "Заметка";
 "period_all" = "За всё время";
 "period_month" = "Месяц";
@@ -228,13 +227,10 @@
 "show_less" = "Показать меньше";
 "show_seconds" = "Показывать секунды";
 "stats_consumption" = "Примерное сокращение потребления";
-"stats_current" = "Текущий период";
 "stats_empty" = "Добавьте счётчик, чтобы увидеть статистику.";
 "stats_fraction" = "Доля времени воздержания";
-"stats_longest" = "Самый долгий период";
 "stats_money" = "Примерная экономия";
 "stats_resets" = "Новые старты";
-"stats_total" = "Зафиксированное время воздержания";
 "system_theme" = "Системное";
 "tab_dashboard" = "Обзор";
 "tab_settings" = "Настройки";

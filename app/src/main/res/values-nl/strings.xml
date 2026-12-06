@@ -7,7 +7,6 @@
     <string name="dashboard_heading">Je voortgang</string>
     <string name="dashboard_first_steps">Volg de veranderingen die voor jou belangrijk zijn.</string>
     <string name="your_trackers">Je tellers</string>
-    <string name="no_trackers">Begin met één teller</string>
     <string name="all_milestones_done">Alle mijlpalen bereikt</string>
     <string name="next_milestone_short">Volgende · %1$s</string>
     <string name="goal_progress">Doel · %1$s</string>
@@ -51,9 +50,6 @@
     <string name="period_quarter">Kwartaal</string>
     <string name="period_year">Jaar</string>
     <string name="period_all">Alle tijd</string>
-    <string name="stats_current">Huidige periode</string>
-    <string name="stats_longest">Langste periode</string>
-    <string name="stats_total">Vastgelegde tijd zonder gebruik</string>
     <string name="stats_resets">Nieuwe starts</string>
     <string name="stats_fraction">Aandeel van de tijd zonder gebruik</string>
     <string name="stats_money">Geschatte besparing</string>
@@ -76,10 +72,6 @@
     <string name="import_error">Deze back-up kon niet worden hersteld. Controleer of het een geldige JSON-back-up van RESET is.</string>
     <string name="export_completed">Export opgeslagen.</string>
     <string name="import_completed">Back-up hersteld.</string>
-    <plurals name="active_tracker_count">
-        <item quantity="one">%d actieve teller</item>
-        <item quantity="other">%d actieve tellers</item>
-    </plurals>
     <plurals name="reached_milestone_count">
         <item quantity="one">%d mijlpaal bereikt</item>
         <item quantity="other">%d mijlpalen bereikt</item>

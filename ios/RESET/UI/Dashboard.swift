@@ -14,6 +14,7 @@ struct DashboardView: View {
     @AppStorage("reset.seconds") private var showSeconds = false
     @AppStorage("reset.estimates") private var showEstimates = true
     @AppStorage("reset.companion") private var companion = true
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var run: CelebrationRun?
     let addTracker: (Category?) -> Void
 
@@ -32,11 +33,17 @@ struct DashboardView: View {
     private var firstRun: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 16) {
-                if companion {
+                if companion && dynamicTypeSize >= .xxLarge {
+                    // Large text gets the full width; Rilo sits above the end of its bubble.
+                    RiloView(mood: .calm, greet: true, interactive: true)
+                        .frame(width: 80, height: 80)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                    RiloBubble(text: L10n.text("rilo_hello", L10n.text("rilo_name")), lineLimit: nil)
+                } else if companion {
                     HStack(spacing: 6) {
                         RiloView(mood: .calm, greet: true, interactive: true)
                             .frame(width: 96, height: 96)
-                        RiloBubble(text: L10n.text("rilo_hello", L10n.text("rilo_name")), tail: .start)
+                        RiloBubble(text: L10n.text("rilo_hello", L10n.text("rilo_name")), tail: .start, lineLimit: nil)
                     }
                 } else {
                     Image("ResetMark")
@@ -112,9 +119,17 @@ struct DashboardView: View {
         }
     }
 
-    private func hero(_ nearest: NextUp?, cue: CompanionCue, reached: Int, seed: Int) -> some View {
+    private func hero(_ nearest: NextUp?, cue live: CompanionCue, reached: Int, seed: Int) -> some View {
+        let cue = CelebrationRun.cue(live, during: run)
         let line = companion && !compact ? Companion.text(cue) : nil
-        let other = cue.trackerId.flatMap { id in id == nearest?.record.id ? nil : store.activeRecords.first { $0.id == id } }
+        // A line about another tracker than the one in the headline shows whose it is and leads there.
+        // The night and steady lines are about no tracker in particular, so they carry no symbol.
+        let other = cue.kind < .night
+            ? cue.trackerId.flatMap { id in id == nearest?.record.id ? nil : store.activeRecords.first { $0.id == id } } : nil
+        // On the dashboard a reached milestone can be any tracker's, so VoiceOver hears the name first.
+        let reachedLine = companion && !compact ? Companion.text(live) : nil
+        let owner = store.activeRecords.first { $0.id == live.trackerId }?.tracker.name
+        let announcement = reachedLine.map { line in owner.map { "\($0): \(line)" } ?? line }
         return VStack(alignment: .leading, spacing: 12) {
             if let nearest {
                 NavigationLink(value: nearest.record.id) {
@@ -128,6 +143,8 @@ struct DashboardView: View {
                 if let other {
                     NavigationLink(value: other.id) { RiloBubble(text: line, leading: other.tracker.symbol) }
                         .buttonStyle(.plain)
+                        // Spoken with the tracker's name in front: the symbol alone says nothing to VoiceOver.
+                        .accessibilityLabel(Text(verbatim: "\(other.tracker.name): \(Companion.text(cue, spoken: true) ?? line)"))
                 } else {
                     RiloBubble(text: line)
                 }
@@ -135,7 +152,7 @@ struct DashboardView: View {
         }
         .heroStyle(scene: HeroScene(light: nearest.map { 0.12 + 0.88 * $0.fraction } ?? 1, seed: seed),
                    burstKey: run.flatMap { $0.quiet ? nil : $0.key })
-        .celebrating(cue, run: $run)
+        .celebrating(live, run: $run, announcement: announcement)
     }
 
     private func heroTitle(_ nearest: NextUp?, cue: CompanionCue, reached: Int) -> some View {

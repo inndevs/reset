@@ -2,24 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>active_tracker_count</key>
-	<dict>
-		<key>NSStringLocalizedFormatKey</key>
-		<string>%#@count@</string>
-		<key>count</key>
-		<dict>
-			<key>NSStringFormatSpecTypeKey</key>
-			<string>NSStringPluralRuleType</string>
-			<key>NSStringFormatValueTypeKey</key>
-			<string>lld</string>
-			<key>many</key>
-			<string>%lld de suivis actifs</string>
-			<key>one</key>
-			<string>%lld suivi actif</string>
-			<key>other</key>
-			<string>%lld suivis actifs</string>
-		</dict>
-	</dict>
 	<key>reached_milestone_count</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>

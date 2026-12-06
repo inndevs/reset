@@ -25,31 +25,36 @@ struct WidgetTracker: Codable, Identifiable, Sendable {
     /// Starts, day rollovers and the end of a day's first hour change the timer itself and get an
     /// entry at the exact moment. Milestones, the end of a milestone's day and recovery stages only
     /// change labels: the first is exact, later ones keep five minutes between entries.
+    ///
+    /// Reloads are often late, so the timer's entries run past the window: a day rollover up to an
+    /// hour after it is included, and a rollover never comes without the entry that ends its first
+    /// hour. The next reload replaces whatever lies beyond it.
     static func timelineDates(for trackers: [WidgetTracker], at now: Date, window: TimeInterval = 6 * 3_600) -> [Date] {
         let end = now.addingTimeInterval(window)
-        var boundaries: [(date: Date, exact: Bool)] = []
+        let rolloverEnd = end.addingTimeInterval(3_600)
+        var boundaries: [(date: Date, exact: Bool, limit: Date)] = []
         for tracker in trackers {
             let start = tracker.startedAt
-            boundaries.append((start, true))
+            boundaries.append((start, true, end))
             let firstDay = max(1, (now.timeIntervalSince(start) / 86_400).rounded(.down))
-            for day in stride(from: firstDay, through: firstDay + (window / 86_400).rounded(.up), by: 1) {
-                boundaries.append((start.addingTimeInterval(day * 86_400), true))
-                boundaries.append((start.addingTimeInterval(day * 86_400 + 3_600), true))
+            for day in stride(from: firstDay, through: firstDay + ((window + 3_600) / 86_400).rounded(.up), by: 1) {
+                boundaries.append((start.addingTimeInterval(day * 86_400), true, rolloverEnd))
+                boundaries.append((start.addingTimeInterval(day * 86_400 + 3_600), true, rolloverEnd.addingTimeInterval(3_600)))
             }
             for milestone in tracker.milestones {
-                boundaries.append((start.addingTimeInterval(milestone.duration), false))
-                boundaries.append((start.addingTimeInterval(milestone.duration + 86_400), false))
+                boundaries.append((start.addingTimeInterval(milestone.duration), false, end))
+                boundaries.append((start.addingTimeInterval(milestone.duration + 86_400), false, end))
             }
             for stage in RecoveryCatalog.stages(for: tracker.category) {
-                boundaries.append((start.addingTimeInterval(Double(stage.afterSeconds)), false))
+                boundaries.append((start.addingTimeInterval(Double(stage.afterSeconds)), false, end))
             }
         }
         var dates: Set<Date> = [now]
         var last: Date?
-        for boundary in boundaries.sorted(by: { $0.date < $1.date }) where boundary.date > now && boundary.date < end {
+        for boundary in boundaries.sorted(by: { $0.date < $1.date }) where boundary.date > now && boundary.date < boundary.limit {
             var date = boundary.date
             if !boundary.exact, let last, date < last.addingTimeInterval(300) { date = last.addingTimeInterval(300) }
-            guard date < end else { continue }
+            guard date < boundary.limit else { continue }
             dates.insert(date)
             if !boundary.exact { last = date }
         }

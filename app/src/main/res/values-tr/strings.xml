@@ -7,7 +7,6 @@
     <string name="dashboard_heading">İlerlemen</string>
     <string name="dashboard_first_steps">Senin için önemli değişiklikleri takip et.</string>
     <string name="your_trackers">Sayaçların</string>
-    <string name="no_trackers">Bir sayaçla başla</string>
     <string name="all_milestones_done">Tüm dönüm noktalarına ulaşıldı</string>
     <string name="next_milestone_short">Sıradaki · %1$s</string>
     <string name="goal_progress">Hedef · %1$s</string>
@@ -51,9 +50,6 @@
     <string name="period_quarter">Çeyrek</string>
     <string name="period_year">Yıl</string>
     <string name="period_all">Tüm zamanlar</string>
-    <string name="stats_current">Mevcut dönem</string>
-    <string name="stats_longest">En uzun dönem</string>
-    <string name="stats_total">Kayıtlı uzak kalma süresi</string>
     <string name="stats_resets">Yeniden başlatmalar</string>
     <string name="stats_fraction">Kayıtlı uzak kalma oranı</string>
     <string name="stats_money">Tahmini tasarruf</string>
@@ -76,10 +72,6 @@
     <string name="import_error">Yedek geri yüklenemedi. Geçerli bir RESET JSON yedeği olduğunu kontrol et.</string>
     <string name="export_completed">Dışa aktarılan dosya kaydedildi.</string>
     <string name="import_completed">Yedek geri yüklendi.</string>
-    <plurals name="active_tracker_count">
-        <item quantity="one">%d etkin sayaç</item>
-        <item quantity="other">%d etkin sayaç</item>
-    </plurals>
     <plurals name="reached_milestone_count">
         <item quantity="one">%d dönüm noktasına ulaşıldı</item>
         <item quantity="other">%d dönüm noktasına ulaşıldı</item>

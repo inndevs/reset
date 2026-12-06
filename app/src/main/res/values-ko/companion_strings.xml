@@ -2,7 +2,7 @@
 <resources>
     <string name="rilo_hello">안녕하세요, 저는 %1$s예요. 함께 시간을 지켜볼게요.</string>
     <string name="rilo_first">시작했어요. 그것만으로도 의미 있어요.</string>
-    <string name="rilo_steady_1">하루에 하루씩.</string>
+    <string name="rilo_steady_1">한 번에 하루씩.</string>
     <string name="rilo_steady_2">조용히 쌓이고 있어요.</string>
     <string name="rilo_steady_3">여기서 보낸 모든 시간은 당신의 것이에요.</string>
     <string name="rilo_close">거의 다 왔어요: %1$s.</string>

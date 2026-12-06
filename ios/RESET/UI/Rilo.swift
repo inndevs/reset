@@ -35,6 +35,18 @@ struct CelebrationRun: Equatable {
     let key: CelebrationStamp
     let quiet: Bool
     let milestone: Milestone
+    /// The cue that started the run.
+    let cue: CompanionCue
+    /// Set once the celebration has played.
+    var over = false
+
+    /// The cue to show: while `run` plays, the one that started it. Once a milestone is recorded as
+    /// celebrated the live cue may move on at once, and the proud face and its line should last as
+    /// long as the celebration does.
+    static func cue(_ live: CompanionCue, during run: CelebrationRun?) -> CompanionCue {
+        guard let run, !run.over else { return live }
+        return run.cue
+    }
 }
 
 /// The highest celebrated milestone per session, so a celebration plays once. Not part of a backup.
@@ -78,9 +90,10 @@ final class CelebratedStore: ObservableObject {
 
 extension View {
     /// Latches the first `cue` that asks for a celebration into `run`, confirms it with a haptic and
-    /// records it as celebrated once it has played, or when the screen is left before that.
-    func celebrating(_ cue: CompanionCue, run: Binding<CelebrationRun?>) -> some View {
-        modifier(CelebrationHost(cue: cue, run: run))
+    /// records it as celebrated at once, so another screen or leaving the app midway cannot play it a
+    /// second time. `announcement` is what VoiceOver says at that moment: the line on screen, if there is one.
+    func celebrating(_ cue: CompanionCue, run: Binding<CelebrationRun?>, announcement: String? = nil) -> some View {
+        modifier(CelebrationHost(cue: cue, run: run, announcement: announcement))
     }
 }
 
@@ -93,6 +106,7 @@ private struct CelebrationHost: ViewModifier {
 
     let cue: CompanionCue
     @Binding var run: CelebrationRun?
+    let announcement: String?
     @EnvironmentObject private var celebrated: CelebratedStore
 
     func body(content: Content) -> some View {
@@ -103,10 +117,17 @@ private struct CelebrationHost: ViewModifier {
                 if let latched = run?.key, latched.sessionId == session, latched.seconds == milestone.durationSeconds { return }
                 run = CelebrationRun(
                     key: CelebrationStamp(sessionId: session, seconds: milestone.durationSeconds, startedAt: .now),
-                    quiet: cue.celebration == .quiet, milestone: milestone
+                    quiet: cue.celebration == .quiet, milestone: milestone, cue: cue
                 )
-                try? await Task.sleep(for: .milliseconds(Int(celebrationMillis) + 100))
+                // The animation, the burst and the haptic say nothing to VoiceOver.
+                if let announcement { AccessibilityNotification.Announcement(announcement).post() }
                 celebrated.mark(session, seconds: milestone.durationSeconds)
+            }
+            .task(id: run?.key) {
+                guard let key = run?.key else { return }
+                let left = celebrationMillis + 100 - key.millis(at: .now)
+                if left > 0 { try? await Task.sleep(for: .milliseconds(Int(left))) }
+                if !Task.isCancelled, run?.key == key { run?.over = true }
             }
             .sensoryFeedback(.success, trigger: run?.key)
     }
@@ -229,7 +250,10 @@ struct RiloBubble: View {
     var tail: BubbleTail = .topEnd
     /// A symbol in front of the line, for a cue about another tracker.
     var leading: String? = nil
+    /// Nil for the greeting, which must never be cut.
+    var lineLimit: Int? = 3
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.layoutDirection) private var direction
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
@@ -239,7 +263,11 @@ struct RiloBubble: View {
             if let leading {
                 Image(systemName: leading).font(.system(size: 14, weight: .medium)).accessibilityHidden(true)
             }
-            Text(text).font(.subheadline).lineLimit(3).multilineTextAlignment(.leading)
+            // Large text gets every line it needs: an ellipsis would cut what Rilo says.
+            Text(text).font(.subheadline)
+                .lineLimit(dynamicTypeSize >= .xxLarge ? nil : lineLimit)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(onHero ? ResetColor.heroInk : ResetColor.onSecondaryContainer)
         .padding(.leading, tail == .start ? 12 + bubbleTail : 12)

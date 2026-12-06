@@ -38,6 +38,18 @@ enum ResetAppearance: String, CaseIterable {
     }
 }
 
+/// What "Delete local data" resets besides the trackers: the display settings and the celebrated milestones.
+@MainActor
+enum ResetPreferences {
+    static let keys = ["reset.theme", "reset.compact", "reset.seconds", "reset.estimates", "reset.companion"]
+
+    /// Removing a key returns its `@AppStorage` to the default.
+    static func clear(celebrated: CelebratedStore, defaults: UserDefaults = .standard) {
+        keys.forEach(defaults.removeObject(forKey:))
+        celebrated.clear()
+    }
+}
+
 private struct ResetRoot: View {
     private enum Section: String {
         case dashboard, statistics, timeline, settings
@@ -157,12 +169,15 @@ private struct ResetRoot: View {
 }
 
 /// Shown when the stored trackers cannot be read. Retrying alone would be a dead end, so a
-/// backup can be restored or the device data cleared; the unreadable file is kept beside the store.
+/// backup can be restored or the device data cleared. The unreadable file can be exported
+/// first, as it is: clearing removes it for good.
 private struct LoadFailureView: View {
     @EnvironmentObject private var store: TrackerStore
     @EnvironmentObject private var celebrated: CelebratedStore
     @State private var showsImport = false
+    @State private var showsExport = false
     @State private var showsDelete = false
+    @State private var unreadable: ResetFile?
     @State private var failure: String?
 
     var body: some View {
@@ -176,6 +191,13 @@ private struct LoadFailureView: View {
                 .accessibilityIdentifier("loadFailure.retry")
             Button("import_json", systemImage: "square.and.arrow.down") { showsImport = true }
                 .accessibilityIdentifier("loadFailure.import")
+            Button("export_json", systemImage: "square.and.arrow.up") {
+                do {
+                    unreadable = ResetFile(data: try store.unreadableData())
+                    showsExport = true
+                } catch { failure = L10n.text("export_error") }
+            }
+            .accessibilityIdentifier("loadFailure.export")
             Button("delete_local_data", systemImage: "trash", role: .destructive) { showsDelete = true }
                 .accessibilityIdentifier("loadFailure.delete")
         }
@@ -187,11 +209,18 @@ private struct LoadFailureView: View {
                 try store.recover(with: Data(contentsOf: url))
             } catch { failure = L10n.text("import_error") }
         }
+        .fileExporter(isPresented: $showsExport, document: unreadable, contentType: .json,
+                      defaultFilename: "reset-unreadable") { result in
+            unreadable = nil
+            if case .failure(let error) = result, (error as? CocoaError)?.code != .userCancelled {
+                failure = L10n.text("export_error")
+            }
+        }
         .alert("delete_local_data", isPresented: $showsDelete) {
             Button("delete", role: .destructive) {
                 do {
                     try store.recover()
-                    celebrated.clear()
+                    ResetPreferences.clear(celebrated: celebrated)
                 } catch { failure = L10n.text("data_error") }
             }
             Button("cancel", role: .cancel) {}

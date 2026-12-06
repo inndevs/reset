@@ -54,7 +54,6 @@
 "next_milestone_short" = "Далі · %1$@";
 "next_up" = "Далі";
 "no_archived_trackers" = "Архівних лічильників немає.";
-"no_trackers" = "Почніть з одного лічильника";
 "note" = "Нотатка";
 "period_all" = "За весь час";
 "period_month" = "Місяць";
@@ -228,13 +227,10 @@
 "show_less" = "Показати менше";
 "show_seconds" = "Показувати секунди";
 "stats_consumption" = "Приблизне скорочення споживання";
-"stats_current" = "Поточний період";
 "stats_empty" = "Додайте лічильник, щоб побачити статистику.";
 "stats_fraction" = "Частка часу утримання";
-"stats_longest" = "Найдовший період";
 "stats_money" = "Приблизна економія";
 "stats_resets" = "Нові початки";
-"stats_total" = "Зафіксований час утримання";
 "system_theme" = "Системне";
 "tab_dashboard" = "Огляд";
 "tab_settings" = "Налаштування";

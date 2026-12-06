@@ -188,11 +188,32 @@ class CompanionTest {
             mapOf(session to halfDay),
             settledCelebrations(listOf(running, scheduled), now, mapOf(session to halfDay, stale to twoWeeks)),
         )
+        // Never above what is reached now: sixteen hours in, that is the twelve-hour milestone.
         assertEquals(
-            mapOf(session to twoWeeks),
+            mapOf(session to halfDay),
             settledCelebrations(listOf(running), now, mapOf(session to twoWeeks)),
         )
         assertEquals(emptyMap<UUID, Long>(), settledCelebrations(listOf(running), now, emptyMap()))
+        assertEquals(
+            emptyMap<UUID, Long>(),
+            settledCelebrations(listOf(scheduled), now, mapOf(scheduled.activeSession!!.id to halfDay)),
+        )
+    }
+
+    @Test
+    fun settlingAfterTheStartMovedForwardLetsLaterMilestonesCelebrateAgain() {
+        val week = 7 * SECONDS_PER_DAY
+        // Ten days in with one week celebrated, then the start is corrected to a day ago. The session keeps its id.
+        val corrected = record(started = hours(24))
+        val session = corrected.activeSession!!.id
+
+        val settled = settledCelebrations(listOf(corrected), now, mapOf(session to week))
+
+        assertEquals(mapOf(session to SECONDS_PER_DAY), settled)
+        val later = now.plus(hours(48)).plus(minutes(10))
+        val cue = corrected.companionCue(later, utc, celebratedSeconds = settled.getValue(session))
+        assertCue(cue, CueKind.REACHED, RiloMood.PROUD, CueLine.REACHED, Celebration.FULL)
+        assertEquals(3 * SECONDS_PER_DAY, cue.milestone?.durationSeconds)
     }
 
     @Test

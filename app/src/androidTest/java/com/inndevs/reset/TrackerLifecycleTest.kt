@@ -66,11 +66,13 @@ class TrackerLifecycleTest {
         hilt.inject()
         val name = "Evening walk"
         val note = "Kept a reminder for the next period."
-        val trackerRow = hasText(name) and hasText(label(R.string.tracker_cat_nicotine)) and hasClickAction()
+        // Not the category the editor falls back to, so a tile that loses its category on the way fails here.
+        val category = label(R.string.tracker_cat_caffeine)
+        val trackerRow = hasText(name) and hasText(category) and hasClickAction()
 
         ActivityScenario.launch(MainActivity::class.java).use {
-            waitForText(label(R.string.tracker_cat_nicotine))
-            compose.onNodeWithText(label(R.string.tracker_cat_nicotine)).performClick()
+            waitForText(category)
+            compose.onNodeWithText(category).performSemanticsAction(SemanticsActions.OnClick)
             compose.onNodeWithText(label(R.string.tracker_editor_name)).performTextReplacement(name)
             // Text replacement can show the keyboard and move the submit buttons during inset animation.
             compose.onNodeWithText(label(R.string.tracker_editor_create))
@@ -98,6 +100,35 @@ class TrackerLifecycleTest {
         assertEquals(2, stored.sessions.size)
         assertNotNull(stored.sessions.first().endedAt)
         assertEquals(stored.sessions.first().endedAt, stored.activeSession?.startedAt)
+        assertEquals(Category.CAFFEINE, stored.tracker.category)
+    }
+
+    @Test
+    fun leavingTheEditorWithChangesAsksBeforeDiscardingThem() {
+        hilt.inject()
+
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            waitForText(label(R.string.tracker_cat_caffeine))
+            compose.onNodeWithText(label(R.string.tracker_cat_caffeine)).performSemanticsAction(SemanticsActions.OnClick)
+            compose.onNodeWithText(label(R.string.tracker_editor_name)).performTextReplacement("Half a thought")
+
+            // Through the dispatcher: the system back key would only close the keyboard first.
+            // Idle first, so the editor has seen the change and taken over the back gesture.
+            compose.waitForIdle()
+            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            waitForText(label(R.string.discard_title))
+            compose.onNodeWithText(label(R.string.discard_keep)).performClick()
+            compose.onNodeWithText(label(R.string.discard_title)).assertDoesNotExist()
+            compose.onNodeWithText(label(R.string.tracker_editor_create)).assertExists()
+
+            compose.waitForIdle()
+            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            waitForText(label(R.string.discard_title))
+            compose.onNodeWithText(label(R.string.discard_confirm)).performClick()
+            waitForText(label(R.string.first_run_title))
+        }
+
+        assertTrue(runBlocking { repository.snapshot().isEmpty() })
     }
 
     @Test

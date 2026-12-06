@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -27,6 +28,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.outlined.Lock
@@ -35,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -62,6 +65,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -73,6 +77,7 @@ import com.inndevs.reset.R
 import com.inndevs.reset.domain.Category
 import com.inndevs.reset.domain.Celebration
 import com.inndevs.reset.domain.CompanionCue
+import com.inndevs.reset.domain.CueKind
 import com.inndevs.reset.domain.Milestone
 import com.inndevs.reset.domain.RecoveryStage
 import com.inndevs.reset.domain.RiloMood
@@ -107,6 +112,7 @@ import com.inndevs.reset.ui.RiloBubble
 import com.inndevs.reset.ui.RiloRing
 import com.inndevs.reset.ui.appLocale
 import com.inndevs.reset.ui.compactElapsed
+import com.inndevs.reset.ui.cueWhileCelebrating
 import com.inndevs.reset.ui.elapsedLabel
 import com.inndevs.reset.ui.rememberCelebration
 import java.text.NumberFormat
@@ -128,9 +134,8 @@ fun Dashboard(
     settings: DisplaySettings,
     onOpen: (UUID) -> Unit,
     onReorder: (List<UUID>) -> Unit,
-    onAdd: () -> Unit,
+    onAddCategory: (Category) -> Unit,
     modifier: Modifier = Modifier,
-    onAddCategory: (Category) -> Unit = { onAdd() },
     onFabExpanded: (Boolean) -> Unit = {},
 ) {
     // The same instance while the content is equal, so the body below can be skipped.
@@ -231,7 +236,7 @@ private fun DashboardBody(
     val settle = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
-    val stacked = LocalDensity.current.fontScale > 1.3f
+    val fontScale = LocalDensity.current.fontScale
     val cardShape = if (settings.compact) MaterialTheme.shapes.medium else MaterialTheme.shapes.large
     val description = stringResource(R.string.reorder_trackers)
     val up = stringResource(R.string.move_up)
@@ -244,6 +249,9 @@ private fun DashboardBody(
 
     fun move(id: UUID, index: Int) {
         if (index !in order.indices || order[index] == id) return
+        // The list would otherwise follow the key of its first visible card: when that card moves, the content
+        // jumps and the next card slides under the finger. Pinned to the position, it stays where it is.
+        listState.requestScrollToItem(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
         order = order.toMutableList().apply { remove(id); add(index, id) }
     }
 
@@ -280,10 +288,12 @@ private fun DashboardBody(
         }
     }
 
-    Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+    BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        // Large text or a narrow screen: the hero and the first-run tiles give each text the full width.
+        val stacked = fontScale > 1.3f || minOf(maxWidth, ContentWidth) / fontScale < 340.dp
         LazyColumn(
             state = listState,
-            modifier = Modifier.widthIn(max = 780.dp).fillMaxSize(),
+            modifier = Modifier.widthIn(max = ContentWidth).fillMaxSize(),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 100.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -303,6 +313,15 @@ private fun DashboardBody(
             }
             itemsIndexed(order, key = { _, id -> id }) { index, id ->
                 val record = board.byId[id] ?: return@itemsIndexed
+                // A card that leaves the list while it is carried, or a list that changes under it, ends the drag.
+                DisposableEffect(id, ids) {
+                    onDispose {
+                        if (dragged == id) {
+                            dragged = null
+                            order = ids
+                        }
+                    }
+                }
                 val handle = if (order.size > 1) {
                     Modifier
                         .semantics {
@@ -391,8 +410,8 @@ private fun DashboardBody(
 private fun DashboardSummary(board: Board, compact: Boolean, stacked: Boolean, onOpen: (UUID) -> Unit) {
     val companion = LocalCompanion.current
     val nextUp = board.nextUp
-    val cue = board.cue
-    val run = rememberCelebration(cue)
+    val run = rememberCelebration(board.cue)
+    val cue = cueWhileCelebrating(run, board.cue)
     val ringSize = if (stacked) 80.dp else 104.dp
     val fraction = nextUp?.fraction?.stepped()
     val reached = board.reached.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.reached_milestone_count, it, it) }
@@ -437,14 +456,21 @@ private fun DashboardSummary(board: Board, compact: Boolean, stacked: Boolean, o
             val line = if (compact || !companion.enabled) null else companionText(cue)
             if (line != null) key(cue.kind, cue.trackerId) {
                 // A line about another tracker than the one in the headline shows whose it is and leads there.
-                val other = cue.trackerId?.takeIf { it != nextUp?.record?.tracker?.id }?.let(board.byId::get)?.tracker
+                // The night and steady lines are about no tracker in particular, so they carry no glyph.
+                val other = cue.trackerId
+                    ?.takeIf { cue.kind < CueKind.NIGHT && it != nextUp?.record?.tracker?.id }
+                    ?.let(board.byId::get)?.tracker
                 if (other == null) RiloBubble(line)
-                else RiloBubble(
-                    line,
-                    Modifier.heightIn(min = 48.dp),
-                    onClick = { onOpen(other.id) },
-                    leading = { TrackerGlyph(other.icon, other.category, Modifier.size(14.dp), HeroMint) },
-                )
+                else {
+                    // Spoken with the tracker's name in front: the glyph alone says nothing to a screen reader.
+                    val spoken = other.name + ". " + (companionText(cue, spoken = true) ?: line)
+                    RiloBubble(
+                        line,
+                        Modifier.heightIn(min = 48.dp).semantics { contentDescription = spoken },
+                        onClick = { onOpen(other.id) },
+                        leading = { TrackerGlyph(other.icon, other.category, Modifier.size(14.dp), HeroMint) },
+                    )
+                }
             }
         }
     }
@@ -470,6 +496,8 @@ private fun HeroText(nextUp: NextUp?, lines: Int) {
                     heading()
                     contentDescription = spoken
                 },
+                // The one number the hero is there for shrinks before it loses its minutes.
+                autoSize = TextAutoSize.StepBased(minFontSize = 22.sp, maxFontSize = 32.sp, stepSize = 2.sp),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -528,13 +556,13 @@ private fun FirstRunHero(cue: CompanionCue, stacked: Boolean) {
                 }
                 stacked -> {
                     Rilo(RiloMood.CALM, Modifier.align(Alignment.End).size(80.dp), greet = true, interactive = true)
-                    if (hello != null) RiloBubble(hello)
+                    if (hello != null) RiloBubble(hello, maxLines = Int.MAX_VALUE)
                     title()
                 }
                 else -> {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Rilo(RiloMood.CALM, Modifier.size(96.dp), greet = true, interactive = true)
-                        if (hello != null) RiloBubble(hello, Modifier.weight(1f, fill = false), tail = BubbleTail.Start)
+                        if (hello != null) RiloBubble(hello, Modifier.weight(1f, fill = false), tail = BubbleTail.Start, maxLines = Int.MAX_VALUE)
                     }
                     title()
                 }
@@ -579,9 +607,8 @@ private fun CategoryTile(category: Category, onClick: () -> Unit, modifier: Modi
             }
             Text(
                 categoryLabel(category),
-                style = MaterialTheme.typography.titleSmall.copy(hyphens = Hyphens.Auto),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                // Never cut: the row grows with its longest name. A word is split only when it is too long for a line.
+                style = MaterialTheme.typography.titleSmall.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Simple),
             )
         }
     }
@@ -600,7 +627,8 @@ private fun PrivateNote() {
             modifier = Modifier.weight(1f, fill = false),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
+            // Start-aligned: a line that wraps takes the full width, and centred text would then drift away from the lock.
+            textAlign = TextAlign.Start,
         )
     }
 }
@@ -741,3 +769,4 @@ private fun EstimateChip(label: String) {
 }
 
 private val HeroPadding: Dp = 22.dp
+private val ContentWidth: Dp = 780.dp

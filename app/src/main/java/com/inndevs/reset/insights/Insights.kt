@@ -71,6 +71,7 @@ import com.inndevs.reset.ui.PeriodRibbonBar
 import com.inndevs.reset.ui.Rilo
 import com.inndevs.reset.ui.RiloPalette
 import com.inndevs.reset.ui.appLocale
+import com.inndevs.reset.ui.bleed
 import com.inndevs.reset.ui.compactElapsed
 import com.inndevs.reset.ui.elapsedLabel
 import com.inndevs.reset.ui.localDate
@@ -87,6 +88,8 @@ private val periods = listOf(
     StatisticsPeriod.QUARTER to R.string.period_quarter,
     StatisticsPeriod.YEAR to R.string.period_year,
 )
+
+private val ScreenGutter = 20.dp
 
 @Composable
 fun StatisticsScreen(
@@ -112,7 +115,8 @@ fun StatisticsScreen(
                 EmptyInsight(R.string.stats_empty, if (canAdd) ({ add?.invoke() }) else null)
             } else item {
                 Row(
-                    Modifier.horizontalScroll(rememberScrollState()).selectableGroup(),
+                    Modifier.bleed(ScreenGutter).fillMaxWidth().horizontalScroll(rememberScrollState())
+                        .padding(horizontal = ScreenGutter).selectableGroup(),
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
                     periods.forEach { (option, label) ->
@@ -286,7 +290,11 @@ fun TimelineScreen(
             verticalArrangement = Arrangement.spacedBy(11.dp),
         ) {
             if (records.isNotEmpty()) item {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                LazyRow(
+                    Modifier.bleed(ScreenGutter).fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = ScreenGutter),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                ) {
                     item { FilterChip(selected.isEmpty(), { selected = "" }, { Text(stringResource(R.string.all_trackers)) }) }
                     items(records, key = { it.tracker.id }) { record ->
                         val id = record.tracker.id.toString()

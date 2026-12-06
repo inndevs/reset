@@ -22,9 +22,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -159,4 +161,16 @@ fun ResetHero(
     val border = BorderStroke(1.dp, HeroMint.copy(alpha = 0.10f))
     if (onClick != null) Surface(onClick, modifier, color = HeroSurface, contentColor = HeroInk, shape = shape, border = border, content = body)
     else Surface(modifier, color = HeroSurface, contentColor = HeroInk, shape = shape, border = border, content = body)
+}
+
+/**
+ * Lets a scrolling row run [gutter] past both sides of its parent's padding, so an item that does not fit
+ * is cut by the screen or card edge and not in mid-air. Give the row the same padding inside its scroll.
+ */
+fun Modifier.bleed(gutter: Dp) = layout { measurable, constraints ->
+    val extra = gutter.roundToPx() * 2
+    val placeable = measurable.measure(
+        constraints.copy(minWidth = constraints.minWidth + extra, maxWidth = constraints.maxWidth + extra),
+    )
+    layout(placeable.width - extra, placeable.height) { placeable.place(-extra / 2, 0) }
 }

@@ -22,9 +22,9 @@
 "delete_description" = "Alle tellers, periodes, notities en instellingen op dit apparaat worden verwijderd. Geëxporteerde bestanden blijven bewaard op de gekozen locatie.";
 "delete_journal" = "Dagboeknotitie verwijderen";
 "delete_local_data" = "Lokale gegevens verwijderen";
-"discard_confirm" = "Negeren";
+"discard_confirm" = "Weggooien";
 "discard_keep" = "Verder bewerken";
-"discard_title" = "Wijzigingen negeren?";
+"discard_title" = "Wijzigingen weggooien?";
 "display_settings" = "Weergave";
 "edit_completed" = "Teller opgeslagen.";
 "elapsed_compact" = "%1$lld d %2$02lld u %3$02lld m";
@@ -54,7 +54,6 @@
 "next_milestone_short" = "Volgende · %1$@";
 "next_up" = "Hierna";
 "no_archived_trackers" = "Geen gearchiveerde tellers.";
-"no_trackers" = "Begin met één teller";
 "note" = "Notitie";
 "period_all" = "Alle tijd";
 "period_month" = "Maand";
@@ -228,13 +227,10 @@
 "show_less" = "Minder tonen";
 "show_seconds" = "Seconden tonen";
 "stats_consumption" = "Geschat vermeden gebruik";
-"stats_current" = "Huidige periode";
 "stats_empty" = "Voeg een teller toe om je statistieken te zien.";
 "stats_fraction" = "Aandeel van de tijd zonder gebruik";
-"stats_longest" = "Langste periode";
 "stats_money" = "Geschatte besparing";
 "stats_resets" = "Nieuwe starts";
-"stats_total" = "Vastgelegde tijd zonder gebruik";
 "system_theme" = "Systeeminstelling";
 "tab_dashboard" = "Overzicht";
 "tab_settings" = "Instellingen";

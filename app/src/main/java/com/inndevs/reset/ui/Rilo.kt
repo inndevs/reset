@@ -195,7 +195,7 @@ private fun PlainRing(fraction: Float, modifier: Modifier, size: Dp, glyph: (@Co
 /**
  * What Rilo says. Real text, so screen readers read it. The tail points at Rilo above the
  * end ([BubbleTail.TopEnd], where the bubble fills the given width and sits at its end) or
- * beside the start ([BubbleTail.Start]).
+ * beside the start ([BubbleTail.Start]). The greeting raises [maxLines], because it must never be cut.
  */
 @Composable
 fun RiloBubble(
@@ -205,6 +205,7 @@ fun RiloBubble(
     tail: BubbleTail = BubbleTail.TopEnd,
     onClick: (() -> Unit)? = null,
     leading: (@Composable () -> Unit)? = null,
+    maxLines: Int = 3,
 ) {
     val reduce = LocalReduceMotion.current
     val enter = remember { Animatable(if (reduce) 1f else 0f) }
@@ -236,7 +237,7 @@ fun RiloBubble(
             text,
             color = if (onHero) HeroInk else MaterialTheme.colorScheme.onSecondaryContainer,
             style = MaterialTheme.typography.bodyMedium,
-            maxLines = 3,
+            maxLines = maxLines,
             overflow = TextOverflow.Ellipsis,
         )
     }
@@ -290,14 +291,17 @@ class CompanionState(
 
 val LocalCompanion: ProvidableCompositionLocal<CompanionState> = compositionLocalOf { CompanionState() }
 
-/** One playing or played celebration. [key] goes to [Rilo], [RiloRing] and, unless [quiet], to [ResetHero]. */
-data class CelebrationRun(val key: Any, val quiet: Boolean, val milestone: Milestone)
+/**
+ * One playing or played celebration. [key] goes to [Rilo], [RiloRing] and, unless [quiet], to
+ * [ResetHero]. [cue] is the cue that started it.
+ */
+data class CelebrationRun(val key: Any, val quiet: Boolean, val milestone: Milestone, val cue: CompanionCue? = null)
 
 /**
  * Latches the first [cue] that asks for a celebration: confirms it with a haptic and
- * records it as celebrated once it has played, or when the screen is left before that, so
- * it cannot repeat. The run stays available afterwards and is replaced by the next
- * milestone. This also happens while the companion is switched off.
+ * records it as celebrated at once, so another screen, a rotation or leaving the app
+ * midway cannot play it a second time. The run stays available afterwards and is replaced
+ * by the next milestone. This also happens while the companion is switched off.
  */
 @Composable
 fun rememberCelebration(cue: CompanionCue): CelebrationRun? {
@@ -315,15 +319,30 @@ fun rememberCelebration(cue: CompanionCue): CelebrationRun? {
             CelebrationStamp(session, milestone.durationSeconds, SystemClock.uptimeMillis()),
             quiet = cue.celebration == Celebration.QUIET,
             milestone = milestone,
+            cue = cue,
         )
         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-        try {
-            delay(CELEBRATION_MILLIS + 100L)
-        } finally {
-            companion.value.markCelebrated(session, milestone.durationSeconds)
-        }
+        companion.value.markCelebrated(session, milestone.durationSeconds)
     }
     return run
+}
+
+/**
+ * The cue to show: while [run] plays, the one that started it. Once a milestone is recorded
+ * as celebrated the live cue may move on at once, and the proud face and its line should
+ * last as long as the celebration does.
+ */
+@Composable
+fun cueWhileCelebrating(run: CelebrationRun?, live: CompanionCue): CompanionCue {
+    var over by remember { mutableStateOf<Any?>(null) }
+    val key = run?.key
+    LaunchedEffect(key) {
+        if (key == null) return@LaunchedEffect
+        val left = if (key is CelebrationStamp) key.startedAt + CELEBRATION_MILLIS + 100L - SystemClock.uptimeMillis() else 0L
+        if (left > 0) delay(left)
+        over = key
+    }
+    return run?.cue?.takeIf { key != over } ?: live
 }
 
 private data class CelebrationStamp(val sessionId: UUID, val seconds: Long, val startedAt: Long)
@@ -388,7 +407,7 @@ private fun RiloFigure(
             delay(GREETING_DELAY_MILLIS)
             puppet.setHop(lift = 0.06f, tuft = 0.03f, count = 2)
             hop.snapTo(0f)
-            hop.animateTo(1f, tween(2 * 320, easing = LinearEasing))
+            hop.animateTo(1f, tween(2 * Motion.Standard, easing = LinearEasing))
         }
     }
     val tap = if (interactive && !quiet && !reduce) {

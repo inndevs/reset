@@ -8,7 +8,6 @@
     <string name="dashboard_heading">Vos progrès</string>
     <string name="dashboard_first_steps">Suivez les changements qui comptent pour vous.</string>
     <string name="your_trackers">Vos suivis</string>
-    <string name="no_trackers">Commencez par un suivi</string>
     <string name="all_milestones_done">Tous les jalons atteints</string>
     <string name="next_milestone_short">Suivant · %1$s</string>
     <string name="goal_progress">Objectif · %1$s</string>
@@ -52,9 +51,6 @@
     <string name="period_quarter">Trimestre</string>
     <string name="period_year">Année</string>
     <string name="period_all">Depuis le début</string>
-    <string name="stats_current">Période en cours</string>
-    <string name="stats_longest">Période la plus longue</string>
-    <string name="stats_total">Durée d’abstinence enregistrée</string>
     <string name="stats_resets">Reprises</string>
     <string name="stats_fraction">Taux d’abstinence enregistré</string>
     <string name="stats_money">Économies estimées</string>
@@ -77,11 +73,6 @@
     <string name="import_error">Impossible de restaurer cette sauvegarde. Vérifiez qu’il s’agit d’une sauvegarde JSON valide de RESET.</string>
     <string name="export_completed">Exportation enregistrée.</string>
     <string name="import_completed">Sauvegarde restaurée.</string>
-    <plurals name="active_tracker_count">
-        <item quantity="one">%d suivi actif</item>
-        <item quantity="many">%d de suivis actifs</item>
-        <item quantity="other">%d suivis actifs</item>
-    </plurals>
     <plurals name="reached_milestone_count">
         <item quantity="one">%d jalon atteint</item>
         <item quantity="many">%d de jalons atteints</item>

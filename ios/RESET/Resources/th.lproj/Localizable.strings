@@ -54,7 +54,6 @@
 "next_milestone_short" = "ถัดไป · %1$@";
 "next_up" = "ถัดไป";
 "no_archived_trackers" = "ไม่มีตัวติดตามที่เก็บถาวร";
-"no_trackers" = "เริ่มด้วยตัวติดตามหนึ่งรายการ";
 "note" = "บันทึก";
 "period_all" = "ตลอดเวลา";
 "period_month" = "เดือน";
@@ -228,13 +227,10 @@
 "show_less" = "แสดงน้อยลง";
 "show_seconds" = "แสดงวินาที";
 "stats_consumption" = "ปริมาณที่งดได้โดยประมาณ";
-"stats_current" = "ช่วงปัจจุบัน";
 "stats_empty" = "เพิ่มตัวติดตามเพื่อดูสถิติของคุณ";
 "stats_fraction" = "สัดส่วนเวลาที่งดตามบันทึก";
-"stats_longest" = "ช่วงที่นานที่สุด";
 "stats_money" = "เงินที่ประหยัดได้โดยประมาณ";
 "stats_resets" = "จำนวนครั้งที่เริ่มใหม่";
-"stats_total" = "เวลาที่งดตามที่บันทึก";
 "system_theme" = "ตามระบบ";
 "tab_dashboard" = "ภาพรวม";
 "tab_settings" = "การตั้งค่า";

@@ -54,7 +54,6 @@
 "next_milestone_short" = "Następny · %1$@";
 "next_up" = "Co dalej";
 "no_archived_trackers" = "Brak zarchiwizowanych liczników.";
-"no_trackers" = "Zacznij od jednego licznika";
 "note" = "Notatka";
 "period_all" = "Cały okres";
 "period_month" = "Miesiąc";
@@ -228,13 +227,10 @@
 "show_less" = "Pokaż mniej";
 "show_seconds" = "Pokazuj sekundy";
 "stats_consumption" = "Szacowana ilość, której udało się uniknąć";
-"stats_current" = "Bieżący okres";
 "stats_empty" = "Dodaj licznik, aby zobaczyć statystyki.";
 "stats_fraction" = "Odsetek czasu abstynencji";
-"stats_longest" = "Najdłuższy okres";
 "stats_money" = "Szacowane oszczędności";
 "stats_resets" = "Ponowne rozpoczęcia";
-"stats_total" = "Zarejestrowany czas abstynencji";
 "system_theme" = "Systemowy";
 "tab_dashboard" = "Przegląd";
 "tab_settings" = "Ustawienia";

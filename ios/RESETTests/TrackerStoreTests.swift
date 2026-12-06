@@ -84,7 +84,7 @@ struct TrackerStoreTests {
         #expect(updates == 1)
     }
 
-    @Test @MainActor func unreadableStorageCanBeReplacedByABackupOrClearedAndIsKeptAside() throws {
+    @Test @MainActor func unreadableStorageCanBeReplacedByABackupOrClearedAndOnlyARestoreKeepsACopy() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -98,12 +98,14 @@ struct TrackerStoreTests {
 
         let healthy = TrackerStore(fileURL: url)
         #expect(throws: TrackerStoreError.invalidInput) { try healthy.recover() }
+        #expect(throws: TrackerStoreError.invalidInput) { try healthy.unreadableData() }
         #expect(try keptFiles().isEmpty)
 
         try unreadable.write(to: url)
         var updates = 0
         let restored = TrackerStore(fileURL: url) { _ in updates += 1 }
         #expect(restored.loadError != nil)
+        #expect(try restored.unreadableData() == unreadable)
         #expect(throws: TrackerStoreError.invalidBackup) { try restored.recover(with: unreadable) }
         #expect(restored.loadError != nil)
         #expect(try Data(contentsOf: url) == unreadable)
@@ -116,12 +118,28 @@ struct TrackerStoreTests {
         #expect(try keptFiles().map { try Data(contentsOf: $0) } == [unreadable])
         #expect(TrackerStore(fileURL: url).records == restored.records)
 
+        // A second restore replaces the kept copy, so there is never more than one.
+        let newer = Data("{ truncated again".utf8)
+        try newer.write(to: url)
+        let again = TrackerStore(fileURL: url)
+        try again.recover(with: backup, now: Date(timeIntervalSince1970: 1_500))
+        #expect(try keptFiles().map { try Data(contentsOf: $0) } == [newer])
+
+        // Deleting the local data takes the kept copy with it.
+        try again.deleteAll()
+        #expect(again.records.isEmpty)
+        #expect(try keptFiles().isEmpty)
+
+        // Clearing an unreadable store is a deletion too: it keeps nothing, and removes a copy from an earlier restore.
+        try unreadable.write(to: url)
+        try TrackerStore(fileURL: url).recover(with: backup, now: Date(timeIntervalSince1970: 1_800))
+        #expect(try keptFiles().count == 1)
         try unreadable.write(to: url)
         let cleared = TrackerStore(fileURL: url)
         try cleared.recover(now: Date(timeIntervalSince1970: 2_000))
         #expect(cleared.loadError == nil)
         #expect(cleared.records.isEmpty)
-        #expect(try keptFiles().count == 2)
+        #expect(try keptFiles().isEmpty)
         try cleared.create(TrackerDraft(name: "Coffee", category: .caffeine, icon: "coffee", color: "#775533", startedAt: .now))
         #expect(TrackerStore(fileURL: url).records.count == 1)
     }

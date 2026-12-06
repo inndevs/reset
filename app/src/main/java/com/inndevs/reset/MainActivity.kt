@@ -304,7 +304,6 @@ private fun ResetApp(
                         settings = preferences,
                         onOpen = ::open,
                         onReorder = { ids -> model.change { reorder(ids) } },
-                        onAdd = { addTracker() },
                         onAddCategory = { addTracker(it) },
                         onFabExpanded = { fabExpanded = it },
                     )

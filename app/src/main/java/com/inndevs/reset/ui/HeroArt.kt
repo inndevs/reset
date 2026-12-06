@@ -360,7 +360,8 @@ fun PeriodRibbonBar(ribbon: PeriodRibbon, color: Color, track: Color, notch: Col
         modifier.fillMaxWidth().height(12.dp).drawWithCache {
             val w = size.width
             val h = size.height
-            val outline = Path().apply { addRoundRect(RoundRect(0f, 0f, w, h, CornerRadius(6.dp.toPx()))) }
+            val radius = min(6.dp.toPx(), w / 2)
+            val outline = Path().apply { addRoundRect(RoundRect(0f, 0f, w, h, CornerRadius(radius))) }
             val notchWidth = 2.dp.toPx()
             val visible = 1.5.dp.toPx()
             onDrawBehind {
@@ -374,7 +375,9 @@ fun PeriodRibbonBar(ribbon: PeriodRibbon, color: Color, track: Color, notch: Col
                     }
                     for (i in ribbon.restarts.indices) {
                         val at = ribbon.restarts[i].coerceIn(0f, 1f)
-                        drawRect(notch, Offset((if (rtl) 1f - at else at) * w - notchWidth / 2, 0f), Size(notchWidth, h))
+                        // Kept off the rounded ends: a restart moments ago would otherwise cut the cap off and leave the bar looking clipped.
+                        val centre = ((if (rtl) 1f - at else at) * w).coerceIn(radius, w - radius)
+                        drawRect(notch, Offset(centre - notchWidth / 2, 0f), Size(notchWidth, h))
                     }
                 }
             }

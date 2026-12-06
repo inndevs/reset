@@ -161,6 +161,7 @@ final class TrackerStore: ObservableObject {
 
     func deleteAll() throws {
         try save([])
+        removeKeptCopies()
     }
 
     func exportJSON() throws -> Data {
@@ -173,27 +174,53 @@ final class TrackerStore: ObservableObject {
         try save(BackupCodec.decode(data))
     }
 
-    /// The way out of a failed load: keeps the unreadable file beside the store, then starts from `backup` or from nothing.
-    func recover(with backup: Data? = nil, now: Date = .now) throws {
+    /// The stored file as it is, while it cannot be loaded: the only way to take its contents off the device.
+    func unreadableData() throws -> Data {
         guard loadError != nil else { throw TrackerStoreError.invalidInput }
-        let restored = try backup.map(BackupCodec.decode) ?? []
         do {
-            let url = try storageURL()
-            if FileManager.default.fileExists(atPath: url.path) {
-                let stamp = Int64((now.timeIntervalSince1970 * 1_000).rounded())
-                let kept = url.deletingLastPathComponent().appendingPathComponent("trackers.unreadable-\(stamp).json")
-                try? FileManager.default.removeItem(at: kept)
-                try FileManager.default.copyItem(at: url, to: kept)
-            }
+            return try Data(contentsOf: storageURL())
         } catch {
             throw TrackerStoreError.storageUnavailable
         }
+    }
+
+    /// The way out of a failed load: starts from `backup` or from nothing. A restore keeps the unreadable
+    /// file beside the store, one copy at most, until the local data is deleted. Starting from nothing is
+    /// that deletion and leaves no copy behind.
+    func recover(with backup: Data? = nil, now: Date = .now) throws {
+        guard loadError != nil else { throw TrackerStoreError.invalidInput }
+        let restored = try backup.map(BackupCodec.decode) ?? []
+        if backup != nil {
+            do {
+                let url = try storageURL()
+                if FileManager.default.fileExists(atPath: url.path) {
+                    removeKeptCopies()
+                    let stamp = Int64((now.timeIntervalSince1970 * 1_000).rounded())
+                    let kept = url.deletingLastPathComponent().appendingPathComponent("\(Self.keptPrefix)\(stamp).json")
+                    try FileManager.default.copyItem(at: url, to: kept)
+                }
+            } catch {
+                throw TrackerStoreError.storageUnavailable
+            }
+        }
         try write(restored)
+        if backup == nil { removeKeptCopies() }
     }
 
     func exportCSV() throws -> Data {
         try requireLoaded()
         return BackupCodec.sessionCSV(records)
+    }
+
+    private static let keptPrefix = "trackers.unreadable-"
+
+    /// Removes every copy of an unreadable store that a restore left beside the store. Best effort.
+    private func removeKeptCopies() {
+        guard let directory = try? storageURL().deletingLastPathComponent(),
+              let files = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil) else { return }
+        for file in files where file.lastPathComponent.hasPrefix(Self.keptPrefix) {
+            try? FileManager.default.removeItem(at: file)
+        }
     }
 
     private func requireLoaded() throws {

@@ -146,12 +146,7 @@ struct ResetSettingsView: View {
     private func deleteLocalData() {
         do {
             try store.deleteAll()
-            theme = .system
-            compact = false
-            seconds = false
-            estimates = true
-            companion = true
-            celebrated.clear()
+            ResetPreferences.clear(celebrated: celebrated)
             inform("data_deleted")
         } catch { inform("data_error") }
     }
@@ -199,7 +194,7 @@ private struct ResetAboutView: View {
     }
 }
 
-private struct ResetFile: FileDocument {
+struct ResetFile: FileDocument {
     static var readableContentTypes: [UTType] { [.json, .commaSeparatedText] }
     let data: Data
 

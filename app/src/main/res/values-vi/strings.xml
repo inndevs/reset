@@ -8,7 +8,6 @@
     <string name="dashboard_heading">Tiến độ của bạn</string>
     <string name="dashboard_first_steps">Theo dõi những thay đổi có ý nghĩa với bạn.</string>
     <string name="your_trackers">Bộ theo dõi của bạn</string>
-    <string name="no_trackers">Hãy bắt đầu với một bộ theo dõi</string>
     <string name="all_milestones_done">Đã đạt tất cả cột mốc</string>
     <string name="next_milestone_short">Tiếp theo · %1$s</string>
     <string name="goal_progress">Mục tiêu · %1$s</string>
@@ -52,9 +51,6 @@
     <string name="period_quarter">Quý</string>
     <string name="period_year">Năm</string>
     <string name="period_all">Tất cả thời gian</string>
-    <string name="stats_current">Đợt hiện tại</string>
-    <string name="stats_longest">Đợt dài nhất</string>
-    <string name="stats_total">Thời gian kiêng đã ghi nhận</string>
     <string name="stats_resets">Số lần bắt đầu lại</string>
     <string name="stats_fraction">Tỷ lệ thời gian kiêng đã ghi nhận</string>
     <string name="stats_money">Tiền tiết kiệm ước tính</string>
@@ -77,9 +73,6 @@
     <string name="import_error">Không thể khôi phục bản sao lưu này. Hãy kiểm tra xem đây có phải bản sao lưu JSON hợp lệ của RESET không.</string>
     <string name="export_completed">Đã lưu tệp xuất.</string>
     <string name="import_completed">Đã khôi phục bản sao lưu.</string>
-    <plurals name="active_tracker_count">
-        <item quantity="other">%d bộ theo dõi đang chạy</item>
-    </plurals>
     <plurals name="reached_milestone_count">
         <item quantity="other">Đã đạt %d cột mốc</item>
     </plurals>

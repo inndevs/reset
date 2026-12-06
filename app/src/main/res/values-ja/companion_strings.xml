@@ -17,7 +17,7 @@
     <string name="restart_kind">あなたは今もここにいます。それが大切です。</string>
     <string name="restart_kept_title">これからも残るもの</string>
     <string name="restart_this_period">今回の期間</string>
-    <string name="first_run_title">何をひと休みしたいですか。</string>
+    <string name="first_run_title">何から少し離れてみたいですか？</string>
     <string name="first_run_private">すべてこの端末内に保存されます。アカウントは不要です。</string>
     <string name="discard_title">変更を破棄しますか？</string>
     <string name="discard_confirm">破棄</string>

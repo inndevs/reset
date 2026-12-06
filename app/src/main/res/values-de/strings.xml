@@ -7,7 +7,6 @@
     <string name="dashboard_heading">Dein Fortschritt</string>
     <string name="dashboard_first_steps">Behalte Veränderungen im Blick, die dir wichtig sind.</string>
     <string name="your_trackers">Deine Tracker</string>
-    <string name="no_trackers">Beginne mit einem Tracker</string>
     <string name="all_milestones_done">Alle Meilensteine erreicht</string>
     <string name="next_milestone_short">Als Nächstes · %1$s</string>
     <string name="goal_progress">Ziel · %1$s</string>
@@ -51,9 +50,6 @@
     <string name="period_quarter">Quartal</string>
     <string name="period_year">Jahr</string>
     <string name="period_all">Gesamt</string>
-    <string name="stats_current">Aktuelle Phase</string>
-    <string name="stats_longest">Längste Phase</string>
-    <string name="stats_total">Dokumentierte abstinente Zeit</string>
     <string name="stats_resets">Neustarts</string>
     <string name="stats_fraction">Dokumentierte Abstinenzquote</string>
     <string name="stats_money">Geschätzte Ersparnis</string>
@@ -76,10 +72,6 @@
     <string name="import_error">Die Sicherung konnte nicht wiederhergestellt werden. Prüfe, ob die Datei eine gültige RESET-JSON-Sicherung ist.</string>
     <string name="export_completed">Export gespeichert.</string>
     <string name="import_completed">Sicherung wiederhergestellt.</string>
-    <plurals name="active_tracker_count">
-        <item quantity="one">%d aktiver Tracker</item>
-        <item quantity="other">%d aktive Tracker</item>
-    </plurals>
     <plurals name="reached_milestone_count">
         <item quantity="one">%d Meilenstein erreicht</item>
         <item quantity="other">%d Meilensteine erreicht</item>

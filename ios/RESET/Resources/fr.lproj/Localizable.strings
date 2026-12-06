@@ -54,7 +54,6 @@
 "next_milestone_short" = "Suivant · %1$@";
 "next_up" = "À suivre";
 "no_archived_trackers" = "Aucun suivi archivé.";
-"no_trackers" = "Commencez par un suivi";
 "note" = "Note";
 "period_all" = "Depuis le début";
 "period_month" = "Mois";
@@ -228,13 +227,10 @@
 "show_less" = "Afficher moins";
 "show_seconds" = "Afficher les secondes";
 "stats_consumption" = "Consommation évitée estimée";
-"stats_current" = "Période en cours";
 "stats_empty" = "Ajoutez un suivi pour voir vos statistiques.";
 "stats_fraction" = "Taux d’abstinence enregistré";
-"stats_longest" = "Période la plus longue";
 "stats_money" = "Économies estimées";
 "stats_resets" = "Reprises";
-"stats_total" = "Durée d’abstinence enregistrée";
 "system_theme" = "Système";
 "tab_dashboard" = "Tableau de bord";
 "tab_settings" = "Paramètres";

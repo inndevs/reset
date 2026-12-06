@@ -136,20 +136,23 @@ enum Companion {
 
     /// `celebrated` without anything that should no longer play: a tracker's newest reached
     /// milestone counts as celebrated once it is a day old or while a fresh restart outranks
-    /// it, and sessions that are no longer running are dropped. A stored value is never lowered.
+    /// it, and sessions that are no longer running are dropped. A stored value never stays above
+    /// what is reached now, so milestones that come round again after the start was moved forward
+    /// are celebrated again.
     static func settledCelebrations(records: [TrackerRecord], now: Date, celebrated: [UUID: Int64]) -> [UUID: Int64] {
         var utc = Calendar(identifier: .gregorian)
         utc.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
         var result: [UUID: Int64] = [:]
         for record in records {
             guard let session = record.activeSession else { continue }
-            let stored = celebrated[session.id]
             let elapsed = session.startedAt < now ? record.wholeSeconds(from: session.startedAt, to: now) : -1
+            let reached = record.lastReached(elapsed)?.durationSeconds ?? 0
+            let stored = celebrated[session.id].map { min($0, reached) }.flatMap { $0 > 0 ? $0 : nil }
             var settled = stored
-            if let last = record.lastReached(elapsed)?.durationSeconds, last > stored ?? 0,
-               elapsed - last >= day
+            if reached > stored ?? 0,
+               elapsed - reached >= day
                 || record.companionCue(now: now, calendar: utc, celebratedSeconds: stored ?? 0).kind == .restartFresh {
-                settled = last
+                settled = reached
             }
             if let settled { result[session.id] = settled }
         }
@@ -157,7 +160,8 @@ enum Companion {
     }
 
     /// The line Rilo says for `cue`, or nil when it stays silent. The name is never translated.
-    static func text(_ cue: CompanionCue) -> String? {
+    /// `spoken` writes a duration in full words, for VoiceOver.
+    static func text(_ cue: CompanionCue, spoken: Bool = false) -> String? {
         switch cue.line {
         case nil: return nil
         case .hello: return L10n.text("rilo_hello", L10n.text("rilo_name"))
@@ -168,7 +172,9 @@ enum Companion {
         case .close: return cue.milestone.map { L10n.text("rilo_close", TrackerFormat.milestone($0)) }
         case .reached: return cue.milestone.map { L10n.text("rilo_reached", TrackerFormat.milestone($0)) }
         case .restart: return L10n.text("rilo_restart")
-        case .restartTotal: return L10n.text("rilo_restart_total", TrackerFormat.remaining(cue.seconds ?? 0))
+        case .restartTotal:
+            let total = cue.seconds ?? 0
+            return L10n.text("rilo_restart_total", spoken ? TrackerFormat.spokenRemaining(total) : TrackerFormat.remaining(total))
         case .scheduled: return L10n.text("rilo_scheduled")
         case .record: return L10n.text("rilo_record")
         case .goal: return L10n.text("rilo_goal")

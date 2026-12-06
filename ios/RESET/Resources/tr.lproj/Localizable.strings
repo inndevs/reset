@@ -54,7 +54,6 @@
 "next_milestone_short" = "Sıradaki · %1$@";
 "next_up" = "Sıradaki";
 "no_archived_trackers" = "Arşivlenen sayaç yok.";
-"no_trackers" = "Bir sayaçla başla";
 "note" = "Not";
 "period_all" = "Tüm zamanlar";
 "period_month" = "Ay";
@@ -228,13 +227,10 @@
 "show_less" = "Daha az göster";
 "show_seconds" = "Saniyeleri göster";
 "stats_consumption" = "Tahmini kaçınılan kullanım";
-"stats_current" = "Mevcut dönem";
 "stats_empty" = "İstatistiklerini görmek için bir sayaç ekle.";
 "stats_fraction" = "Kayıtlı uzak kalma oranı";
-"stats_longest" = "En uzun dönem";
 "stats_money" = "Tahmini tasarruf";
 "stats_resets" = "Yeniden başlatmalar";
-"stats_total" = "Kayıtlı uzak kalma süresi";
 "system_theme" = "Sistem";
 "tab_dashboard" = "Gösterge paneli";
 "tab_settings" = "Ayarlar";

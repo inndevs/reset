@@ -21,12 +21,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -36,6 +38,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,6 +61,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -84,10 +89,12 @@ import com.inndevs.reset.ui.LocalCompanion
 import com.inndevs.reset.ui.ResetHero
 import com.inndevs.reset.ui.ResetProgressBar
 import com.inndevs.reset.ui.Rilo
+import com.inndevs.reset.ui.BubbleTail
 import com.inndevs.reset.ui.RiloBubble
 import com.inndevs.reset.ui.RiloPalette
 import com.inndevs.reset.ui.RollingDigits
 import com.inndevs.reset.ui.appLocale
+import com.inndevs.reset.ui.cueWhileCelebrating
 import com.inndevs.reset.ui.detailLight
 import com.inndevs.reset.ui.elapsedLabel
 import com.inndevs.reset.ui.rememberCelebration
@@ -98,6 +105,9 @@ import java.util.Currency
 
 private val GlassShape = RoundedCornerShape(14.dp)
 private val GlassEdge = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.Transparent))
+
+/** What the hero header holds besides the name: the 46 dp glyph, the 56 dp Rilo and a 12 dp gap after each. */
+private val HeaderFixedWidth = 126.dp
 
 /** The cues Rilo speaks on a tracker's own screen. At night and on steady days it only keeps watch. */
 private val SpokenCues = CueKind.RESTART_FRESH.ordinal..CueKind.SCHEDULED.ordinal
@@ -149,8 +159,16 @@ fun TrackerDetail(
         // An archived tracker is at rest: it keeps its mood but celebrates nothing.
         details.companionCue(calmNow, celebratedSeconds = celebrated).let { if (archived) it.copy(celebration = Celebration.NONE) else it }
     }
-    val run = rememberCelebration(cue)
-    val line = companionText(cue).takeIf { companion.enabled && !archived && cue.kind.ordinal in SpokenCues }
+    // A celebration is only used up where it can be seen: on the hero, or as the bloom of its row on the rail.
+    // Scrolled past both, it waits for the way back up or for the dashboard.
+    val listState = rememberLazyListState()
+    val heroVisible by remember { derivedStateOf { listState.layoutInfo.visibleItemsInfo.any { it.key == "counter" } } }
+    val railVisible by remember { derivedStateOf { listState.layoutInfo.visibleItemsInfo.any { it.key == "milestones" } } }
+    val showable = heroVisible || cue.celebration == Celebration.FULL && railVisible
+    val run = rememberCelebration(if (showable) cue else cue.copy(celebration = Celebration.NONE))
+    val shown = cueWhileCelebrating(run, cue)
+    val line = companionText(shown).takeIf { companion.enabled && !archived && shown.kind.ordinal in SpokenCues }
+    val fontScale = LocalDensity.current.fontScale
     val scene = HeroScene(
         light = if (archived) 0.3f else detailLight(calm.elapsedSeconds, calm.milestoneFraction),
         seed = tracker.id.hashCode(),
@@ -169,65 +187,87 @@ fun TrackerDetail(
             }
         }
         LazyColumn(
+            state = listState,
             modifier = Modifier.widthIn(max = 680.dp).fillMaxWidth().weight(1f),
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "counter") {
                 ResetHero(scene = scene, burstKey = run?.takeUnless { it.quiet }?.key) {
-                    Column(
-                        Modifier.padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(18.dp),
-                    ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Box(
-                                Modifier.size(46.dp)
-                                    .background(HeroMint.copy(alpha = 0.14f), MaterialTheme.shapes.small),
-                                contentAlignment = Alignment.Center,
-                            ) { TrackerGlyph(tracker.icon, tracker.category, tint = HeroMint) }
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    tracker.name,
-                                    modifier = Modifier.semantics { heading() },
-                                    style = MaterialTheme.typography.headlineSmall,
-                                )
-                                Text(
-                                    stringResource(
-                                        if (archived) R.string.tracker_archived_tracker else R.string.tracker_current_period,
-                                    ),
-                                    color = HeroMuted,
-                                    style = MaterialTheme.typography.labelMedium,
+                    BoxWithConstraints(Modifier.padding(20.dp)) {
+                        // Beside the name Rilo takes 68 dp from it. Where that would leave a long name too little
+                        // room, on a narrow screen or with larger text, Rilo moves down beside the start date.
+                        val riloBesideName = fontScale < 1.15f && maxWidth - HeaderFixedWidth >= 200.dp
+                        val rilo: @Composable () -> Unit = {
+                            Rilo(shown.mood, Modifier.size(56.dp), celebrateKey = run?.key, quiet = run?.quiet == true)
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(
+                                    Modifier.size(46.dp)
+                                        .background(HeroMint.copy(alpha = 0.14f), MaterialTheme.shapes.small),
+                                    contentAlignment = Alignment.Center,
+                                ) { TrackerGlyph(tracker.icon, tracker.category, tint = HeroMint) }
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        tracker.name,
+                                        modifier = Modifier.semantics { heading() },
+                                        // A word too long for a line breaks at a syllable, never between two letters.
+                                        // Simple breaking hyphenates only then; balanced lines would also split words that fit.
+                                        style = MaterialTheme.typography.headlineSmall.copy(
+                                            hyphens = Hyphens.Auto,
+                                            lineBreak = LineBreak.Simple,
+                                        ),
+                                    )
+                                    Text(
+                                        stringResource(
+                                            if (archived) R.string.tracker_archived_tracker else R.string.tracker_current_period,
+                                        ),
+                                        color = HeroMuted,
+                                        style = MaterialTheme.typography.labelMedium,
+                                    )
+                                }
+                                if (companion.enabled && riloBesideName) rilo()
+                            }
+                            TrackerTimer(
+                                if (showSeconds) progress.elapsedSeconds else progress.elapsedSeconds / SECONDS_PER_MINUTE * SECONDS_PER_MINUTE,
+                                showSeconds,
+                            )
+                            val started: (@Composable () -> Unit)? = active?.let {
+                                {
+                                    Text(
+                                        stringResource(
+                                            if (calm.startDelaySeconds > 0) R.string.tracker_starts_at else R.string.tracker_started_at,
+                                            formattedTrackerDate(it.startedAt),
+                                        ),
+                                        color = HeroMuted,
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                            }
+                            if (companion.enabled && !riloBesideName) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Box(Modifier.weight(1f)) { started?.invoke() }
+                                    rilo()
+                                }
+                            } else started?.invoke()
+                            if (line != null) {
+                                // A milestone reached while the screen is open is announced; the other lines wait to be read.
+                                // No tail: Rilo may sit in the header, above the timer, so a pointer here would aim at the timer tiles.
+                                RiloBubble(
+                                    line,
+                                    if (shown.kind == CueKind.REACHED) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
+                                    tail = BubbleTail.None,
                                 )
                             }
-                            if (companion.enabled) {
-                                Rilo(cue.mood, Modifier.size(56.dp), celebrateKey = run?.key, quiet = run?.quiet == true)
-                            }
+                            ProgressSummary(progress, tracker.targetAt, hasMilestones = milestones.isNotEmpty())
                         }
-                        TrackerTimer(
-                            if (showSeconds) progress.elapsedSeconds else progress.elapsedSeconds / SECONDS_PER_MINUTE * SECONDS_PER_MINUTE,
-                            showSeconds,
-                        )
-                        active?.let {
-                            Text(
-                                stringResource(
-                                    if (calm.startDelaySeconds > 0) R.string.tracker_starts_at else R.string.tracker_started_at,
-                                    formattedTrackerDate(it.startedAt),
-                                ),
-                                color = HeroMuted,
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
-                        if (line != null) {
-                            // A milestone reached while the screen is open is announced; the other lines wait to be read.
-                            RiloBubble(
-                                line,
-                                if (cue.kind == CueKind.REACHED) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
-                            )
-                        }
-                        ProgressSummary(progress, tracker.targetAt, hasMilestones = milestones.isNotEmpty())
                     }
                 }
             }
@@ -522,7 +562,7 @@ private fun ProgressLine(label: String, annotation: String, fraction: Float, glo
 /** Writing a note and starting over, side by side and equally calm. They stack when the font is large. */
 @Composable
 private fun QuickActions(onJournal: (() -> Unit)?, onRestart: (() -> Unit)?) {
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (LocalDensity.current.fontScale >= 1.3f) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (onJournal != null) QuickAction(R.string.add_journal, onJournal, Modifier.fillMaxWidth())
             if (onRestart != null) QuickAction(R.string.tracker_restart, onRestart, Modifier.fillMaxWidth())
@@ -545,7 +585,7 @@ private fun QuickAction(label: Int, onClick: () -> Unit, modifier: Modifier) {
         modifier = modifier.heightIn(min = 48.dp),
         shape = MaterialTheme.shapes.medium,
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-    ) { Text(stringResource(label), textAlign = TextAlign.Center) }
+    ) { Text(stringResource(label), textAlign = TextAlign.Center, style = LocalTextStyle.current.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Simple)) }
 }
 
 @Composable

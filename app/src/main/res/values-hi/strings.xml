@@ -7,7 +7,6 @@
     <string name="dashboard_heading">आपकी प्रगति</string>
     <string name="dashboard_first_steps">अपने लिए मायने रखने वाले बदलावों पर नज़र रखें।</string>
     <string name="your_trackers">आपके ट्रैकर</string>
-    <string name="no_trackers">एक ट्रैकर से शुरुआत करें</string>
     <string name="all_milestones_done">सभी पड़ाव पूरे हुए</string>
     <string name="next_milestone_short">अगला · %1$s</string>
     <string name="goal_progress">लक्ष्य · %1$s</string>
@@ -51,9 +50,6 @@
     <string name="period_quarter">तिमाही</string>
     <string name="period_year">साल</string>
     <string name="period_all">अब तक</string>
-    <string name="stats_current">मौजूदा सत्र</string>
-    <string name="stats_longest">सबसे लंबा सत्र</string>
-    <string name="stats_total">दर्ज की गई परहेज़ की अवधि</string>
     <string name="stats_resets">दोबारा शुरुआत</string>
     <string name="stats_fraction">दर्ज की गई परहेज़ की दर</string>
     <string name="stats_money">अनुमानित बचत</string>
@@ -69,17 +65,13 @@
     <string name="journal_saved">डायरी प्रविष्टि सहेज ली गई।</string>
     <string name="tracker_added">ट्रैकर जोड़ दिया गया।</string>
     <string name="edit_completed">ट्रैकर सहेज लिया गया।</string>
-    <string name="session_restarted">नया सत्र शुरू हुआ। आपका इतिहास सहेज लिया गया है।</string>
+    <string name="session_restarted">नई अवधि शुरू हुई। आपका इतिहास सहेज लिया गया है।</string>
     <string name="data_deleted">डिवाइस का डेटा मिटा दिया गया।</string>
     <string name="data_error">डेटा सहेजा या लोड नहीं किया जा सका। फिर कोशिश करें।</string>
     <string name="export_error">निर्यात फ़ाइल नहीं लिखी जा सकी।</string>
     <string name="import_error">बैकअप बहाल नहीं किया जा सका। जाँचें कि यह मान्य RESET JSON बैकअप है।</string>
     <string name="export_completed">निर्यात फ़ाइल सहेज ली गई।</string>
     <string name="import_completed">बैकअप बहाल हो गया।</string>
-    <plurals name="active_tracker_count">
-        <item quantity="one">%d सक्रिय ट्रैकर</item>
-        <item quantity="other">%d सक्रिय ट्रैकर</item>
-    </plurals>
     <plurals name="reached_milestone_count">
         <item quantity="one">%d पड़ाव पूरा</item>
         <item quantity="other">%d पड़ाव पूरे</item>

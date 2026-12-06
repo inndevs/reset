@@ -140,15 +140,18 @@ fun dashboardCue(
 /**
  * [celebrated] without anything that should no longer play: a tracker's newest reached
  * milestone counts as celebrated once it is a day old or while a fresh restart outranks
- * it, and sessions that are no longer running are dropped. After an update or a restored
- * backup this leaves at most one celebration per tracker.
+ * it, and sessions that are no longer running are dropped. A stored value never stays above
+ * what is reached now, so milestones that come round again after the start was moved forward
+ * are celebrated again. After an update or a restored backup this leaves at most one
+ * celebration per tracker.
  */
 fun settledCelebrations(records: List<TrackerRecord>, now: Instant, celebrated: Map<UUID, Long>): Map<UUID, Long> = buildMap {
     for (record in records) {
         val session = record.activeSession ?: continue
-        val stored = celebrated[session.id]
         val elapsed = if (session.startedAt < now) Duration.between(session.startedAt, now).seconds else -1L
-        val last = record.lastReached(elapsed)?.durationSeconds?.takeIf { it > (stored ?: 0L) }
+        val reached = record.lastReached(elapsed)?.durationSeconds ?: 0L
+        val stored = celebrated[session.id]?.coerceAtMost(reached)?.takeIf { it > 0 }
+        val last = reached.takeIf { it > (stored ?: 0L) }
         val settled = last?.takeIf {
             elapsed - it >= SECONDS_PER_DAY ||
                 record.companionCue(now, ZoneOffset.UTC, stored ?: 0L).kind == CueKind.RESTART_FRESH

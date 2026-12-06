@@ -54,7 +54,6 @@
 "next_milestone_short" = "下一项 · %1$@";
 "next_up" = "接下来";
 "no_archived_trackers" = "没有已归档的计时器。";
-"no_trackers" = "先添加一个计时器";
 "note" = "备注";
 "period_all" = "全部时间";
 "period_month" = "月";
@@ -228,13 +227,10 @@
 "show_less" = "收起";
 "show_seconds" = "显示秒数";
 "stats_consumption" = "估算减少用量";
-"stats_current" = "当前记录";
 "stats_empty" = "添加计时器后即可查看统计。";
 "stats_fraction" = "已记录的克制比例";
-"stats_longest" = "最长记录";
 "stats_money" = "估算节省金额";
 "stats_resets" = "重新开始次数";
-"stats_total" = "已记录的克制时间";
 "system_theme" = "跟随系统";
 "tab_dashboard" = "总览";
 "tab_settings" = "设置";

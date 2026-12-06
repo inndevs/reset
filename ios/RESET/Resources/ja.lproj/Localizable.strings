@@ -38,7 +38,7 @@
 "export_error" = "エクスポートファイルに書き込めませんでした。";
 "export_json" = "JSON バックアップをエクスポート";
 "first_run_private" = "すべてこの端末内に保存されます。アカウントは不要です。";
-"first_run_title" = "何をひと休みしたいですか。";
+"first_run_title" = "何から少し離れてみたいですか？";
 "goal_progress" = "目標 · %1$@";
 "import_completed" = "バックアップを復元しました。";
 "import_error" = "バックアップを復元できませんでした。有効な RESET の JSON バックアップか確認してください。";
@@ -54,7 +54,6 @@
 "next_milestone_short" = "次 · %1$@";
 "next_up" = "次は";
 "no_archived_trackers" = "アーカイブ済みのトラッカーはありません。";
-"no_trackers" = "まずはトラッカーを1つ作成";
 "note" = "メモ";
 "period_all" = "全期間";
 "period_month" = "月";
@@ -228,13 +227,10 @@
 "show_less" = "表示を減らす";
 "show_seconds" = "秒を表示";
 "stats_consumption" = "控えた量（推定）";
-"stats_current" = "現在の期間";
 "stats_empty" = "トラッカーを追加すると統計を確認できます。";
 "stats_fraction" = "記録した節制率";
-"stats_longest" = "最長の期間";
 "stats_money" = "推定節約額";
 "stats_resets" = "再開回数";
-"stats_total" = "記録した節制時間";
 "system_theme" = "システムに合わせる";
 "tab_dashboard" = "ダッシュボード";
 "tab_settings" = "設定";

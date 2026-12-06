@@ -60,6 +60,7 @@ import com.inndevs.reset.domain.TrackerProgress
 import com.inndevs.reset.domain.recoveryProgress
 import com.inndevs.reset.ui.LocalReduceMotion
 import com.inndevs.reset.ui.ResetProgressBar
+import com.inndevs.reset.ui.bleed
 import com.inndevs.reset.ui.idleMotionAllowed
 import com.inndevs.reset.ui.isFreshCelebration
 import com.inndevs.reset.ui.localDate
@@ -90,7 +91,8 @@ internal fun RailCard(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 12.dp).animateContentSize()) {
+        // The size animation clips, so it sits outside the padding: the area chips can then scroll out to the card edge.
+        Column(Modifier.animateContentSize().padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 12.dp)) {
             Row(
                 Modifier.fillMaxWidth().padding(bottom = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -314,7 +316,8 @@ internal fun RecoveryCard(category: Category, progress: TrackerProgress) {
     ) {
         if (areas.size > 1) {
             Row(
-                Modifier.padding(bottom = 12.dp).horizontalScroll(rememberScrollState()),
+                Modifier.padding(bottom = 12.dp).bleed(16.dp).fillMaxWidth().horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(7.dp),
             ) {
                 FilterChip(filter == null, { filter = null }, { Text(stringResource(R.string.recovery_all)) })

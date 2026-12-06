@@ -54,7 +54,6 @@
 "next_milestone_short" = "التالي · %1$@";
 "next_up" = "التالي";
 "no_archived_trackers" = "لا توجد متتبّعات مؤرشفة.";
-"no_trackers" = "ابدأ بمتتبّع واحد";
 "note" = "ملاحظة";
 "period_all" = "كل الوقت";
 "period_month" = "شهر";
@@ -228,13 +227,10 @@
 "show_less" = "عرض أقل";
 "show_seconds" = "إظهار الثواني";
 "stats_consumption" = "الاستهلاك المتجنَّب تقديريًا";
-"stats_current" = "الفترة الحالية";
 "stats_empty" = "أضف متتبّعًا لعرض إحصاءاتك.";
 "stats_fraction" = "نسبة الامتناع المسجّلة";
-"stats_longest" = "أطول فترة";
 "stats_money" = "المدّخرات التقديرية";
 "stats_resets" = "مرّات إعادة البدء";
-"stats_total" = "إجمالي مدة الامتناع المسجّلة";
 "system_theme" = "حسب النظام";
 "tab_dashboard" = "لوحة المتابعة";
 "tab_settings" = "الإعدادات";

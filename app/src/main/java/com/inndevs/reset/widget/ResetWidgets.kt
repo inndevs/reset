@@ -506,7 +506,8 @@ private fun TrackerPanel(
         if (showBar) {
             if (stages != null) Spacer(GlanceModifier.height(5.dp))
             LinearProgressIndicator(
-                progress.milestoneFraction,
+                // Full on the milestone day, like the ring: an empty bar above "Reached …" would read as nothing reached.
+                if (reached != null) 1f else progress.milestoneFraction,
                 GlanceModifier.fillMaxWidth().height(6.dp).cornerRadius(3.dp),
                 accentColor(record),
                 widgetTrack

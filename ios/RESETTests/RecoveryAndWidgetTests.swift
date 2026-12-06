@@ -96,6 +96,20 @@ struct RecoveryAndWidgetTests {
         let rolled = tracker(now.addingTimeInterval(-(2 * 86_400 + 600)), [])
         #expect(WidgetTracker.timelineDates(for: [rolled], at: now) == [0, 3_000].map { now.addingTimeInterval($0) })
 
+        // A rollover late in the window keeps the entry that ends its first hour, although that lies past the
+        // window: a reload that comes late must not leave "0:" in front of a timer that has reached an hour.
+        let late = tracker(now.addingTimeInterval(-(3 * 86_400 - 5.5 * 3_600)), [])
+        #expect(WidgetTracker.timelineDates(for: [late], at: now) == [0, 5.5 * 3_600, 6.5 * 3_600].map { now.addingTimeInterval($0) })
+        // A rollover up to an hour past the window is drawn on time as well, and again with the end of its hour.
+        let after = tracker(now.addingTimeInterval(-(3 * 86_400 - 6.5 * 3_600)), [])
+        #expect(WidgetTracker.timelineDates(for: [after], at: now) == [0, 6.5 * 3_600, 7.5 * 3_600].map { now.addingTimeInterval($0) })
+        // Beyond that neither is included: a rollover never comes without the end of its hour, or the other way round.
+        let far = tracker(now.addingTimeInterval(-(3 * 86_400 - 7.5 * 3_600)), [])
+        #expect(WidgetTracker.timelineDates(for: [far], at: now) == [now])
+        // Labels stay inside the window.
+        let label = tracker(now.addingTimeInterval(-600), [6.5 * 3_600 + 600])
+        #expect(WidgetTracker.timelineDates(for: [label], at: now) == [now])
+
         // A milestone reached 23 hours ago stops being highlighted in an hour.
         let reached = tracker(now.addingTimeInterval(-(23 * 3_600 + 60)), [60])
         #expect(reached.recentMilestone(at: now)?.duration == 60)

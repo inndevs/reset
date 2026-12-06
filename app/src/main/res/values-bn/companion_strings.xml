@@ -19,7 +19,7 @@
     <string name="restart_this_period">এই পর্ব</string>
     <string name="first_run_title">আপনি কী থেকে বিরতি নিতে চান?</string>
     <string name="first_run_private">সবকিছু এই ডিভাইসেই থাকে। কোনো অ্যাকাউন্ট নেই।</string>
-    <string name="discard_title">পরিবর্তনগুলো বাতিল করবেন?</string>
-    <string name="discard_confirm">বাতিল করুন</string>
+    <string name="discard_title">পরিবর্তনগুলো বাদ দেবেন?</string>
+    <string name="discard_confirm">বাদ দিন</string>
     <string name="discard_keep">সম্পাদনা চালিয়ে যান</string>
 </resources>

@@ -87,8 +87,9 @@ struct TrackerDetailView: View {
     private func hero(at now: Date, progress: TrackerProgress) -> some View {
         let active = record.activeSession
         // An archived tracker rests: no line, no celebration.
-        let cue = archived ? CompanionCue(kind: .steady, mood: .sleepy, line: nil)
+        let live = archived ? CompanionCue(kind: .steady, mood: .sleepy, line: nil)
             : record.companionCue(now: now, celebratedSeconds: active.flatMap { celebrated.values[$0.id] } ?? 0)
+        let cue = CelebrationRun.cue(live, during: run)
         let line = companion && (CueKind.restartFresh...CueKind.scheduled).contains(cue.kind) ? Companion.text(cue) : nil
         let scene = HeroScene(
             light: archived ? 0.3 : detailLight(elapsedSeconds: progress.elapsedSeconds, milestoneFraction: progress.milestoneFraction),
@@ -143,7 +144,7 @@ struct TrackerDetailView: View {
             }
         }
         .heroStyle(scene: scene, burstKey: run.flatMap { $0.quiet ? nil : $0.key })
-        .celebrating(cue, run: $run)
+        .celebrating(live, run: $run, announcement: companion ? Companion.text(live) : nil)
     }
 
     @ViewBuilder private var quickActions: some View {

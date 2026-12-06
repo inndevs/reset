@@ -153,8 +153,25 @@ struct CompanionTests {
 
         #expect(Companion.settledCelebrations(records: [running, scheduled], now: now,
                                               celebrated: [session: halfDay, UUID(): twoWeeks]) == [session: halfDay])
-        #expect(Companion.settledCelebrations(records: [running], now: now, celebrated: [session: twoWeeks]) == [session: twoWeeks])
+        // Never above what is reached now: sixteen hours in, that is the twelve-hour milestone.
+        #expect(Companion.settledCelebrations(records: [running], now: now, celebrated: [session: twoWeeks]) == [session: halfDay])
         #expect(Companion.settledCelebrations(records: [running], now: now, celebrated: [:]) == [:])
+        let waiting = try #require(scheduled.activeSession).id
+        #expect(Companion.settledCelebrations(records: [scheduled], now: now, celebrated: [waiting: halfDay]) == [:])
+    }
+
+    @Test func settlingAfterTheStartMovedForwardLetsLaterMilestonesCelebrateAgain() throws {
+        // Ten days in with one week celebrated, then the start is corrected to a day ago. The session keeps its id.
+        let corrected = record(started: day)
+        let session = try #require(corrected.activeSession).id
+
+        let settled = Companion.settledCelebrations(records: [corrected], now: now, celebrated: [session: 7 * day])
+
+        #expect(settled == [session: day])
+        let later = now.addingTimeInterval(Double(2 * day + 600))
+        let cue = corrected.companionCue(now: later, calendar: utc, celebratedSeconds: settled[session] ?? 0)
+        expect(cue, .reached, .proud, .reached, .full)
+        #expect(cue.milestone?.durationSeconds == 3 * day)
     }
 
     @Test func dashboardKeepsDashboardOrderOnTiesAndSkipsArchivedTrackers() throws {
@@ -217,7 +234,7 @@ struct CompanionTests {
         #expect(record(started: -2 * hour).recentMilestone(now: now) == nil)
     }
 
-    @Test @MainActor func celebratedStoreKeepsTheMaximumPerSessionAndSettlesWithoutLowering() throws {
+    @Test @MainActor func celebratedStoreKeepsTheMaximumPerSessionAndSettlesToWhatIsReached() throws {
         let suite = "reset.tests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
@@ -230,8 +247,10 @@ struct CompanionTests {
         #expect(store.values == [session: day])
         #expect(CelebratedStore(defaults: defaults).values == [session: day])
 
+        // Sixteen hours in, a stored day is more than is reached.
         store.settle(records: [running], now: now)
-        #expect(store.values == [session: day])
+        #expect(store.values == [session: halfDay])
+        #expect(CelebratedStore(defaults: defaults).values == [session: halfDay])
         store.settle(records: [], now: now)
         #expect(store.values == [:])
         store.mark(session, seconds: day)

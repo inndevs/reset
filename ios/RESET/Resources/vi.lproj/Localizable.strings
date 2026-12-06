@@ -54,7 +54,6 @@
 "next_milestone_short" = "Tiếp theo · %1$@";
 "next_up" = "Tiếp theo";
 "no_archived_trackers" = "Chưa có bộ theo dõi nào được lưu trữ.";
-"no_trackers" = "Hãy bắt đầu với một bộ theo dõi";
 "note" = "Ghi chú";
 "period_all" = "Tất cả thời gian";
 "period_month" = "Tháng";
@@ -228,13 +227,10 @@
 "show_less" = "Thu gọn";
 "show_seconds" = "Hiện giây";
 "stats_consumption" = "Lượng tránh dùng ước tính";
-"stats_current" = "Đợt hiện tại";
 "stats_empty" = "Thêm bộ theo dõi để xem số liệu thống kê.";
 "stats_fraction" = "Tỷ lệ thời gian kiêng đã ghi nhận";
-"stats_longest" = "Đợt dài nhất";
 "stats_money" = "Tiền tiết kiệm ước tính";
 "stats_resets" = "Số lần bắt đầu lại";
-"stats_total" = "Thời gian kiêng đã ghi nhận";
 "system_theme" = "Theo hệ thống";
 "tab_dashboard" = "Tổng quan";
 "tab_settings" = "Cài đặt";

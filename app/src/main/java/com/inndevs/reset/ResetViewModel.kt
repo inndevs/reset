@@ -56,8 +56,8 @@ data class DisplaySettings(
     val companion: Boolean = true,
 )
 
-/** Entries of the form "<session id>:<seconds>"; the highest value of a session counts. */
-private fun decodeCelebrated(entries: Set<String>?): Map<UUID, Long> = buildMap {
+/** Entries of the form "<session id>:<seconds>"; the highest value of a session counts and anything else is skipped. */
+internal fun decodeCelebrated(entries: Set<String>?): Map<UUID, Long> = buildMap {
     for (entry in entries.orEmpty()) {
         val session = runCatching { UUID.fromString(entry.substringBeforeLast(':')) }.getOrNull() ?: continue
         val seconds = entry.substringAfterLast(':').toLongOrNull() ?: continue
@@ -65,9 +65,11 @@ private fun decodeCelebrated(entries: Set<String>?): Map<UUID, Long> = buildMap 
     }
 }
 
+internal fun encodeCelebrated(celebrated: Map<UUID, Long>): Set<String> =
+    celebrated.mapTo(HashSet()) { (session, seconds) -> "$session:$seconds" }
+
 private fun MutablePreferences.setCelebrated(celebrated: Map<UUID, Long>) {
-    if (celebrated.isEmpty()) remove(celebratedKey)
-    else this[celebratedKey] = celebrated.mapTo(HashSet()) { (session, seconds) -> "$session:$seconds" }
+    if (celebrated.isEmpty()) remove(celebratedKey) else this[celebratedKey] = encodeCelebrated(celebrated)
 }
 
 @HiltViewModel
