@@ -72,6 +72,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
 import com.inndevs.reset.domain.Celebration
 import com.inndevs.reset.domain.CompanionCue
 import com.inndevs.reset.domain.Milestone
@@ -301,7 +304,8 @@ data class CelebrationRun(val key: Any, val quiet: Boolean, val milestone: Miles
  * Latches the first [cue] that asks for a celebration: confirms it with a haptic and
  * records it as celebrated at once, so another screen, a rotation or leaving the app
  * midway cannot play it a second time. The run stays available afterwards and is replaced
- * by the next milestone. This also happens while the companion is switched off.
+ * by the next milestone. This also happens while the companion is switched off. A screen
+ * that is not in front waits, so one on its way out cannot use up a celebration unseen.
  */
 @Composable
 fun rememberCelebration(cue: CompanionCue): CelebrationRun? {
@@ -311,8 +315,12 @@ fun rememberCelebration(cue: CompanionCue): CelebrationRun? {
     val session = cue.sessionId
     val milestone = cue.milestone
     val due = cue.celebration != Celebration.NONE
-    LaunchedEffect(session, milestone?.durationSeconds, due) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val resumed = lifecycle.currentStateAsState().value.isAtLeast(Lifecycle.State.RESUMED)
+    LaunchedEffect(session, milestone?.durationSeconds, due, resumed) {
         if (!due || session == null || milestone == null) return@LaunchedEffect
+        // Read again here: navigating away lowers the state before the next composition sees it.
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return@LaunchedEffect
         val latched = run?.key as? CelebrationStamp
         if (latched != null && latched.sessionId == session && latched.seconds == milestone.durationSeconds) return@LaunchedEffect
         run = CelebrationRun(

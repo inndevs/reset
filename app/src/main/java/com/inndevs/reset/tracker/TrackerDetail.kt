@@ -139,6 +139,8 @@ fun TrackerDetail(
     val calmNow = rememberCalmNow(details, progress, now)
     val calm = remember(details, calmNow) { details.progress(calmNow) }
     val statistics = remember(details, calmNow) { details.statistics(calmNow) }
+    // A period that has not begun cannot be restarted. Its start is changed in the editor.
+    val canRestart = active != null && calm.startDelaySeconds <= 0
     var restartOpen by rememberSaveable(tracker.id.toString()) { mutableStateOf(false) }
     var journalOpen by rememberSaveable(tracker.id.toString()) { mutableStateOf(false) }
     var archiveOpen by rememberSaveable(tracker.id.toString()) { mutableStateOf(false) }
@@ -274,11 +276,11 @@ fun TrackerDetail(
             if (tracker.category == Category.ALCOHOL) {
                 item(key = "withdrawal") { AlcoholWithdrawalNotice() }
             }
-            if (active != null || onJournal != null) {
+            if (canRestart || onJournal != null) {
                 item(key = "quick") {
                     QuickActions(
                         onJournal = if (onJournal != null) { { journalOpen = true } } else null,
-                        onRestart = if (active != null) { { restartOpen = true } } else null,
+                        onRestart = if (canRestart) { { restartOpen = true } } else null,
                     )
                 }
             }
@@ -326,7 +328,7 @@ fun TrackerDetail(
             }
         }
     }
-    if (restartOpen && active != null) {
+    if (restartOpen && active != null && canRestart) {
         RestartPeriodDialog(
             currentStart = active.startedAt,
             currentSeconds = statistics.currentSeconds,

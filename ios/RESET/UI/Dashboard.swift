@@ -147,6 +147,7 @@ struct DashboardView: View {
                         .accessibilityLabel(Text(verbatim: "\(other.tracker.name): \(Companion.text(cue, spoken: true) ?? line)"))
                 } else {
                     RiloBubble(text: line)
+                        .accessibilityLabel(Text(verbatim: Companion.text(cue, spoken: true) ?? line))
                 }
             }
         }

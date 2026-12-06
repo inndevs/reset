@@ -302,6 +302,8 @@ private fun ResetApp(
                         records = active,
                         now = clock.value,
                         settings = preferences,
+                        // A tracker opened from its widget celebrates on its own screen, not here on the way.
+                        celebrate = widgetTracker == null,
                         onOpen = ::open,
                         onReorder = { ids -> model.change { reorder(ids) } },
                         onAddCategory = { addTracker(it) },
@@ -309,10 +311,12 @@ private fun ResetApp(
                     )
                 }
                 composable(Tab.Statistics.route) {
-                    StatisticsScreen(all, rememberMinuteInstant(all, minute), ::open, onAdd = { addTracker() })
+                    if (records == null) CenteredLoading()
+                    else StatisticsScreen(all, rememberMinuteInstant(all, minute), ::open, onAdd = { addTracker() })
                 }
                 composable(Tab.Timeline.route) {
-                    TimelineScreen(
+                    if (records == null) CenteredLoading()
+                    else TimelineScreen(
                         all, rememberMinuteInstant(all, minute), ::open,
                         onAddJournal = { id, note -> model.change(R.string.journal_saved) { addJournalEntry(id, note) } },
                         onDeleteJournal = { id -> model.change { deleteJournalEntry(id) } },

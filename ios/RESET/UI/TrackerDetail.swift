@@ -27,7 +27,7 @@ struct TrackerDetailView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     hero(at: timeline.date, progress: progress)
                     if tracker.category == .alcohol { AlcoholWithdrawalNotice().resetCard() }
-                    quickActions
+                    quickActions(at: timeline.date)
                     RecoveryCard(category: tracker.category, elapsedSeconds: progress.elapsedSeconds)
                     milestones(progress: progress)
                     records(at: timeline.date)
@@ -126,7 +126,10 @@ struct TrackerDetailView: View {
                     .font(.footnote)
                     .foregroundStyle(ResetColor.heroMuted)
             }
-            if let line { RiloBubble(text: line, tail: .none) }
+            if let line {
+                RiloBubble(text: line, tail: .none)
+                    .accessibilityLabel(Text(verbatim: Companion.text(cue, spoken: true) ?? line))
+            }
             if let next = progress.nextMilestone {
                 progressRow(label: L10n.text("tracker_next_milestone"), value: TrackerFormat.milestone(next),
                             fraction: progress.milestoneFraction, glow: true)
@@ -147,8 +150,8 @@ struct TrackerDetailView: View {
         .celebrating(live, run: $run, announcement: companion ? Companion.text(live) : nil)
     }
 
-    @ViewBuilder private var quickActions: some View {
-        if record.activeSession != nil {
+    @ViewBuilder private func quickActions(at now: Date) -> some View {
+        if let active = record.activeSession {
             HStack(spacing: 10) {
                 Button {
                     showsJournal = true
@@ -156,12 +159,15 @@ struct TrackerDetailView: View {
                     Label("add_journal", systemImage: "square.and.pencil").frame(maxWidth: .infinity, minHeight: 30, maxHeight: .infinity)
                 }
                 .accessibilityIdentifier("trackerDetail.addJournal")
-                Button {
-                    showsRestart = true
-                } label: {
-                    Label("tracker_restart", systemImage: "arrow.clockwise").frame(maxWidth: .infinity, minHeight: 30, maxHeight: .infinity)
+                // A period that has not begun cannot be followed by a new one: its start is changed in the editor.
+                if active.startedAt <= now {
+                    Button {
+                        showsRestart = true
+                    } label: {
+                        Label("tracker_restart", systemImage: "arrow.clockwise").frame(maxWidth: .infinity, minHeight: 30, maxHeight: .infinity)
+                    }
+                    .accessibilityIdentifier("trackerDetail.newSession")
                 }
-                .accessibilityIdentifier("trackerDetail.newSession")
             }
             .font(.subheadline.weight(.semibold))
             .multilineTextAlignment(.center)

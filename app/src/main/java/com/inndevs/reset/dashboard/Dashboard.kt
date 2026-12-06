@@ -137,6 +137,7 @@ fun Dashboard(
     onAddCategory: (Category) -> Unit,
     modifier: Modifier = Modifier,
     onFabExpanded: (Boolean) -> Unit = {},
+    celebrate: Boolean = true,
 ) {
     // The same instance while the content is equal, so the body below can be skipped.
     val held = remember(records) { records }
@@ -147,7 +148,7 @@ fun Dashboard(
     DashboardBody(
         held, clock, settings,
         rememberLatest(onOpen), rememberLatest(onReorder), rememberLatest(onAddCategory), rememberLatest(onFabExpanded),
-        modifier,
+        modifier, celebrate,
     )
 }
 
@@ -224,6 +225,7 @@ private fun DashboardBody(
     onAddCategory: (Category) -> Unit,
     onFabExpanded: (Boolean) -> Unit,
     modifier: Modifier,
+    celebrate: Boolean,
 ) {
     val celebrated = LocalCompanion.current.celebrated
     val board = remember(records, now, celebrated) { Board(records, now, celebrated) }
@@ -302,7 +304,7 @@ private fun DashboardBody(
                 item(key = "categories") { CategoryGrid(if (stacked) 1 else 2, onAddCategory) }
                 item(key = "private") { PrivateNote() }
             } else {
-                item(key = "summary") { DashboardSummary(board, settings.compact, stacked, onOpen) }
+                item(key = "summary") { DashboardSummary(board, settings.compact, stacked, celebrate, onOpen) }
                 item(key = "heading") {
                     Text(
                         stringResource(R.string.your_trackers),
@@ -407,10 +409,10 @@ private fun DashboardBody(
 }
 
 @Composable
-private fun DashboardSummary(board: Board, compact: Boolean, stacked: Boolean, onOpen: (UUID) -> Unit) {
+private fun DashboardSummary(board: Board, compact: Boolean, stacked: Boolean, celebrate: Boolean, onOpen: (UUID) -> Unit) {
     val companion = LocalCompanion.current
     val nextUp = board.nextUp
-    val run = rememberCelebration(board.cue)
+    val run = rememberCelebration(if (celebrate) board.cue else board.cue.copy(celebration = Celebration.NONE))
     val cue = cueWhileCelebrating(run, board.cue)
     val ringSize = if (stacked) 80.dp else 104.dp
     val fraction = nextUp?.fraction?.stepped()

@@ -205,8 +205,10 @@ private struct TrackerTime: View {
                 } else {
                     // The timer style has no days: count them and let the rest of the day tick.
                     let dayStart = tracker.startedAt.addingTimeInterval(Double(days) * 86_400)
-                    // Under one hour the timer reads M:SS; the prefix keeps it H:MM:SS.
-                    let hours = date < dayStart.addingTimeInterval(3_600) && direction == .leftToRight ? "0:" : ""
+                    // Under one hour the timer reads M:SS, under ten minutes with a single minute digit;
+                    // the prefix keeps it H:MM:SS.
+                    let hours = direction != .leftToRight || date >= dayStart.addingTimeInterval(3_600) ? ""
+                        : date < dayStart.addingTimeInterval(600) ? "0:0" : "0:"
                     Text(verbatim: L10n.text("widget_days", days) + " " + hours) + Text(dayStart, style: .timer)
                 }
             } else {

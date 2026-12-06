@@ -87,6 +87,9 @@ import com.inndevs.reset.tracker.trackerSymbol
 import java.text.NumberFormat
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import kotlin.math.roundToInt
 
 internal val widgetTrackerKey = stringPreferencesKey("tracker_id")
@@ -467,6 +470,8 @@ private fun TrackerPanel(
     val width = size.width.value - horizontal.value * 2
     val hasMilestones = record.milestones.isNotEmpty()
     val reached = milestoneDay(record, now)
+    val scheduledStart = record.activeSession?.startedAt?.takeIf { it > now }
+    val scheduled = scheduledStart != null
 
     // Heights in dp. The clock keeps at least `floor` whatever else is shown.
     val wanted = clockSp(context, record, now, width, PANEL_CLOCK_MAX) * scale * LINE_HEIGHT
@@ -495,7 +500,7 @@ private fun TrackerPanel(
                 TextStyle(color = widgetSecondary, fontSize = 13.sp, fontWeight = FontWeight.Bold),
                 maxLines = 1
             )
-            if (hasMilestones && !showLabel && progress.nextMilestone != null) {
+            if (hasMilestones && !showLabel && progress.nextMilestone != null && !scheduled) {
                 Spacer(GlanceModifier.width(6.dp))
                 PercentLabel(progress)
             }
@@ -521,6 +526,7 @@ private fun TrackerPanel(
                 val next = progress.nextMilestone
                 Text(
                     when {
+                        scheduledStart != null -> context.getString(R.string.tracker_starts_at, startLabel(context, scheduledStart))
                         reached != null -> context.getString(R.string.event_milestone, milestoneLabel(context, reached))
                         next != null -> context.getString(R.string.widget_next, milestoneLabel(context, next))
                         hasMilestones -> context.getString(R.string.widget_milestones_complete)
@@ -530,7 +536,7 @@ private fun TrackerPanel(
                     TextStyle(color = widgetSecondary, fontSize = 11.sp),
                     maxLines = 1
                 )
-                if (next != null && reached == null) {
+                if (next != null && reached == null && !scheduled) {
                     Spacer(GlanceModifier.width(5.dp))
                     PercentLabel(progress)
                 }
@@ -719,13 +725,18 @@ private fun ElapsedClock(record: TrackerRecord, now: Instant, availableWidth: Fl
 private fun ElapsedClock(record: TrackerRecord, now: Instant, fontSize: Float) {
     val context = LocalContext.current
     val start = record.activeSession?.startedAt ?: now
-    val duration = if (start <= now) Duration.between(start, now) else Duration.ZERO
+    // A scheduled period counts down to its start. No refresh is due before the start, so
+    // the count stays whole: a day count would be stale after the first day boundary.
+    val untilStart = if (start > now) Duration.between(now, start) else null
+    val duration = if (untilStart == null) Duration.between(start, now) else Duration.ZERO
     val days = duration.toDays()
     val remainderMillis = duration.minusDays(days).toMillis()
     val realtime = LocalRealtime.current
     val elapsedClock = RemoteViews(context.packageName, R.layout.widget_elapsed_clock).apply {
         // Monotonic clock ticks in the launcher. No one-second app refresh is needed.
-        setChronometer(R.id.widget_elapsed, realtime - remainderMillis, null, start <= now)
+        // The launcher reuses the view, so the direction is set either way.
+        setChronometerCountDown(R.id.widget_elapsed, untilStart != null)
+        setChronometer(R.id.widget_elapsed, realtime + (untilStart?.toMillis() ?: -remainderMillis), null, true)
         setTextViewTextSize(R.id.widget_elapsed, TypedValue.COMPLEX_UNIT_SP, fontSize)
         setViewVisibility(R.id.widget_elapsed_day_count, if (days == 0L) View.GONE else View.VISIBLE)
         if (days > 0) {
@@ -763,7 +774,12 @@ private fun clockSp(context: Context, record: TrackerRecord, now: Instant, avail
 /** Width of the day count and the ticking clock, in multiples of the text size. */
 private fun clockEm(context: Context, record: TrackerRecord, now: Instant): Float {
     val start = record.activeSession?.startedAt ?: now
-    val seconds = if (start <= now) Duration.between(start, now).seconds else 0L
+    if (start > now) {
+        // The countdown to a scheduled start writes its hours out and only gets narrower.
+        val hours = Duration.between(now, start).seconds / 3_600
+        return if (hours == 0L) 4 * DIGIT_EM + 0.3f else (hours.toString().length + 4) * DIGIT_EM + 0.6f
+    }
+    val seconds = Duration.between(start, now).seconds
     val days = seconds / SECONDS_PER_DAY
     val remainder = seconds % SECONDS_PER_DAY
     // Reserve the width the clock grows into before the next scheduled refresh.
@@ -836,6 +852,12 @@ private fun milestonePercent(context: Context, fraction: Float): String =
 
 private fun widgetQuantity(context: Context, @PluralsRes resource: Int, count: Long): String =
     context.resources.getQuantityString(resource, count.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), count)
+
+/** Date and time of a scheduled start, short enough for the label line. */
+private fun startLabel(context: Context, start: Instant): String = DateTimeFormatter
+    .ofLocalizedDateTime(FormatStyle.SHORT)
+    .withLocale(context.resources.configuration.locales[0])
+    .format(start.atZone(ZoneId.systemDefault()))
 
 private fun milestoneLabel(context: Context, milestone: Milestone): String {
     if (milestone.title.isNotBlank()) return milestone.title

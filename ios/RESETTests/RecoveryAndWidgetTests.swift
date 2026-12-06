@@ -79,8 +79,8 @@ struct RecoveryAndWidgetTests {
 
     @Test func widgetEntriesLandExactlyOnAStartSoonAfterAReloadAndKeepLabelsApart() throws {
         let now = try BackupDate.parse("2026-03-27T12:00:00Z")
-        func tracker(_ start: Date, _ milestones: [TimeInterval]) -> WidgetTracker {
-            WidgetTracker(id: UUID(), name: "Tracker", category: "NONE", startedAt: start,
+        func tracker(_ start: Date, _ milestones: [TimeInterval], category: String = "NONE") -> WidgetTracker {
+            WidgetTracker(id: UUID(), name: "Tracker", category: category, startedAt: start,
                           milestones: milestones.map { WidgetMilestone(duration: $0, title: "") })
         }
 
@@ -88,22 +88,29 @@ struct RecoveryAndWidgetTests {
         let scheduled = tracker(now.addingTimeInterval(120), [60, 120, 7_200])
         #expect(WidgetTracker.timelineDates(for: [scheduled], at: now) == [0, 120, 180, 480, 7_320].map { now.addingTimeInterval($0) })
 
-        // Thirty days and 23 hours in: the day rolls over in an hour and its first hour ends in two.
+        // Thirty days and 23 hours in: the day rolls over in an hour, its first ten minutes end after that
+        // and its first hour ends in two.
         let running = tracker(now.addingTimeInterval(-(30 * 86_400 + 23 * 3_600)), [])
-        #expect(WidgetTracker.timelineDates(for: [running], at: now) == [0, 3_600, 7_200].map { now.addingTimeInterval($0) })
+        #expect(WidgetTracker.timelineDates(for: [running], at: now) == [0, 3_600, 4_200, 7_200].map { now.addingTimeInterval($0) })
 
-        // Ten minutes into a day: the end of its first hour is still ahead.
+        // Five minutes into a day: the end of its first ten minutes and of its first hour are still ahead.
+        let fresh = tracker(now.addingTimeInterval(-(2 * 86_400 + 300)), [])
+        #expect(WidgetTracker.timelineDates(for: [fresh], at: now) == [0, 300, 3_300].map { now.addingTimeInterval($0) })
+        // Ten minutes into a day: only the end of its first hour is.
         let rolled = tracker(now.addingTimeInterval(-(2 * 86_400 + 600)), [])
         #expect(WidgetTracker.timelineDates(for: [rolled], at: now) == [0, 3_000].map { now.addingTimeInterval($0) })
 
-        // A rollover late in the window keeps the entry that ends its first hour, although that lies past the
-        // window: a reload that comes late must not leave "0:" in front of a timer that has reached an hour.
+        // A rollover late in the window keeps the entries that end its first ten minutes and its first hour,
+        // although the last lies past the window: a reload that comes late must not leave "0:" in front of a
+        // timer that has reached an hour.
         let late = tracker(now.addingTimeInterval(-(3 * 86_400 - 5.5 * 3_600)), [])
-        #expect(WidgetTracker.timelineDates(for: [late], at: now) == [0, 5.5 * 3_600, 6.5 * 3_600].map { now.addingTimeInterval($0) })
-        // A rollover up to an hour past the window is drawn on time as well, and again with the end of its hour.
+        #expect(WidgetTracker.timelineDates(for: [late], at: now)
+            == [0, 19_800, 20_400, 23_400].map { now.addingTimeInterval($0) })
+        // A rollover up to an hour past the window is drawn on time as well, and again with both ends.
         let after = tracker(now.addingTimeInterval(-(3 * 86_400 - 6.5 * 3_600)), [])
-        #expect(WidgetTracker.timelineDates(for: [after], at: now) == [0, 6.5 * 3_600, 7.5 * 3_600].map { now.addingTimeInterval($0) })
-        // Beyond that neither is included: a rollover never comes without the end of its hour, or the other way round.
+        #expect(WidgetTracker.timelineDates(for: [after], at: now)
+            == [0, 23_400, 24_000, 27_000].map { now.addingTimeInterval($0) })
+        // Beyond that none is included: a rollover never comes without its two ends, or the other way round.
         let far = tracker(now.addingTimeInterval(-(3 * 86_400 - 7.5 * 3_600)), [])
         #expect(WidgetTracker.timelineDates(for: [far], at: now) == [now])
         // Labels stay inside the window.
@@ -116,5 +123,17 @@ struct RecoveryAndWidgetTests {
         #expect(reached.recentMilestone(at: now.addingTimeInterval(3_600)) == nil)
         #expect(tracker(now.addingTimeInterval(-30), [60]).recentMilestone(at: now) == nil)
         #expect(WidgetTracker.timelineDates(for: [reached], at: now).contains(now.addingTimeInterval(3_600)))
+
+        // The first 72 hours of an alcohol period stay plain; any other tracker marks the day.
+        let day: TimeInterval = 86_400
+        #expect(tracker(now.addingTimeInterval(-25 * 3_600), [day, 3 * day], category: "ALCOHOL").recentMilestone(at: now) == nil)
+        #expect(tracker(now.addingTimeInterval(-25 * 3_600), [day, 3 * day]).recentMilestone(at: now)?.duration == day)
+        // A milestone reached inside them is marked for what is left of its day once they are over.
+        let quiet = tracker(now.addingTimeInterval(-71 * 3_600), [2.5 * day], category: "ALCOHOL")
+        #expect(quiet.recentMilestone(at: now) == nil)
+        #expect(quiet.recentMilestone(at: now.addingTimeInterval(3_600))?.duration == 2.5 * day)
+        // The widget is drawn again at that moment, once, although a recovery stage falls on it too.
+        #expect(WidgetTracker.timelineDates(for: [quiet], at: now) == [0, 3_600, 4_200, 7_200].map { now.addingTimeInterval($0) })
+        #expect(tracker(now.addingTimeInterval(-73 * 3_600), [day, 3 * day], category: "ALCOHOL").recentMilestone(at: now)?.duration == 3 * day)
     }
 }
