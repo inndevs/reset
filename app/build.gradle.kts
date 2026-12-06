@@ -15,7 +15,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 9
-        versionName = "0.5.0"
+        versionName = "0.6.0"
         testInstrumentationRunner = "com.inndevs.reset.ResetTestRunner"
     }
 
