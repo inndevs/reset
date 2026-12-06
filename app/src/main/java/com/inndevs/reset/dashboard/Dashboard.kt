@@ -1,53 +1,58 @@
 package com.inndevs.reset.dashboard
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -56,41 +61,66 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.inndevs.reset.DisplaySettings
 import com.inndevs.reset.R
+import com.inndevs.reset.domain.Category
+import com.inndevs.reset.domain.Celebration
+import com.inndevs.reset.domain.CompanionCue
 import com.inndevs.reset.domain.Milestone
 import com.inndevs.reset.domain.RecoveryStage
+import com.inndevs.reset.domain.RiloMood
 import com.inndevs.reset.domain.TrackerProgress
 import com.inndevs.reset.domain.TrackerRecord
+import com.inndevs.reset.domain.companionCue
+import com.inndevs.reset.domain.dashboardCue
 import com.inndevs.reset.domain.progress
 import com.inndevs.reset.domain.recoveryProgress
 import com.inndevs.reset.tracker.Glyph
 import com.inndevs.reset.tracker.TrackerGlyph
 import com.inndevs.reset.tracker.areaColor
 import com.inndevs.reset.tracker.areaSymbol
+import com.inndevs.reset.tracker.categoryIcon
 import com.inndevs.reset.tracker.categoryLabel
 import com.inndevs.reset.tracker.compactTrackerDuration
+import com.inndevs.reset.tracker.companionText
 import com.inndevs.reset.tracker.milestoneLabel
 import com.inndevs.reset.tracker.recoveryTitle
 import com.inndevs.reset.tracker.timeLeft
 import com.inndevs.reset.tracker.trackerAccent
+import com.inndevs.reset.tracker.trackerPalette
+import com.inndevs.reset.ui.BubbleTail
 import com.inndevs.reset.ui.HeroMint
 import com.inndevs.reset.ui.HeroMuted
-import com.inndevs.reset.ui.HeroSurface
+import com.inndevs.reset.ui.HeroScene
+import com.inndevs.reset.ui.LocalCompanion
 import com.inndevs.reset.ui.ResetHero
+import com.inndevs.reset.ui.ResetProgressBar
+import com.inndevs.reset.ui.Rilo
+import com.inndevs.reset.ui.RiloBubble
+import com.inndevs.reset.ui.RiloRing
 import com.inndevs.reset.ui.appLocale
 import com.inndevs.reset.ui.compactElapsed
 import com.inndevs.reset.ui.elapsedLabel
+import com.inndevs.reset.ui.rememberCelebration
 import java.text.NumberFormat
 import java.time.Instant
 import java.util.Currency
 import java.util.UUID
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlinx.coroutines.launch
 
+/**
+ * [now] may tick every second. The screen below follows it only when something it shows can
+ * change, so an idle dashboard recomposes once a minute.
+ */
 @Composable
 fun Dashboard(
     records: List<TrackerRecord>,
@@ -100,24 +130,117 @@ fun Dashboard(
     onReorder: (List<UUID>) -> Unit,
     onAdd: () -> Unit,
     modifier: Modifier = Modifier,
+    onAddCategory: (Category) -> Unit = { onAdd() },
+    onFabExpanded: (Boolean) -> Unit = {},
 ) {
-    val ids = records.map { it.tracker.id }
-    var order by remember(ids) { mutableStateOf(ids) }
-    val listState = rememberLazyListState()
-    val byId = remember(records) { records.associateBy { it.tracker.id } }
-    var dragged by remember { mutableStateOf<UUID?>(null) }
-    var dragCenter by remember { mutableFloatStateOf(0f) }
-    val progressById = records.associate { it.tracker.id to it.progress(now) }
-    val reached = records.sumOf { record ->
-        record.milestones.count { it.durationSeconds <= progressById.getValue(record.tracker.id).elapsedSeconds }
+    // The same instance while the content is equal, so the body below can be skipped.
+    val held = remember(records) { records }
+    val pulse = remember(held) { Pulse(held) }
+    val second = now.epochSecond
+    val live = settings.seconds || pulse.near(second)
+    val clock = remember(held, live, if (live) second else pulse.minutes(second)) { now }
+    DashboardBody(
+        held, clock, settings,
+        rememberLatest(onOpen), rememberLatest(onReorder), rememberLatest(onAddCategory), rememberLatest(onFabExpanded),
+        modifier,
+    )
+}
+
+@Composable
+private fun <T> rememberLatest(callback: (T) -> Unit): (T) -> Unit {
+    val latest by rememberUpdatedState(callback)
+    return remember { { latest(it) } }
+}
+
+/**
+ * When the dashboard has to look at the clock again: at each tracker's own minute, and every
+ * second during the minute before a milestone or a scheduled start.
+ */
+private class Pulse(records: List<TrackerRecord>) {
+    private val starts = records.mapNotNull { it.activeSession?.startedAt?.epochSecond }.toLongArray()
+    private val edges = records.flatMap { record ->
+        val start = record.activeSession?.startedAt?.epochSecond ?: return@flatMap emptyList()
+        record.milestones.map { start + it.durationSeconds } + start
+    }.toLongArray()
+
+    fun near(second: Long): Boolean {
+        for (edge in edges) if (edge - second in 0L..60L) return true
+        return false
     }
 
+    fun minutes(second: Long): Long {
+        var sum = 0L
+        for (start in starts) sum += Math.floorDiv(second - start, 60L)
+        return sum
+    }
+}
+
+private data class NextUp(
+    val record: TrackerRecord,
+    val milestone: Milestone,
+    val remainingSeconds: Long,
+    val fraction: Float,
+)
+
+/** Everything the dashboard derives from the records at one moment. */
+private class Board(records: List<TrackerRecord>, now: Instant, celebrated: Map<UUID, Long>) {
+    val byId = records.associateBy { it.tracker.id }
+    val progress = records.associate { it.tracker.id to it.progress(now) }
+    val reached = records.sumOf { record ->
+        val elapsed = progress.getValue(record.tracker.id).elapsedSeconds
+        record.milestones.count { it.durationSeconds <= elapsed }
+    }
     val nextUp = records.mapNotNull { record ->
-        val progress = progressById.getValue(record.tracker.id)
-        progress.nextMilestone?.let {
-            NextUp(record, it, progress.remainingSeconds(it.durationSeconds), progress.milestoneFraction)
-        }
+        val own = progress.getValue(record.tracker.id)
+        own.nextMilestone?.let { NextUp(record, it, own.remainingSeconds(it.durationSeconds), own.milestoneFraction) }
     }.minByOrNull { it.remainingSeconds }
+    val cue = dashboardCue(records, now, celebrated = celebrated)
+
+    /** Trackers with a milestone that has not been celebrated yet. */
+    val pending = records.mapNotNullTo(HashSet<UUID>()) { record ->
+        val session = record.activeSession ?: return@mapNotNullTo null
+        val own = record.companionCue(now, celebratedSeconds = celebrated[session.id] ?: 0)
+        record.tracker.id.takeIf { own.celebration != Celebration.NONE }
+    }
+    val seed = (nextUp?.record ?: records.firstOrNull())?.tracker?.id.hashCode()
+}
+
+/** In steps of 1/400, so a fraction that creeps every second moves a ring or bar only when that can show. */
+private fun Float.stepped(): Float =
+    if (isNaN() || this <= 0f || this >= 1f) this else (ceil(this * 400f) / 400f).coerceAtMost(0.9975f)
+
+@Composable
+private fun DashboardBody(
+    records: List<TrackerRecord>,
+    now: Instant,
+    settings: DisplaySettings,
+    onOpen: (UUID) -> Unit,
+    onReorder: (List<UUID>) -> Unit,
+    onAddCategory: (Category) -> Unit,
+    onFabExpanded: (Boolean) -> Unit,
+    modifier: Modifier,
+) {
+    val celebrated = LocalCompanion.current.celebrated
+    val board = remember(records, now, celebrated) { Board(records, now, celebrated) }
+    val ids = remember(records) { records.map { it.tracker.id } }
+    var order by remember(ids) { mutableStateOf(ids) }
+    val listState = rememberLazyListState()
+    var dragged by remember { mutableStateOf<UUID?>(null) }
+    var dropping by remember { mutableStateOf<UUID?>(null) }
+    var dragCenter by remember { mutableFloatStateOf(0f) }
+    val settle = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
+    val stacked = LocalDensity.current.fontScale > 1.3f
+    val cardShape = if (settings.compact) MaterialTheme.shapes.medium else MaterialTheme.shapes.large
+    val description = stringResource(R.string.reorder_trackers)
+    val up = stringResource(R.string.move_up)
+    val down = stringResource(R.string.move_down)
+
+    val fabExpanded by remember(listState) {
+        derivedStateOf { !listState.canScrollBackward || listState.lastScrolledBackward }
+    }
+    LaunchedEffect(fabExpanded) { onFabExpanded(fabExpanded) }
 
     fun move(id: UUID, index: Int) {
         if (index !in order.indices || order[index] == id) return
@@ -133,10 +256,14 @@ fun Dashboard(
         if (index >= 0) move(id, index)
     }
 
+    /** How far the finger has carried a card from the slot the list gives it. */
+    fun carried(id: UUID): Float = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == id }
+        ?.let { dragCenter - (it.offset + it.size / 2f) } ?: 0f
+
     LaunchedEffect(dragged) {
         val id = dragged ?: return@LaunchedEffect
         while (true) {
-            androidx.compose.runtime.withFrameNanos { }
+            withFrameNanos { }
             val info = listState.layoutInfo
             val edge = 110f
             val top = info.visibleItemsInfo.firstOrNull()?.takeIf { it.index == 0 }?.let { it.offset + it.size }
@@ -160,10 +287,12 @@ fun Dashboard(
             contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 100.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item(key = "summary") {
-                DashboardSummary(records.size, reached, nextUp, onAdd, onOpen)
-            }
-            if (records.isNotEmpty()) {
+            if (records.isEmpty()) {
+                item(key = "summary") { FirstRunHero(board.cue, stacked) }
+                item(key = "categories") { CategoryGrid(if (stacked) 1 else 2, onAddCategory) }
+                item(key = "private") { PrivateNote() }
+            } else {
+                item(key = "summary") { DashboardSummary(board, settings.compact, stacked, onOpen) }
                 item(key = "heading") {
                     Text(
                         stringResource(R.string.your_trackers),
@@ -173,10 +302,7 @@ fun Dashboard(
                 }
             }
             itemsIndexed(order, key = { _, id -> id }) { index, id ->
-                val record = byId[id] ?: return@itemsIndexed
-                val description = stringResource(R.string.reorder_trackers)
-                val up = stringResource(R.string.move_up)
-                val down = stringResource(R.string.move_down)
+                val record = board.byId[id] ?: return@itemsIndexed
                 val handle = if (order.size > 1) {
                     Modifier
                         .semantics {
@@ -195,17 +321,30 @@ fun Dashboard(
                             }
                         }
                         .pointerInput(id, ids) {
-                            detectDragGesturesAfterLongPress(
+                            // The handle is a target of its own, so a drag that starts on it reorders instead of scrolling.
+                            detectDragGestures(
                                 onDragStart = {
                                     val item = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == id }
                                     if (item != null) {
                                         dragCenter = item.offset + item.size / 2f
+                                        dropping = null
                                         dragged = id
+                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                     }
                                 },
                                 onDragEnd = {
-                                    dragged = null
-                                    if (order != ids) onReorder(order)
+                                    if (dragged == id) {
+                                        if (order != ids) onReorder(order)
+                                        val rest = carried(id)
+                                        scope.launch {
+                                            // The card glides from where it was let go into its slot.
+                                            settle.snapTo(rest)
+                                            dropping = id
+                                            dragged = null
+                                            settle.animateTo(0f, spring(stiffness = Spring.StiffnessMediumLow))
+                                            dropping = null
+                                        }
+                                    }
                                 },
                                 onDragCancel = {
                                     dragged = null
@@ -221,20 +360,26 @@ fun Dashboard(
                             )
                         }
                 } else null
+                val lift by animateFloatAsState(if (dragged == id) 1f else 0f, label = "lift")
                 TrackerCard(
                     record = record,
-                    progress = progressById.getValue(id),
+                    progress = board.progress.getValue(id),
                     settings = settings,
+                    pending = id in board.pending,
                     onOpen = { onOpen(id) },
                     dragHandle = handle,
-                    modifier = Modifier
-                        .zIndex(if (dragged == id) 1f else 0f)
+                    // Only the cards that make room slide; the carried one follows the finger.
+                    modifier = (if (dragged == id || dropping == id) Modifier.zIndex(1f) else Modifier.animateItem())
                         .graphicsLayer {
-                            if (dragged == id) {
-                                val item = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == id }
-                                translationY = item?.let { dragCenter - (it.offset + it.size / 2f) } ?: 0f
-                                shadowElevation = 8.dp.toPx()
+                            translationY = when (id) {
+                                dragged -> carried(id)
+                                dropping -> settle.value
+                                else -> 0f
                             }
+                            scaleX = 1f + 0.02f * lift
+                            scaleY = scaleX
+                            shadowElevation = 8.dp.toPx() * lift
+                            shape = cardShape
                         },
                 )
             }
@@ -242,79 +387,106 @@ fun Dashboard(
     }
 }
 
-private data class NextUp(
-    val record: TrackerRecord,
-    val milestone: Milestone,
-    val remainingSeconds: Long,
-    val fraction: Float,
-)
-
 @Composable
-private fun DashboardSummary(active: Int, reached: Int, nextUp: NextUp?, onAdd: () -> Unit, onOpen: (UUID) -> Unit) {
-    ResetHero(onClick = nextUp?.let { { onOpen(it.record.tracker.id) } }) {
-        Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (nextUp != null) {
-                        Text(
-                            stringResource(R.string.next_up).uppercase(appLocale()),
-                            color = HeroMint,
-                            style = MaterialTheme.typography.labelMedium,
-                            letterSpacing = 1.2.sp,
-                        )
-                        Text(
-                            nextUp.record.tracker.name,
-                            style = MaterialTheme.typography.headlineMedium,
-                            modifier = Modifier.semantics { heading() },
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            stringResource(
-                                R.string.recovery_stage_label,
-                                milestoneLabel(nextUp.milestone),
-                                timeLeft(nextUp.remainingSeconds),
-                            ),
-                            color = HeroMuted,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    } else {
-                        Text(
-                            stringResource(if (active == 0) R.string.no_trackers else R.string.dashboard_heading),
-                            style = MaterialTheme.typography.headlineMedium,
-                            modifier = Modifier.semantics { heading() },
-                        )
-                        Text(
-                            stringResource(if (active == 0) R.string.dashboard_first_steps else R.string.all_milestones_done),
-                            color = HeroMuted,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
+private fun DashboardSummary(board: Board, compact: Boolean, stacked: Boolean, onOpen: (UUID) -> Unit) {
+    val companion = LocalCompanion.current
+    val nextUp = board.nextUp
+    val cue = board.cue
+    val run = rememberCelebration(cue)
+    val ringSize = if (stacked) 80.dp else 104.dp
+    val fraction = nextUp?.fraction?.stepped()
+    val reached = board.reached.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.reached_milestone_count, it, it) }
+    val glyph: (@Composable () -> Unit)? = when {
+        nextUp != null -> {
+            { TrackerGlyph(nextUp.record.tracker.icon, nextUp.record.tracker.category, tint = HeroMint) }
+        }
+        !companion.enabled -> {
+            { Image(painterResource(R.drawable.reset_icon), null) }
+        }
+        else -> null
+    }
+    val ring: @Composable () -> Unit = {
+        RiloRing(fraction, cue.mood, size = ringSize, celebrateKey = run?.key, quiet = run?.quiet == true, glyph = glyph)
+    }
+    ResetHero(
+        onClick = nextUp?.let { { onOpen(it.record.tracker.id) } },
+        scene = HeroScene(
+            light = fraction?.let { 0.12f + 0.88f * it } ?: 1f,
+            seed = board.seed,
+            glowFromEnd = HeroPadding + ringSize / 2,
+        ),
+        burstKey = run?.takeUnless { it.quiet }?.key,
+    ) {
+        Column(Modifier.padding(HeroPadding), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            if (stacked) {
+                // Large text gets the full width; the ring moves below it.
+                HeroText(nextUp, lines = 3)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Box(Modifier.weight(1f)) { if (reached != null) HeroPill(reached) }
+                    ring()
                 }
-                HeroRing(if (active == 0) 0f else nextUp?.fraction ?: 1f) {
-                    if (nextUp != null) {
-                        val tracker = nextUp.record.tracker
-                        TrackerGlyph(tracker.icon, tracker.category, Modifier.size(34.dp), tint = HeroMint)
-                    } else {
-                        Image(painterResource(R.drawable.reset_icon), null, Modifier.size(38.dp))
-                    }
-                }
-            }
-            if (active == 0) {
-                Button(
-                    onClick = onAdd,
-                    shape = MaterialTheme.shapes.medium,
-                    colors = ButtonDefaults.buttonColors(containerColor = HeroMint, contentColor = HeroSurface),
-                ) { Text(stringResource(R.string.add_tracker)) }
             } else {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    HeroPill(pluralStringResource(R.plurals.active_tracker_count, active, active))
-                    HeroPill(pluralStringResource(R.plurals.reached_milestone_count, reached, reached))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        HeroText(nextUp, lines = 2)
+                        if (reached != null) HeroPill(reached)
+                    }
+                    ring()
                 }
             }
+            val line = if (compact || !companion.enabled) null else companionText(cue)
+            if (line != null) key(cue.kind, cue.trackerId) {
+                // A line about another tracker than the one in the headline shows whose it is and leads there.
+                val other = cue.trackerId?.takeIf { it != nextUp?.record?.tracker?.id }?.let(board.byId::get)?.tracker
+                if (other == null) RiloBubble(line)
+                else RiloBubble(
+                    line,
+                    Modifier.heightIn(min = 48.dp),
+                    onClick = { onOpen(other.id) },
+                    leading = { TrackerGlyph(other.icon, other.category, Modifier.size(14.dp), HeroMint) },
+                )
+            }
+        }
+    }
+}
+
+/** The countdown to the milestone that is due first leads; without one the hero rests. */
+@Composable
+private fun HeroText(nextUp: NextUp?, lines: Int) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (nextUp != null) {
+            val remaining = nextUp.remainingSeconds.coerceAtLeast(0)
+            val spoken = stringResource(R.string.time_left, elapsedLabel(remaining, showSeconds = remaining < 60))
+            Text(
+                stringResource(R.string.next_up).uppercase(appLocale()),
+                color = HeroMint,
+                style = MaterialTheme.typography.labelMedium,
+                letterSpacing = 1.2.sp,
+            )
+            Text(
+                timeLeft(remaining),
+                style = MaterialTheme.typography.headlineLarge.copy(fontFeatureSettings = "tnum"),
+                modifier = Modifier.semantics {
+                    heading()
+                    contentDescription = spoken
+                },
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                stringResource(R.string.recovery_stage_label, milestoneLabel(nextUp.milestone), nextUp.record.tracker.name),
+                color = HeroMuted,
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = lines,
+                overflow = TextOverflow.Ellipsis,
+            )
+        } else {
+            Text(
+                stringResource(R.string.dashboard_heading),
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(stringResource(R.string.all_milestones_done), color = HeroMuted, style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
@@ -330,24 +502,106 @@ private fun HeroPill(label: String) {
     )
 }
 
-/** Progress toward the milestone that is due first, with that tracker's icon in the middle. */
+/** Before the first tracker: Rilo says hello and the question leads into the category tiles below. */
 @Composable
-private fun HeroRing(fraction: Float, content: @Composable () -> Unit) {
-    val sweep by animateFloatAsState(fraction.coerceIn(0f, 1f), tween(700), label = "hero ring")
-    Box(contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(92.dp)) {
-            val stroke = 8.dp.toPx()
-            val diameter = size.minDimension - stroke
-            val offset = Offset(stroke / 2, stroke / 2)
-            drawArc(HeroMint.copy(alpha = 0.16f), 0f, 360f, false, offset, Size(diameter, diameter), style = Stroke(stroke))
-            if (sweep > 0f) {
-                drawArc(
-                    HeroMint, -90f, sweep * 360f, false, offset, Size(diameter, diameter),
-                    style = Stroke(stroke, cap = StrokeCap.Round),
-                )
+private fun FirstRunHero(cue: CompanionCue, stacked: Boolean) {
+    val enabled = LocalCompanion.current.enabled
+    val hello = companionText(cue)
+    val title: @Composable () -> Unit = {
+        Text(
+            stringResource(R.string.first_run_title),
+            style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.semantics { heading() },
+        )
+    }
+    ResetHero(scene = HeroScene(light = 0.12f, seed = 0, horizon = 0.72f)) {
+        Column(Modifier.padding(HeroPadding), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            when {
+                !enabled -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        title()
+                        Text(stringResource(R.string.dashboard_first_steps), color = HeroMuted, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    RiloRing(0f, RiloMood.CALM, size = if (stacked) 80.dp else 104.dp) {
+                        Image(painterResource(R.drawable.reset_icon), null)
+                    }
+                }
+                stacked -> {
+                    Rilo(RiloMood.CALM, Modifier.align(Alignment.End).size(80.dp), greet = true, interactive = true)
+                    if (hello != null) RiloBubble(hello)
+                    title()
+                }
+                else -> {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Rilo(RiloMood.CALM, Modifier.size(96.dp), greet = true, interactive = true)
+                        if (hello != null) RiloBubble(hello, Modifier.weight(1f, fill = false), tail = BubbleTail.Start)
+                    }
+                    title()
+                }
             }
         }
-        content()
+    }
+}
+
+@Composable
+private fun CategoryGrid(columns: Int, onAddCategory: (Category) -> Unit) {
+    Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Category.entries.chunked(columns).forEach { row ->
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { category ->
+                    CategoryTile(category, { onAddCategory(category) }, Modifier.weight(1f).fillMaxHeight())
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CategoryTile(category: Category, onClick: () -> Unit, modifier: Modifier) {
+    val accent = trackerAccent(trackerPalette[category.ordinal])
+    Surface(
+        onClick = onClick,
+        modifier = modifier,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Row(
+            Modifier.heightIn(min = 60.dp).padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Box(
+                Modifier.size(36.dp).background(accent.copy(alpha = 0.12f), MaterialTheme.shapes.small),
+                contentAlignment = Alignment.Center,
+            ) {
+                Glyph(categoryIcon(category), Modifier.size(20.dp), accent)
+            }
+            Text(
+                categoryLabel(category),
+                style = MaterialTheme.typography.titleSmall.copy(hyphens = Hyphens.Auto),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PrivateNote() {
+    Row(
+        Modifier.fillMaxWidth().padding(top = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
+        Text(
+            stringResource(R.string.first_run_private),
+            modifier = Modifier.weight(1f, fill = false),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -356,6 +610,7 @@ private fun TrackerCard(
     record: TrackerRecord,
     progress: TrackerProgress,
     settings: DisplaySettings,
+    pending: Boolean,
     onOpen: () -> Unit,
     modifier: Modifier,
     dragHandle: Modifier?,
@@ -365,7 +620,6 @@ private fun TrackerCard(
     val accent = trackerAccent(tracker.color)
     val locale = appLocale()
     val shape = if (settings.compact) MaterialTheme.shapes.medium else MaterialTheme.shapes.large
-    val percentage = NumberFormat.getPercentInstance(locale)
     val gap = if (settings.compact) 7.dp else 13.dp
     Surface(
         onClick = onOpen,
@@ -386,7 +640,17 @@ private fun TrackerCard(
                     TrackerGlyph(tracker.icon, tracker.category, tint = accent)
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    Text(tracker.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text(
+                            tracker.name,
+                            modifier = Modifier.weight(1f, fill = false),
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        // A milestone is waiting to be celebrated inside.
+                        if (pending) Box(Modifier.size(8.dp).background(accent, CircleShape))
+                    }
                     if (tracker.name != category) {
                         Text(category, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -397,28 +661,14 @@ private fun TrackerCard(
                     }
                 }
             }
-            if (settings.compact) {
-                Text(
-                    compactElapsed(progress.elapsedSeconds, settings.seconds),
-                    style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
-                )
-            } else {
-                val spokenTime = elapsedLabel(progress.elapsedSeconds, settings.seconds)
-                Text(
-                    compactElapsed(progress.elapsedSeconds, settings.seconds),
-                    style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = "tnum"),
-                    modifier = Modifier.semantics { contentDescription = spokenTime },
-                )
-            }
-            val fraction by animateFloatAsState(progress.milestoneFraction, tween(600), label = "milestone")
-            LinearProgressIndicator(
-                progress = { fraction },
-                modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(10.dp)),
-                color = accent,
-                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                gapSize = 0.dp,
-                drawStopIndicator = {},
+            val spokenTime = elapsedLabel(progress.elapsedSeconds, settings.seconds)
+            Text(
+                compactElapsed(progress.elapsedSeconds, settings.seconds),
+                style = (if (settings.compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium)
+                    .copy(fontFeatureSettings = "tnum"),
+                modifier = Modifier.semantics { contentDescription = spokenTime },
             )
+            ResetProgressBar(progress.milestoneFraction.stepped(), accent, MaterialTheme.colorScheme.surfaceContainerHighest)
             FlowRow(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -432,10 +682,13 @@ private fun TrackerCard(
                     style = MaterialTheme.typography.labelMedium,
                 )
                 progress.targetFraction?.let {
+                    val percentage = remember(locale) { NumberFormat.getPercentInstance(locale) }
                     Text(stringResource(R.string.goal_progress, percentage.format(it)), style = MaterialTheme.typography.labelMedium)
                 }
             }
-            val stage = recoveryProgress(tracker.category, progress.elapsedSeconds).latest
+            val stage = remember(tracker.category, progress.elapsedSeconds) {
+                recoveryProgress(tracker.category, progress.elapsedSeconds).latest
+            }
             val estimates = settings.estimates &&
                 (progress.savedMoney != null || progress.savedTime != null || progress.avoidedConsumption != null)
             if (stage != null || estimates) {
@@ -444,15 +697,17 @@ private fun TrackerCard(
                     val money = progress.savedMoney
                     val currencyCode = tracker.currency
                     if (estimates && money != null && currencyCode != null) {
-                        val currency = NumberFormat.getCurrencyInstance(locale).apply { currency = Currency.getInstance(currencyCode) }
+                        val currency = remember(locale, currencyCode) {
+                            NumberFormat.getCurrencyInstance(locale).apply { currency = Currency.getInstance(currencyCode) }
+                        }
                         EstimateChip(stringResource(R.string.money_saved_short, currency.format(money)))
                     }
                     if (estimates) progress.savedTime?.let {
                         EstimateChip(stringResource(R.string.time_saved_short, compactTrackerDuration(it.seconds)))
                     }
                     if (estimates) progress.avoidedConsumption?.let { consumption ->
-                        val value = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 }.format(consumption)
-                        EstimateChip(stringResource(R.string.consumption_avoided_short, value, tracker.consumptionUnit.orEmpty()))
+                        val number = remember(locale) { NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 } }
+                        EstimateChip(stringResource(R.string.consumption_avoided_short, number.format(consumption), tracker.consumptionUnit.orEmpty()))
                     }
                 }
             }
@@ -484,3 +739,5 @@ private fun EstimateChip(label: String) {
         color = MaterialTheme.colorScheme.onSecondaryContainer,
     )
 }
+
+private val HeroPadding: Dp = 22.dp

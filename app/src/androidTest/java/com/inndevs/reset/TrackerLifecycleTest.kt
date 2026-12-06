@@ -69,8 +69,8 @@ class TrackerLifecycleTest {
         val trackerRow = hasText(name) and hasText(label(R.string.tracker_cat_nicotine)) and hasClickAction()
 
         ActivityScenario.launch(MainActivity::class.java).use {
-            waitForText(label(R.string.add_tracker))
-            compose.onNodeWithText(label(R.string.add_tracker)).performClick()
+            waitForText(label(R.string.tracker_cat_nicotine))
+            compose.onNodeWithText(label(R.string.tracker_cat_nicotine)).performClick()
             compose.onNodeWithText(label(R.string.tracker_editor_name)).performTextReplacement(name)
             // Text replacement can show the keyboard and move the submit buttons during inset animation.
             compose.onNodeWithText(label(R.string.tracker_editor_create))
@@ -149,7 +149,7 @@ class TrackerLifecycleTest {
             compose.onNodeWithText(label(R.string.tracker_delete)).performClick()
             compose.onNode(hasText(label(R.string.delete)) and hasAnyAncestor(isDialog())).performClick()
 
-            waitForText(label(R.string.add_tracker))
+            waitForText(label(R.string.first_run_title))
             assertTrue(runBlocking { repository.snapshot().isEmpty() })
 
             compose.onNodeWithText(label(R.string.tab_settings)).performClick()
