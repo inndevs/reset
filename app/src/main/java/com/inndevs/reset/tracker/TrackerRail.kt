@@ -1,12 +1,16 @@
 package com.inndevs.reset.tracker
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.offset
@@ -14,34 +18,34 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -54,13 +58,23 @@ import com.inndevs.reset.domain.RecoveryArea
 import com.inndevs.reset.domain.RecoveryStage
 import com.inndevs.reset.domain.TrackerProgress
 import com.inndevs.reset.domain.recoveryProgress
+import com.inndevs.reset.ui.LocalReduceMotion
+import com.inndevs.reset.ui.ResetProgressBar
+import com.inndevs.reset.ui.idleMotionAllowed
+import com.inndevs.reset.ui.isFreshCelebration
 import com.inndevs.reset.ui.localDate
+import com.inndevs.reset.ui.rememberIdleClock
 import java.time.Instant
+import kotlin.math.PI
+import kotlin.math.sin
 
 internal enum class RailState { REACHED, NEXT, UPCOMING }
 
 private val railMarker = 32.dp
 private const val COLLAPSED_ROWS = 3
+private const val PULSE_SECONDS = 2.4f
+private const val PULSE_CYCLE_SECONDS = 3.6f
+private const val BLOOM_MILLIS = 900
 
 /** A card that holds one vertical timeline. */
 @Composable
@@ -98,16 +112,30 @@ internal fun RailCard(
     }
 }
 
-/** One step on a timeline: a marker, the line to the next step, and the step's content. */
+/**
+ * One step on a timeline: a marker, the line to the next step, and the step's content.
+ * [pulse] lets the marker of the next step breathe. A new non-null [bloomKey] blooms the
+ * marker once, for the step that was just reached.
+ */
 @Composable
 internal fun RailRow(
     state: RailState,
     accent: Color,
     last: Boolean,
     symbol: String? = null,
+    pulse: Boolean = false,
+    bloomKey: Any? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val reduce = LocalReduceMotion.current
+    val bloom = remember { Animatable(1f) }
+    LaunchedEffect(bloomKey, reduce) {
+        bloom.snapTo(1f)
+        if (bloomKey == null || reduce || !bloomKey.isFreshCelebration()) return@LaunchedEffect
+        bloom.snapTo(0f)
+        bloom.animateTo(1f, tween(BLOOM_MILLIS, easing = LinearEasing))
+    }
     val line = if (state == RailState.REACHED) accent.copy(alpha = 0.4f) else scheme.outlineVariant
     Row(
         Modifier.fillMaxWidth().drawBehind {
@@ -119,18 +147,33 @@ internal fun RailRow(
         },
     ) {
         // Colour marks what is reached or due next. Later steps stay quiet until their turn.
-        val marker = Modifier.size(railMarker)
+        val marker = if (bloomKey == null) Modifier.size(railMarker) else Modifier.size(railMarker)
+            .drawBehind {
+                val t = bloom.value
+                if (t < 1f) {
+                    val out = 1f - (1f - t) * (1f - t)
+                    drawCircle(accent, size.minDimension / 2 + 12.dp.toPx() * out, alpha = 0.4f * (1f - t), style = Stroke(2.dp.toPx()))
+                }
+            }
+            .graphicsLayer {
+                val scale = 1f + 0.25f * sin(PI.toFloat() * (bloom.value / 0.6f).coerceAtMost(1f))
+                scaleX = scale
+                scaleY = scale
+            }
         when (state) {
             RailState.REACHED -> Box(marker.background(accent.copy(alpha = 0.15f), CircleShape), Alignment.Center) {
                 if (symbol != null) Glyph(symbol, Modifier.size(19.dp), accent)
                 else Icon(Icons.Default.Check, null, Modifier.size(17.dp), tint = accent)
             }
-            RailState.NEXT -> Box(
-                marker.background(accent.copy(alpha = 0.07f), CircleShape).border(1.5.dp, accent, CircleShape),
-                Alignment.Center,
-            ) {
-                if (symbol != null) Glyph(symbol, Modifier.size(19.dp), accent)
-                else Box(Modifier.size(9.dp).background(accent, CircleShape))
+            RailState.NEXT -> Box(marker) {
+                if (pulse) RailPulse(accent)
+                Box(
+                    Modifier.matchParentSize().background(accent.copy(alpha = 0.07f), CircleShape).border(1.5.dp, accent, CircleShape),
+                    Alignment.Center,
+                ) {
+                    if (symbol != null) Glyph(symbol, Modifier.size(19.dp), accent)
+                    else Box(Modifier.size(9.dp).background(accent, CircleShape))
+                }
             }
             RailState.UPCOMING -> Box(marker.background(scheme.surfaceContainerHigh, CircleShape), Alignment.Center) {
                 if (symbol != null) Glyph(symbol, Modifier.size(19.dp), scheme.outline)
@@ -140,6 +183,26 @@ internal fun RailRow(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f).padding(top = 6.dp, bottom = if (last) 0.dp else 18.dp), content = content)
     }
+}
+
+/**
+ * A ring that grows out of the marker from 32 to 44 dp while it fades, then rests. It has
+ * its own layer and reads its clock in the draw phase, so a tick repaints nothing else.
+ */
+@Composable
+private fun BoxScope.RailPulse(accent: Color) {
+    val running = idleMotionAllowed()
+    val clock = rememberIdleClock(running)
+    if (!running) return
+    Spacer(
+        Modifier.matchParentSize().graphicsLayer().drawBehind {
+            val t = clock.longValue / 1e9f % PULSE_CYCLE_SECONDS / PULSE_SECONDS
+            if (t < 1f) {
+                val out = 1f - (1f - t) * (1f - t)
+                drawCircle(accent, size.minDimension / 2 + 6.dp.toPx() * out, alpha = 0.35f * (1f - t), style = Stroke(1.5.dp.toPx()))
+            }
+        },
+    )
 }
 
 @Composable
@@ -162,22 +225,22 @@ private fun <T> List<T>.aroundNext(reached: Int): List<T> {
 
 @Composable
 private fun RailProgress(fraction: Float, accent: Color) {
-    LinearProgressIndicator(
-        progress = { fraction.coerceIn(0f, 1f) },
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(5.dp).clip(RoundedCornerShape(5.dp)),
-        color = accent,
-        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        gapSize = 0.dp,
-        drawStopIndicator = {},
-    )
+    ResetProgressBar(fraction, accent, MaterialTheme.colorScheme.surfaceContainerHighest, Modifier.padding(top = 8.dp), height = 5.dp)
 }
 
+/**
+ * [celebrate] is the milestone whose celebration plays now: its row blooms once per
+ * [celebrateKey]. [pulse] lets the marker of the next milestone breathe.
+ */
 @Composable
 internal fun MilestoneCard(
     milestones: List<Milestone>,
     progress: TrackerProgress,
     startedAt: Instant?,
     accent: Color,
+    celebrate: Milestone? = null,
+    celebrateKey: Any? = celebrate,
+    pulse: Boolean = true,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val reached = milestones.count { it.durationSeconds <= progress.elapsedSeconds }
@@ -200,26 +263,33 @@ internal fun MilestoneCard(
                 else -> RailState.UPCOMING
             }
             val date = startedAt?.let { runCatching { it.plusSeconds(milestone.durationSeconds) }.getOrNull() }
-            RailRow(state, accent, last = index == visible.lastIndex) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        milestoneLabel(milestone),
-                        Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = if (state == RailState.UPCOMING) MaterialTheme.colorScheme.onSurfaceVariant
-                        else MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        when {
-                            state == RailState.NEXT -> timeLeft(progress.remainingSeconds(milestone.durationSeconds))
-                            date != null -> localDate(date)
-                            else -> stringResource(R.string.tracker_milestone_upcoming)
-                        },
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (state == RailState.NEXT) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            // Keyed, so showing all rows never hands a playing bloom to another milestone.
+            key(milestone.id) {
+                RailRow(
+                    state, accent, last = index == visible.lastIndex,
+                    pulse = pulse && state == RailState.NEXT,
+                    bloomKey = celebrateKey.takeIf { state == RailState.REACHED && milestone.id == celebrate?.id },
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            milestoneLabel(milestone),
+                            Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = if (state == RailState.UPCOMING) MaterialTheme.colorScheme.onSurfaceVariant
+                            else MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            when {
+                                state == RailState.NEXT -> timeLeft(progress.remainingSeconds(milestone.durationSeconds))
+                                date != null -> localDate(date)
+                                else -> stringResource(R.string.tracker_milestone_upcoming)
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (state == RailState.NEXT) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (state == RailState.NEXT) RailProgress(progress.milestoneFraction, accent)
                 }
-                if (state == RailState.NEXT) RailProgress(progress.milestoneFraction, accent)
             }
         }
         if (milestones.size > COLLAPSED_ROWS) RailToggle(expanded) { expanded = !expanded }
