@@ -14,8 +14,8 @@ android {
         applicationId = "com.schneidermayer.reset"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.4.0"
+        versionCode = 8
+        versionName = "0.4.1"
     }
 
     bundle {
@@ -32,6 +32,14 @@ android {
             keyPassword = releasePassword
         }
         buildTypes.getByName("release").signingConfig = signingConfigs.getByName("distribution")
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
     }
 
     buildFeatures { compose = true }
