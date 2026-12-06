@@ -53,11 +53,15 @@ import com.inndevs.reset.DisplaySettings
 import com.inndevs.reset.R
 import com.inndevs.reset.ThemeMode
 import com.inndevs.reset.domain.RecoverySource
+import com.inndevs.reset.domain.RiloMood
 import com.inndevs.reset.domain.TrackerRecord
 import com.inndevs.reset.tracker.TrackerGlyph
 import com.inndevs.reset.tracker.TrackerScreenBar
 import com.inndevs.reset.tracker.categoryLabel
 import com.inndevs.reset.tracker.trackerAccent
+import com.inndevs.reset.ui.LocalCompanion
+import com.inndevs.reset.ui.Rilo
+import com.inndevs.reset.ui.RiloPalette
 import java.util.UUID
 
 @Composable
@@ -75,6 +79,8 @@ fun SettingsScreen(
     onImport: (Uri) -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    companion: Boolean = true,
+    onCompanion: (Boolean) -> Unit = {},
 ) {
     var pendingImport by rememberSaveable { mutableStateOf<Uri?>(null) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -114,6 +120,12 @@ fun SettingsScreen(
                     SettingToggle(R.string.show_seconds, settings.seconds, onSeconds)
                     SettingsDivider()
                     SettingToggle(R.string.show_estimates, settings.estimates, onEstimates)
+                    SettingsDivider()
+                    SettingToggle(
+                        stringResource(R.string.settings_companion, stringResource(R.string.rilo_name)),
+                        companion,
+                        onCompanion,
+                    )
                 }
             }
             item {
@@ -127,8 +139,6 @@ fun SettingsScreen(
                     }
                     SettingsDivider()
                     SettingsAction(R.string.export_csv, enabled = !busy) { saveCsv.launch("reset-history.csv") }
-                    SettingsDivider()
-                    SettingsAction(R.string.delete_local_data, enabled = !busy, destructive = true) { confirmDelete = true }
                 }
             }
             item {
@@ -174,16 +184,10 @@ fun SettingsScreen(
                     }
                 }
             }
-            item(key = "about") {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                    Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                        SettingsAction(R.string.about, onClick = onAbout)
-                    }
+            item(key = "about") { ActionCard { SettingsAction(R.string.about, onClick = onAbout) } }
+            item(key = "delete") {
+                ActionCard(Modifier.padding(top = 12.dp)) {
+                    SettingsAction(R.string.delete_local_data, enabled = !busy, destructive = true) { confirmDelete = true }
                 }
             }
         }
@@ -231,13 +235,23 @@ internal fun AboutScreen(onBack: () -> Unit) {
             Modifier.widthIn(max = 740.dp).fillMaxWidth(),
             contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 24.dp),
         ) {
-            if (version != null) {
-                item {
-                    Text(
-                        stringResource(R.string.app_version, version),
-                        Modifier.padding(bottom = 16.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            item {
+                // Stays under 120 dp so the first source is on screen without scrolling.
+                Row(
+                    Modifier.padding(bottom = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    if (LocalCompanion.current.enabled) {
+                        Rilo(RiloMood.CALM, Modifier.size(96.dp), RiloPalette.surface(), interactive = true)
+                    }
+                    if (version != null) {
+                        Text(
+                            stringResource(R.string.app_version, version),
+                            Modifier.weight(1f),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
             item {
@@ -301,6 +315,18 @@ private fun SettingsCard(title: Int, icon: ImageVector, description: Int? = null
 }
 
 @Composable
+private fun ActionCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) { content() }
+    }
+}
+
+@Composable
 private fun SettingsAction(label: Int, enabled: Boolean = true, destructive: Boolean = false, onClick: () -> Unit) {
     val color = when {
         !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
@@ -324,14 +350,18 @@ private fun SettingsDivider() {
 }
 
 @Composable
-private fun SettingToggle(label: Int, checked: Boolean, onChecked: (Boolean) -> Unit) {
+private fun SettingToggle(label: Int, checked: Boolean, onChecked: (Boolean) -> Unit) =
+    SettingToggle(stringResource(label), checked, onChecked)
+
+@Composable
+private fun SettingToggle(label: String, checked: Boolean, onChecked: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().toggleable(value = checked, role = Role.Switch, onValueChange = onChecked)
-            .padding(vertical = 6.dp),
+            .heightIn(min = 48.dp).padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(stringResource(label), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         Switch(checked = checked, onCheckedChange = null)
     }
 }
