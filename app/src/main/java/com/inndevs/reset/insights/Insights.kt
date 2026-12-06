@@ -3,10 +3,10 @@ package com.inndevs.reset.insights
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,12 +17,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -33,20 +33,29 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.inndevs.reset.R
 import com.inndevs.reset.domain.RecoveryStage
+import com.inndevs.reset.domain.RiloMood
 import com.inndevs.reset.domain.StatisticsPeriod
 import com.inndevs.reset.domain.TrackerRecord
 import com.inndevs.reset.domain.recoveryStages
+import com.inndevs.reset.domain.ribbon
 import com.inndevs.reset.domain.statistics
 import com.inndevs.reset.tracker.Glyph
 import com.inndevs.reset.tracker.TrackerGlyph
@@ -57,6 +66,10 @@ import com.inndevs.reset.tracker.compactTrackerDuration
 import com.inndevs.reset.tracker.milestoneLabel
 import com.inndevs.reset.tracker.recoveryTitle
 import com.inndevs.reset.tracker.trackerAccent
+import com.inndevs.reset.ui.LocalCompanion
+import com.inndevs.reset.ui.PeriodRibbonBar
+import com.inndevs.reset.ui.Rilo
+import com.inndevs.reset.ui.RiloPalette
 import com.inndevs.reset.ui.appLocale
 import com.inndevs.reset.ui.compactElapsed
 import com.inndevs.reset.ui.elapsedLabel
@@ -68,11 +81,11 @@ import java.util.Currency
 import java.util.UUID
 
 private val periods = listOf(
+    StatisticsPeriod.ALL to R.string.period_all,
     StatisticsPeriod.WEEK to R.string.period_week,
     StatisticsPeriod.MONTH to R.string.period_month,
     StatisticsPeriod.QUARTER to R.string.period_quarter,
     StatisticsPeriod.YEAR to R.string.period_year,
-    StatisticsPeriod.ALL to R.string.period_all,
 )
 
 @Composable
@@ -81,24 +94,34 @@ fun StatisticsScreen(
     now: Instant,
     onOpen: (UUID) -> Unit,
     modifier: Modifier = Modifier,
+    onAdd: (() -> Unit)? = null,
 ) {
     var period by rememberSaveable { mutableStateOf(StatisticsPeriod.ALL) }
+    // Nothing here shows seconds, so the cards follow the minute and any change to the records.
+    val minute = remember(records, now.epochSecond / 60) { now }
+    val open by rememberUpdatedState(onOpen)
+    val add by rememberUpdatedState(onAdd)
+    val canAdd = onAdd != null
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             Modifier.widthIn(max = 740.dp).fillMaxSize(),
             contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            if (records.isEmpty()) item {
+                EmptyInsight(R.string.stats_empty, if (canAdd) ({ add?.invoke() }) else null)
+            } else item {
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()).selectableGroup(),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                ) {
                     periods.forEach { (option, label) ->
                         FilterChip(period == option, { period = option }, { Text(stringResource(label)) })
                     }
                 }
             }
-            if (records.isEmpty()) item { EmptyInsight(R.string.stats_empty) }
             items(records, key = { it.tracker.id }) { record ->
-                StatisticsCard(record, now, period) { onOpen(record.tracker.id) }
+                StatisticsCard(record, minute, period) { open(record.tracker.id) }
             }
         }
     }
@@ -107,8 +130,12 @@ fun StatisticsScreen(
 @Composable
 private fun StatisticsCard(record: TrackerRecord, now: Instant, period: StatisticsPeriod, onOpen: () -> Unit) {
     val tracker = record.tracker
-    val stats = record.statistics(now, period)
+    val stats = remember(record, now, period) { record.statistics(now, period) }
+    val ribbon = remember(record, now, period) { record.ribbon(now, period) }
     val locale = appLocale()
+    val integer = remember(locale) { NumberFormat.getIntegerInstance(locale) }
+    val percent = remember(locale) { NumberFormat.getPercentInstance(locale) }
+    val decimal = remember(locale) { NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 } }
     val accent = trackerAccent(tracker.color)
     Surface(
         onClick = onOpen,
@@ -133,7 +160,7 @@ private fun StatisticsCard(record: TrackerRecord, now: Instant, period: Statisti
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
-                    stringResource(R.string.stats_current),
+                    stringResource(R.string.tracker_current_period),
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                     style = MaterialTheme.typography.labelMedium,
                 )
@@ -143,30 +170,30 @@ private fun StatisticsCard(record: TrackerRecord, now: Instant, period: Statisti
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
-            StatRow(R.string.stats_longest, compactElapsed(stats.longestSeconds))
-            StatRow(R.string.stats_total, compactElapsed(stats.totalSeconds))
-            StatRow(R.string.stats_resets, NumberFormat.getIntegerInstance(locale).format(stats.resetCount))
+            StatRow(R.string.tracker_longest, compactElapsed(stats.longestSeconds), elapsedLabel(stats.longestSeconds))
+            StatRow(R.string.tracker_total, compactElapsed(stats.totalSeconds), elapsedLabel(stats.totalSeconds))
+            StatRow(R.string.stats_resets, integer.format(stats.resetCount))
             stats.abstinenceFraction?.let { fraction ->
-                StatRow(R.string.stats_fraction, NumberFormat.getPercentInstance(locale).format(fraction))
-                LinearProgressIndicator(
-                    progress = { fraction.toFloat() },
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)),
+                StatRow(R.string.stats_fraction, percent.format(fraction))
+                if (ribbon != null) PeriodRibbonBar(
+                    ribbon,
                     color = accent,
-                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    gapSize = 0.dp,
-                    drawStopIndicator = {},
+                    track = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    notch = MaterialTheme.colorScheme.surfaceContainerLow,
                 )
             }
             val currencyCode = tracker.currency
             if (currencyCode != null) stats.savedMoney?.let { saved ->
-                val formatter = NumberFormat.getCurrencyInstance(locale).apply { currency = Currency.getInstance(currencyCode) }
+                val formatter = remember(locale, currencyCode) {
+                    NumberFormat.getCurrencyInstance(locale).apply { currency = Currency.getInstance(currencyCode) }
+                }
                 StatRow(R.string.stats_money, formatter.format(saved))
             }
             stats.savedTime?.let {
-                StatRow(R.string.tracker_saved_time, compactTrackerDuration(it.seconds))
+                StatRow(R.string.tracker_saved_time, compactTrackerDuration(it.seconds), elapsedLabel(it.seconds))
             }
             stats.avoidedConsumption?.let { amount ->
-                val formatted = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 }.format(amount)
+                val formatted = decimal.format(amount)
                 StatRow(R.string.stats_consumption, "$formatted ${tracker.consumptionUnit.orEmpty()}".trim())
             }
         }
@@ -174,10 +201,14 @@ private fun StatisticsCard(record: TrackerRecord, now: Instant, period: Statisti
 }
 
 @Composable
-private fun StatRow(label: Int, value: String) {
+private fun StatRow(label: Int, value: String, spoken: String? = null) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(label), modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        Text(value, style = MaterialTheme.typography.labelLarge)
+        Text(
+            value,
+            modifier = if (spoken != null) Modifier.semantics { contentDescription = spoken } else Modifier,
+            style = MaterialTheme.typography.labelLarge,
+        )
     }
 }
 
@@ -242,6 +273,7 @@ fun TimelineScreen(
     val relevant = remember(records, selected) {
         if (selected.isEmpty()) records else records.filter { it.tracker.id.toString() == selected }
     }
+    val open by rememberUpdatedState(onOpen)
     val zone = ZoneId.systemDefault()
     // Events appear when a milestone is reached; a minute of delay keeps the list from rebuilding every second.
     val days = remember(relevant, now.epochSecond / 60, zone) {
@@ -261,7 +293,12 @@ fun TimelineScreen(
                         FilterChip(selected == id, { selected = id }, { Text(record.tracker.name) })
                     }
                 }
-                TextButton(onClick = { showJournal = true }) { Text(stringResource(R.string.add_journal)) }
+            }
+            if (records.isNotEmpty()) item {
+                FilledTonalButton(onClick = { showJournal = true }, modifier = Modifier.fillMaxWidth()) {
+                    Glyph("journal", Modifier.size(18.dp))
+                    Text(stringResource(R.string.add_journal), Modifier.padding(start = 8.dp), textAlign = TextAlign.Center)
+                }
             }
             if (days.isEmpty()) item { EmptyInsight(R.string.timeline_empty) }
             items(days, key = { it.first.toEpochDay() }) { (_, events) ->
@@ -278,15 +315,15 @@ fun TimelineScreen(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     ) {
-                        Column {
-                            events.forEachIndexed { index, event ->
-                                if (index > 0) {
-                                    HorizontalDivider(
-                                        Modifier.padding(start = 66.dp),
-                                        color = MaterialTheme.colorScheme.outlineVariant,
-                                    )
-                                }
-                                TimelineRow(event, onOpen = { onOpen(event.record.tracker.id) }) { pendingDelete = it.toString() }
+                        val spine = MaterialTheme.colorScheme.outlineVariant
+                        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+                        // One line through the centres of the icons (14 dp padding + half of 40 dp) instead of dividers.
+                        Column(Modifier.drawBehind {
+                            val x = if (rtl) size.width - 34.dp.toPx() else 34.dp.toPx()
+                            drawLine(spine, Offset(x, 0f), Offset(x, size.height), 2.dp.toPx())
+                        }) {
+                            events.forEach { event ->
+                                TimelineRow(event, onOpen = { open(event.record.tracker.id) }) { pendingDelete = it.toString() }
                             }
                         }
                     }
@@ -318,7 +355,16 @@ fun TimelineScreen(
 @Composable
 private fun TimelineRow(event: TimelineEvent, onOpen: () -> Unit, onDelete: (UUID) -> Unit) {
     val stage = event.stage
-    val accent = if (stage != null) areaColor(stage.area) else trackerAccent(event.record.tracker.color)
+    // A start and a restart look alike: both are a beginning, in the brand colour.
+    val beginning = event.type == EventType.START || event.type == EventType.RESTART
+    val accent = when {
+        beginning -> MaterialTheme.colorScheme.primary
+        stage != null -> areaColor(stage.area)
+        else -> trackerAccent(event.record.tracker.color)
+    }
+    // Opaque, so the spine does not show through.
+    val disc = if (beginning) MaterialTheme.colorScheme.primaryContainer
+    else accent.copy(alpha = 0.13f).compositeOver(MaterialTheme.colorScheme.surfaceContainerLow)
     val title = when (event.type) {
         EventType.START -> stringResource(R.string.event_start)
         EventType.RESTART -> stringResource(R.string.event_restart)
@@ -341,7 +387,7 @@ private fun TimelineRow(event: TimelineEvent, onOpen: () -> Unit, onDelete: (UUI
             EventType.RECOVERY -> areaSymbol(requireNotNull(stage).area)
         }
         Box(
-            Modifier.size(40.dp).background(accent.copy(alpha = 0.13f), CircleShape),
+            Modifier.size(40.dp).background(disc, CircleShape),
             contentAlignment = Alignment.Center,
         ) { Glyph(symbol, Modifier.size(22.dp), accent) }
         // The icon carries the colour, so the line under the title can stay quiet.
@@ -399,12 +445,20 @@ private fun JournalDialog(
 }
 
 @Composable
-private fun EmptyInsight(label: Int) {
+private fun EmptyInsight(label: Int, onAdd: (() -> Unit)? = null) {
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Text(stringResource(label), Modifier.fillMaxWidth().padding(21.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(
+            Modifier.fillMaxWidth().padding(21.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if (LocalCompanion.current.enabled) Rilo(RiloMood.CALM, Modifier.size(72.dp), RiloPalette.surface())
+            Text(stringResource(label), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            if (onAdd != null) FilledTonalButton(onClick = onAdd) { Text(stringResource(R.string.add_tracker)) }
+        }
     }
 }
