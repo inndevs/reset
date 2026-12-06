@@ -19,4 +19,7 @@
     <string name="restart_this_period">Deze periode</string>
     <string name="first_run_title">Waarvan wil je een pauze nemen?</string>
     <string name="first_run_private">Alles blijft op dit apparaat. Geen account.</string>
+    <string name="discard_title">Wijzigingen negeren?</string>
+    <string name="discard_confirm">Negeren</string>
+    <string name="discard_keep">Verder bewerken</string>
 </resources>

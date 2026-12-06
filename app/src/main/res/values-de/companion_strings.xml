@@ -19,4 +19,7 @@
     <string name="restart_this_period">Diese Phase</string>
     <string name="first_run_title">Wovon möchtest du eine Pause?</string>
     <string name="first_run_private">Alles bleibt auf diesem Gerät. Kein Konto.</string>
+    <string name="discard_title">Änderungen verwerfen?</string>
+    <string name="discard_confirm">Verwerfen</string>
+    <string name="discard_keep">Weiter bearbeiten</string>
 </resources>

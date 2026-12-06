@@ -22,6 +22,9 @@
 "delete_description" = "此设备上的所有计时器、记录、备注和设置都会被删除。已导出的文件会留在原保存位置。";
 "delete_journal" = "删除日记";
 "delete_local_data" = "删除本地数据";
+"discard_confirm" = "放弃";
+"discard_keep" = "继续编辑";
+"discard_title" = "放弃更改？";
 "display_settings" = "显示";
 "edit_completed" = "已保存计时器。";
 "elapsed_compact" = "%1$lld天 %2$02lld小时 %3$02lld分";

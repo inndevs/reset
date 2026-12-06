@@ -22,6 +22,9 @@
 "delete_description" = "ตัวติดตาม ช่วงเวลา บันทึก และการตั้งค่าทั้งหมดในอุปกรณ์นี้จะถูกลบ ไฟล์ที่ส่งออกจะยังอยู่ในตำแหน่งที่บันทึกไว้";
 "delete_journal" = "ลบรายการบันทึก";
 "delete_local_data" = "ลบข้อมูลในอุปกรณ์";
+"discard_confirm" = "ทิ้ง";
+"discard_keep" = "แก้ไขต่อ";
+"discard_title" = "ทิ้งการเปลี่ยนแปลงไหม";
 "display_settings" = "การแสดงผล";
 "edit_completed" = "บันทึกตัวติดตามแล้ว";
 "elapsed_compact" = "%1$lld ว. %2$02lld ชม. %3$02lld น.";

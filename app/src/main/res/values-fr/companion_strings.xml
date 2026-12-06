@@ -19,4 +19,7 @@
     <string name="restart_this_period">Cette période</string>
     <string name="first_run_title">De quoi aimeriez-vous faire une pause ?</string>
     <string name="first_run_private">Tout reste sur cet appareil. Aucun compte.</string>
+    <string name="discard_title">Abandonner les modifications ?</string>
+    <string name="discard_confirm">Abandonner</string>
+    <string name="discard_keep">Continuer la modification</string>
 </resources>

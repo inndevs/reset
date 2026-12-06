@@ -20,4 +20,7 @@
     <string name="restart_this_period">This period</string>
     <string name="first_run_title">What would you like a break from?</string>
     <string name="first_run_private">Everything stays on this device. No account.</string>
+    <string name="discard_title">Discard changes?</string>
+    <string name="discard_confirm">Discard</string>
+    <string name="discard_keep">Keep editing</string>
 </resources>

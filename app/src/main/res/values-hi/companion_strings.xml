@@ -19,4 +19,7 @@
     <string name="restart_this_period">यह अवधि</string>
     <string name="first_run_title">आप किस चीज़ से विराम लेना चाहेंगे?</string>
     <string name="first_run_private">सब कुछ इसी डिवाइस पर रहता है। कोई खाता नहीं।</string>
+    <string name="discard_title">बदलाव छोड़ दें?</string>
+    <string name="discard_confirm">छोड़ दें</string>
+    <string name="discard_keep">संपादन जारी रखें</string>
 </resources>

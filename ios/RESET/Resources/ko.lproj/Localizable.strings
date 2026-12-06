@@ -22,6 +22,9 @@
 "delete_description" = "이 기기의 모든 트래커, 기간, 메모, 설정이 삭제됩니다. 내보낸 파일은 저장한 위치에 그대로 남아요.";
 "delete_journal" = "일지 삭제";
 "delete_local_data" = "기기 데이터 삭제";
+"discard_confirm" = "삭제";
+"discard_keep" = "계속 수정";
+"discard_title" = "변경사항을 삭제할까요?";
 "display_settings" = "화면 표시";
 "edit_completed" = "트래커를 저장했어요.";
 "elapsed_compact" = "%1$lld일 %2$02lld시간 %3$02lld분";

@@ -22,6 +22,9 @@
 "delete_description" = "Tous les suivis, les périodes, les notes et les paramètres de cet appareil seront supprimés. Les fichiers exportés resteront là où vous les avez enregistrés.";
 "delete_journal" = "Supprimer l’entrée du journal";
 "delete_local_data" = "Supprimer les données locales";
+"discard_confirm" = "Abandonner";
+"discard_keep" = "Continuer la modification";
+"discard_title" = "Abandonner les modifications ?";
 "display_settings" = "Affichage";
 "edit_completed" = "Suivi enregistré.";
 "elapsed_compact" = "%1$lld j %2$02lld h %3$02lld min";

@@ -19,4 +19,7 @@
     <string name="restart_this_period">Этот период</string>
     <string name="first_run_title">От чего вы хотели бы отдохнуть?</string>
     <string name="first_run_private">Всё остаётся на этом устройстве. Без аккаунта.</string>
+    <string name="discard_title">Отменить изменения?</string>
+    <string name="discard_confirm">Не сохранять</string>
+    <string name="discard_keep">Продолжить редактирование</string>
 </resources>

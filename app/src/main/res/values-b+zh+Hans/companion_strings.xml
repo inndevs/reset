@@ -19,4 +19,7 @@
     <string name="restart_this_period">本段记录</string>
     <string name="first_run_title">你想暂时放下什么？</string>
     <string name="first_run_private">所有数据都留在此设备上。无需账号。</string>
+    <string name="discard_title">放弃更改？</string>
+    <string name="discard_confirm">放弃</string>
+    <string name="discard_keep">继续编辑</string>
 </resources>

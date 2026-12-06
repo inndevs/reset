@@ -22,6 +22,9 @@
 "delete_description" = "Todos os acompanhamentos, sessões, notas e configurações deste dispositivo serão excluídos. Os arquivos exportados permanecerão onde foram salvos.";
 "delete_journal" = "Excluir anotação do diário";
 "delete_local_data" = "Excluir dados locais";
+"discard_confirm" = "Descartar";
+"discard_keep" = "Continuar editando";
+"discard_title" = "Descartar alterações?";
 "display_settings" = "Exibição";
 "edit_completed" = "Acompanhamento salvo.";
 "elapsed_compact" = "%1$lld d %2$02lld h %3$02lld min";

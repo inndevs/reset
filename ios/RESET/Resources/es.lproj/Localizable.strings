@@ -22,6 +22,9 @@
 "delete_description" = "Se eliminarán todos los seguimientos, las sesiones, las notas y los ajustes del dispositivo. Los archivos exportados se conservarán donde los guardaste.";
 "delete_journal" = "Eliminar entrada del diario";
 "delete_local_data" = "Eliminar datos locales";
+"discard_confirm" = "Descartar";
+"discard_keep" = "Seguir editando";
+"discard_title" = "¿Descartar los cambios?";
 "display_settings" = "Pantalla";
 "edit_completed" = "Seguimiento guardado.";
 "elapsed_compact" = "%1$lld d %2$02lld h %3$02lld min";

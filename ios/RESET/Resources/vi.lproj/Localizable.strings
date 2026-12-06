@@ -22,6 +22,9 @@
 "delete_description" = "Tất cả bộ theo dõi, các đợt, ghi chú và cài đặt trên thiết bị này sẽ bị xóa. Tệp đã xuất vẫn ở nơi bạn lưu.";
 "delete_journal" = "Xóa mục nhật ký";
 "delete_local_data" = "Xóa dữ liệu trên thiết bị";
+"discard_confirm" = "Hủy thay đổi";
+"discard_keep" = "Tiếp tục chỉnh sửa";
+"discard_title" = "Hủy các thay đổi?";
 "display_settings" = "Hiển thị";
 "edit_completed" = "Đã lưu bộ theo dõi.";
 "elapsed_compact" = "%1$lld ng %2$02lld g %3$02lld ph";

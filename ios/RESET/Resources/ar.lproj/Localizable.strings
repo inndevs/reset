@@ -22,6 +22,9 @@
 "delete_description" = "ستُحذف كل المتتبّعات والفترات والملاحظات والإعدادات على هذا الجهاز. تبقى الملفات المصدّرة في المكان الذي حفظتها فيه.";
 "delete_journal" = "حذف قيد اليوميات";
 "delete_local_data" = "حذف البيانات المحلية";
+"discard_confirm" = "تجاهل";
+"discard_keep" = "متابعة التعديل";
+"discard_title" = "تجاهل التغييرات؟";
 "display_settings" = "العرض";
 "edit_completed" = "تم حفظ المتتبّع.";
 "elapsed_compact" = "%1$lld ي %2$02lld س %3$02lld د";

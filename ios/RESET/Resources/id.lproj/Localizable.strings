@@ -22,6 +22,9 @@
 "delete_description" = "Semua pelacak, sesi, catatan, dan pengaturan di perangkat ini akan dihapus. File yang diekspor tetap berada di lokasi penyimpanannya.";
 "delete_journal" = "Hapus entri jurnal";
 "delete_local_data" = "Hapus data lokal";
+"discard_confirm" = "Buang";
+"discard_keep" = "Lanjutkan mengedit";
+"discard_title" = "Buang perubahan?";
 "display_settings" = "Tampilan";
 "edit_completed" = "Pelacak disimpan.";
 "elapsed_compact" = "%1$lld hri %2$02lld jm %3$02lld mnt";

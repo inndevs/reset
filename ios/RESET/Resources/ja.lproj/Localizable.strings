@@ -22,6 +22,9 @@
 "delete_description" = "この端末のトラッカー、期間、メモ、設定がすべて削除されます。エクスポートしたファイルは保存先に残ります。";
 "delete_journal" = "日記を削除";
 "delete_local_data" = "端末内のデータを削除";
+"discard_confirm" = "破棄";
+"discard_keep" = "編集を続ける";
+"discard_title" = "変更を破棄しますか？";
 "display_settings" = "表示";
 "edit_completed" = "トラッカーを保存しました。";
 "elapsed_compact" = "%1$lld日 %2$02lld時間 %3$02lld分";

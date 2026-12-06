@@ -22,6 +22,9 @@
 "delete_description" = "Wszystkie liczniki, okresy, notatki i ustawienia na tym urządzeniu zostaną usunięte. Wyeksportowane pliki pozostaną w miejscu zapisu.";
 "delete_journal" = "Usuń wpis z dziennika";
 "delete_local_data" = "Usuń dane lokalne";
+"discard_confirm" = "Odrzuć";
+"discard_keep" = "Edytuj dalej";
+"discard_title" = "Odrzucić zmiany?";
 "display_settings" = "Wyświetlanie";
 "edit_completed" = "Zapisano licznik.";
 "elapsed_compact" = "%1$lld d %2$02lld godz. %3$02lld min";

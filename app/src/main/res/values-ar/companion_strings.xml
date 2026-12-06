@@ -19,4 +19,7 @@
     <string name="restart_this_period">هذه الفترة</string>
     <string name="first_run_title">ممَّ تودّ أخذ استراحة؟</string>
     <string name="first_run_private">كل شيء يبقى على هذا الجهاز. بلا حساب.</string>
+    <string name="discard_title">تجاهل التغييرات؟</string>
+    <string name="discard_confirm">تجاهل</string>
+    <string name="discard_keep">متابعة التعديل</string>
 </resources>

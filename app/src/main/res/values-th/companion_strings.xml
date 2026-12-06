@@ -19,4 +19,7 @@
     <string name="restart_this_period">ช่วงนี้</string>
     <string name="first_run_title">คุณอยากพักจากอะไร</string>
     <string name="first_run_private">ทุกอย่างอยู่ในอุปกรณ์นี้ ไม่ต้องมีบัญชี</string>
+    <string name="discard_title">ทิ้งการเปลี่ยนแปลงไหม</string>
+    <string name="discard_confirm">ทิ้ง</string>
+    <string name="discard_keep">แก้ไขต่อ</string>
 </resources>

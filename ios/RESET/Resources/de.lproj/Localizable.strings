@@ -22,6 +22,9 @@
 "delete_description" = "Alle Tracker, Phasen, Notizen und Einstellungen auf diesem Gerät werden gelöscht. Exportierte Dateien bleiben am gewählten Speicherort erhalten.";
 "delete_journal" = "Tagebucheintrag löschen";
 "delete_local_data" = "Lokale Daten löschen";
+"discard_confirm" = "Verwerfen";
+"discard_keep" = "Weiter bearbeiten";
+"discard_title" = "Änderungen verwerfen?";
 "display_settings" = "Anzeige";
 "edit_completed" = "Tracker gespeichert.";
 "elapsed_compact" = "%1$lld T %2$02lld Std %3$02lld Min";

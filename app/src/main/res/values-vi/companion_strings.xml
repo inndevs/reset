@@ -19,4 +19,7 @@
     <string name="restart_this_period">Đợt này</string>
     <string name="first_run_title">Bạn muốn tạm nghỉ điều gì?</string>
     <string name="first_run_private">Mọi thứ ở lại trên thiết bị này. Không cần tài khoản.</string>
+    <string name="discard_title">Hủy các thay đổi?</string>
+    <string name="discard_confirm">Hủy thay đổi</string>
+    <string name="discard_keep">Tiếp tục chỉnh sửa</string>
 </resources>

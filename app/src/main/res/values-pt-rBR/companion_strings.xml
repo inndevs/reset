@@ -19,4 +19,7 @@
     <string name="restart_this_period">Este período</string>
     <string name="first_run_title">Do que você gostaria de dar um tempo?</string>
     <string name="first_run_private">Tudo fica neste dispositivo. Sem conta.</string>
+    <string name="discard_title">Descartar alterações?</string>
+    <string name="discard_confirm">Descartar</string>
+    <string name="discard_keep">Continuar editando</string>
 </resources>

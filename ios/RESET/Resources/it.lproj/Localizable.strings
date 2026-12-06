@@ -22,6 +22,9 @@
 "delete_description" = "Tutti i monitoraggi, i periodi, le note e le impostazioni di questo dispositivo verranno eliminati. I file esportati rimarranno dove li hai salvati.";
 "delete_journal" = "Elimina voce del diario";
 "delete_local_data" = "Elimina dati locali";
+"discard_confirm" = "Annulla modifiche";
+"discard_keep" = "Continua a modificare";
+"discard_title" = "Annullare le modifiche?";
 "display_settings" = "Visualizzazione";
 "edit_completed" = "Monitoraggio salvato.";
 "elapsed_compact" = "%1$lld g %2$02lld h %3$02lld min";

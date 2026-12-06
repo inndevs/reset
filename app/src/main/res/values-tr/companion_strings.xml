@@ -19,4 +19,7 @@
     <string name="restart_this_period">Bu dönem</string>
     <string name="first_run_title">Neye ara vermek istersin?</string>
     <string name="first_run_private">Her şey bu cihazda kalır. Hesap gerekmez.</string>
+    <string name="discard_title">Değişiklikler silinsin mi?</string>
+    <string name="discard_confirm">Sil</string>
+    <string name="discard_keep">Düzenlemeye devam et</string>
 </resources>

@@ -22,6 +22,9 @@
 "delete_description" = "All trackers, sessions, notes and settings on this device will be removed. Exported files stay in the location where you saved them.";
 "delete_journal" = "Delete journal entry";
 "delete_local_data" = "Delete local data";
+"discard_confirm" = "Discard";
+"discard_keep" = "Keep editing";
+"discard_title" = "Discard changes?";
 "display_settings" = "Display";
 "edit_completed" = "Tracker saved.";
 "elapsed_compact" = "%1$lld d %2$02lld h %3$02lld m";

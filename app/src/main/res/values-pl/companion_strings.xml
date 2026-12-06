@@ -19,4 +19,7 @@
     <string name="restart_this_period">Ten okres</string>
     <string name="first_run_title">Od czego chcesz zrobić sobie przerwę?</string>
     <string name="first_run_private">Wszystko zostaje na tym urządzeniu. Bez konta.</string>
+    <string name="discard_title">Odrzucić zmiany?</string>
+    <string name="discard_confirm">Odrzuć</string>
+    <string name="discard_keep">Edytuj dalej</string>
 </resources>

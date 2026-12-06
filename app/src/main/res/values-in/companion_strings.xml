@@ -19,4 +19,7 @@
     <string name="restart_this_period">Periode ini</string>
     <string name="first_run_title">Dari apa Anda ingin beristirahat?</string>
     <string name="first_run_private">Semuanya tetap di perangkat ini. Tanpa akun.</string>
+    <string name="discard_title">Buang perubahan?</string>
+    <string name="discard_confirm">Buang</string>
+    <string name="discard_keep">Lanjutkan mengedit</string>
 </resources>

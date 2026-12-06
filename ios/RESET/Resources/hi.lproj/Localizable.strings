@@ -22,6 +22,9 @@
 "delete_description" = "इस डिवाइस के सभी ट्रैकर, सत्र, नोट और सेटिंग्स मिट जाएँगी। निर्यात की गई फ़ाइलें वहीं रहेंगी जहाँ आपने उन्हें सहेजा था।";
 "delete_journal" = "डायरी प्रविष्टि मिटाएँ";
 "delete_local_data" = "डिवाइस का डेटा मिटाएँ";
+"discard_confirm" = "छोड़ दें";
+"discard_keep" = "संपादन जारी रखें";
+"discard_title" = "बदलाव छोड़ दें?";
 "display_settings" = "डिस्प्ले";
 "edit_completed" = "ट्रैकर सहेज लिया गया।";
 "elapsed_compact" = "%1$lld दिन %2$02lld घं %3$02lld मि";

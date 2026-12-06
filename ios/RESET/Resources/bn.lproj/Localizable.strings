@@ -22,6 +22,9 @@
 "delete_description" = "এই ডিভাইসের সব ট্র্যাকার, সেশন, নোট ও সেটিংস মুছে যাবে। রপ্তানি করা ফাইল যেখানে সেভ করেছিলেন সেখানেই থাকবে।";
 "delete_journal" = "দিনলিপির লেখা মুছুন";
 "delete_local_data" = "স্থানীয় ডেটা মুছুন";
+"discard_confirm" = "বাতিল করুন";
+"discard_keep" = "সম্পাদনা চালিয়ে যান";
+"discard_title" = "পরিবর্তনগুলো বাতিল করবেন?";
 "display_settings" = "প্রদর্শন";
 "edit_completed" = "ট্র্যাকার সেভ হয়েছে।";
 "elapsed_compact" = "%1$lld দি %2$02lld ঘ %3$02lld মি";

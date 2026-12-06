@@ -19,4 +19,7 @@
     <string name="restart_this_period">Цей період</string>
     <string name="first_run_title">Від чого ви хотіли б відпочити?</string>
     <string name="first_run_private">Усе залишається на цьому пристрої. Без облікового запису.</string>
+    <string name="discard_title">Скасувати зміни?</string>
+    <string name="discard_confirm">Не зберігати</string>
+    <string name="discard_keep">Продовжити редагування</string>
 </resources>
