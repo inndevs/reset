@@ -14,7 +14,7 @@ android {
         applicationId = "com.inndevs.reset"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
+        versionCode = 9
         versionName = "0.5.0"
         testInstrumentationRunner = "com.inndevs.reset.ResetTestRunner"
     }
@@ -33,6 +33,14 @@ android {
             keyPassword = releasePassword
         }
         buildTypes.getByName("release").signingConfig = signingConfigs.getByName("distribution")
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
     }
 
     buildFeatures { compose = true }
