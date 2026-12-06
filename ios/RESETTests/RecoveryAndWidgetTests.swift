@@ -76,4 +76,31 @@ struct RecoveryAndWidgetTests {
         #expect(restored.nextMilestone(at: start.addingTimeInterval(3_600))?.title == "Two hours")
         #expect(restored.nextMilestone(at: start.addingTimeInterval(7_200)) == nil)
     }
+
+    @Test func widgetEntriesLandExactlyOnAStartSoonAfterAReloadAndKeepLabelsApart() throws {
+        let now = try BackupDate.parse("2026-03-27T12:00:00Z")
+        func tracker(_ start: Date, _ milestones: [TimeInterval]) -> WidgetTracker {
+            WidgetTracker(id: UUID(), name: "Tracker", category: "NONE", startedAt: start,
+                          milestones: milestones.map { WidgetMilestone(duration: $0, title: "") })
+        }
+
+        // A start two minutes ahead is shown on time, and so is the first milestone after it.
+        let scheduled = tracker(now.addingTimeInterval(120), [60, 120, 7_200])
+        #expect(WidgetTracker.timelineDates(for: [scheduled], at: now) == [0, 120, 180, 480, 7_320].map { now.addingTimeInterval($0) })
+
+        // Thirty days and 23 hours in: the day rolls over in an hour and its first hour ends in two.
+        let running = tracker(now.addingTimeInterval(-(30 * 86_400 + 23 * 3_600)), [])
+        #expect(WidgetTracker.timelineDates(for: [running], at: now) == [0, 3_600, 7_200].map { now.addingTimeInterval($0) })
+
+        // Ten minutes into a day: the end of its first hour is still ahead.
+        let rolled = tracker(now.addingTimeInterval(-(2 * 86_400 + 600)), [])
+        #expect(WidgetTracker.timelineDates(for: [rolled], at: now) == [0, 3_000].map { now.addingTimeInterval($0) })
+
+        // A milestone reached 23 hours ago stops being highlighted in an hour.
+        let reached = tracker(now.addingTimeInterval(-(23 * 3_600 + 60)), [60])
+        #expect(reached.recentMilestone(at: now)?.duration == 60)
+        #expect(reached.recentMilestone(at: now.addingTimeInterval(3_600)) == nil)
+        #expect(tracker(now.addingTimeInterval(-30), [60]).recentMilestone(at: now) == nil)
+        #expect(WidgetTracker.timelineDates(for: [reached], at: now).contains(now.addingTimeInterval(3_600)))
+    }
 }

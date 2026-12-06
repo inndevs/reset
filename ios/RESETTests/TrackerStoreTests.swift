@@ -29,7 +29,11 @@ struct TrackerStoreTests {
         #expect(source.contains("\"PT45M0.5S\""))
         #expect(source.contains("2026-10-25T01:30:00.123Z"))
 
-        let csv = String(decoding: BackupCodec.sessionCSV(records), as: UTF8.self)
+        let csvData = BackupCodec.sessionCSV(records)
+        // A byte order mark, so spreadsheets read the export as UTF-8.
+        #expect(Array(csvData.prefix(3)) == [0xEF, 0xBB, 0xBF])
+        let csv = String(decoding: csvData, as: UTF8.self)
+        #expect(csv.hasPrefix("\u{FEFF}tracker_id,"))
         #expect(csv.contains("\"'=Zucker, \"\"Kaffee\"\"\",\"CUSTOM\""))
         #expect(csv.contains("\"Erste Zeile\nZweite Zeile\""))
         #expect(csv.hasSuffix("\r\n"))
@@ -78,6 +82,48 @@ struct TrackerStoreTests {
         #expect(failedStore.loadError == nil)
         #expect(failedStore.archivedRecords.count == 1)
         #expect(updates == 1)
+    }
+
+    @Test @MainActor func unreadableStorageCanBeReplacedByABackupOrClearedAndIsKeptAside() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let url = directory.appendingPathComponent("trackers.json")
+        let backup = try Data(androidBackup().utf8)
+        let unreadable = Data("{ truncated".utf8)
+        func keptFiles() throws -> [URL] {
+            try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
+                .filter { $0.lastPathComponent.hasPrefix("trackers.unreadable-") }
+        }
+
+        let healthy = TrackerStore(fileURL: url)
+        #expect(throws: TrackerStoreError.invalidInput) { try healthy.recover() }
+        #expect(try keptFiles().isEmpty)
+
+        try unreadable.write(to: url)
+        var updates = 0
+        let restored = TrackerStore(fileURL: url) { _ in updates += 1 }
+        #expect(restored.loadError != nil)
+        #expect(throws: TrackerStoreError.invalidBackup) { try restored.recover(with: unreadable) }
+        #expect(restored.loadError != nil)
+        #expect(try Data(contentsOf: url) == unreadable)
+        #expect(try keptFiles().isEmpty)
+
+        try restored.recover(with: backup, now: Date(timeIntervalSince1970: 1_000))
+        #expect(restored.loadError == nil)
+        #expect(restored.records.count == 1)
+        #expect(updates == 1)
+        #expect(try keptFiles().map { try Data(contentsOf: $0) } == [unreadable])
+        #expect(TrackerStore(fileURL: url).records == restored.records)
+
+        try unreadable.write(to: url)
+        let cleared = TrackerStore(fileURL: url)
+        try cleared.recover(now: Date(timeIntervalSince1970: 2_000))
+        #expect(cleared.loadError == nil)
+        #expect(cleared.records.isEmpty)
+        #expect(try keptFiles().count == 2)
+        try cleared.create(TrackerDraft(name: "Coffee", category: .caffeine, icon: "coffee", color: "#775533", startedAt: .now))
+        #expect(TrackerStore(fileURL: url).records.count == 1)
     }
 
     @Test @MainActor func trackerMutationsPersistAndKeepSessionHistory() throws {

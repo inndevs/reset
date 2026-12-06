@@ -1,15 +1,39 @@
 import SwiftUI
 
+/// An empty screen with Rilo instead of a system placeholder, and a way forward where there is one.
+struct EmptyInsight: View {
+    let text: String
+    var add: (() -> Void)? = nil
+    @AppStorage("reset.companion") private var companion = true
+
+    var body: some View {
+        VStack(spacing: 14) {
+            if companion {
+                RiloView(mood: .calm, palette: .surface).frame(width: 72, height: 72)
+            } else {
+                Image("ResetMark").resizable().scaledToFit().frame(width: 48, height: 48).accessibilityHidden(true)
+            }
+            Text(text).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            if let add {
+                Button(action: add) { Label("add_tracker", systemImage: "plus") }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("statistics.addTracker")
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 48)
+    }
+}
+
 struct StatisticsView: View {
     @EnvironmentObject private var store: TrackerStore
     @State private var period: StatisticsPeriod = .all
+    var addTracker: (() -> Void)? = nil
 
     var body: some View {
         ResetScroll {
             if store.records.isEmpty {
-                ContentUnavailableView {
-                    Label("tab_statistics", systemImage: "chart.bar.xaxis")
-                } description: { Text("stats_empty") }
+                EmptyInsight(text: L10n.text("stats_empty"), add: addTracker)
             } else {
                 Picker("reporting_period", selection: $period) {
                     ForEach(StatisticsPeriod.allCases) { option in
@@ -43,15 +67,18 @@ struct StatisticsView: View {
                     .foregroundStyle(.tertiary)
                     .accessibilityHidden(true)
             }
-            MetricLine(label: L10n.text("stats_current"), value: TrackerFormat.elapsed(stats.currentSeconds))
-            MetricLine(label: L10n.text("stats_longest"), value: TrackerFormat.remaining(stats.longestSeconds))
-            MetricLine(label: L10n.text("stats_total"), value: TrackerFormat.remaining(stats.totalSeconds))
+            MetricLine(label: L10n.text("tracker_current_period"), value: TrackerFormat.elapsed(stats.currentSeconds),
+                       spokenValue: TrackerFormat.spokenElapsed(stats.currentSeconds))
+            MetricLine(label: L10n.text("tracker_longest"), value: TrackerFormat.remaining(stats.longestSeconds),
+                       spokenValue: TrackerFormat.spokenRemaining(stats.longestSeconds))
+            MetricLine(label: L10n.text("tracker_total"), value: TrackerFormat.remaining(stats.totalSeconds),
+                       spokenValue: TrackerFormat.spokenRemaining(stats.totalSeconds))
             MetricLine(label: L10n.text("stats_resets"), value: stats.resetCount.formatted())
             if let fraction = stats.abstinenceFraction {
                 MetricLine(label: L10n.text("stats_fraction"), value: fraction.formatted(.percent.precision(.fractionLength(0))))
-                ProgressView(value: fraction)
-                    .tint(ResetColor.trackerAccent(tracker.color))
-                    .accessibilityLabel(Text("stats_fraction"))
+            }
+            if let ribbon = record.ribbon(now: now, period: period) {
+                PeriodRibbonBar(ribbon: ribbon, color: ResetColor.trackerAccent(tracker.color))
             }
             EstimateMetrics(tracker: tracker, money: stats.savedMoney, savedTime: stats.savedTime, consumption: stats.avoidedConsumption)
         }
@@ -75,20 +102,20 @@ struct TrackerTimelineView: View {
     var body: some View {
         ResetScroll {
             if !store.records.isEmpty {
-                HStack {
-                    Picker("your_trackers", selection: $selected) {
-                        Text("all_trackers").tag(nil as UUID?)
-                        ForEach(store.records) { Text($0.tracker.name).tag($0.id as UUID?) }
-                    }
-                    .pickerStyle(.menu)
-                    Spacer(minLength: 0)
-                    Button {
-                        showsJournal = true
-                    } label: { Label("add_journal", systemImage: "square.and.pencil") }
-                        .labelStyle(.iconOnly)
-                        .buttonStyle(.bordered)
-                        .accessibilityIdentifier("timeline.addJournal")
+                Picker("your_trackers", selection: $selected) {
+                    Text("all_trackers").tag(nil as UUID?)
+                    ForEach(store.records) { Text($0.tracker.name).tag($0.id as UUID?) }
                 }
+                .pickerStyle(.menu)
+                Button {
+                    showsJournal = true
+                } label: {
+                    Label("add_journal", systemImage: "text.book.closed").frame(maxWidth: .infinity, minHeight: 30)
+                }
+                .font(.subheadline.weight(.semibold))
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.roundedRectangle(radius: 14))
+                .accessibilityIdentifier("timeline.addJournal")
             }
             TimelineView(.periodic(from: .now, by: 30)) { context in
                 timeline(at: context.date)
@@ -114,9 +141,7 @@ struct TrackerTimelineView: View {
         let calendar = Calendar.current
         let groups = Dictionary(grouping: events) { calendar.startOfDay(for: $0.date) }
         if groups.isEmpty {
-            ContentUnavailableView {
-                Label("tab_timeline", systemImage: "calendar")
-            } description: { Text("timeline_empty") }
+            EmptyInsight(text: L10n.text("timeline_empty"))
         } else {
             LazyVStack(alignment: .leading, spacing: 15) {
                 ForEach(groups.keys.sorted(by: >), id: \.self) { date in
@@ -129,6 +154,10 @@ struct TrackerTimelineView: View {
                             entryRow(entry)
                         }
                     }
+                    // A continuous spine behind the icon circles ties the day together.
+                    .background(alignment: .leading) {
+                        Rectangle().fill(ResetColor.border).frame(width: 2).padding(.leading, 18).padding(.vertical, 4)
+                    }
                     .resetCard()
                 }
             }
@@ -136,7 +165,8 @@ struct TrackerTimelineView: View {
     }
 
     private func entryRow(_ entry: TimelineEntry) -> some View {
-        let accent = entry.stage?.area.accent ?? ResetColor.trackerAccent(entry.tracker.color)
+        // A restart sits in the same calm family as a start, never in a warning colour.
+        let accent = entry.isSession ? ResetColor.accent : entry.stage?.area.accent ?? ResetColor.trackerAccent(entry.tracker.color)
         return HStack(alignment: .top, spacing: 8) {
             NavigationLink(value: entry.tracker.id) {
                 HStack(alignment: .top, spacing: 10) {
@@ -144,7 +174,9 @@ struct TrackerTimelineView: View {
                         .font(.body.weight(.medium))
                         .foregroundStyle(accent)
                         .frame(width: 38, height: 38)
+                        // Opaque, so the spine does not show through.
                         .background(accent.opacity(0.13), in: Circle())
+                        .background(ResetColor.card, in: Circle())
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(entry.title).font(.subheadline.weight(.semibold))
@@ -160,10 +192,12 @@ struct TrackerTimelineView: View {
                 Button(role: .destructive) {
                     pendingDelete = id
                     showsDelete = true
-                } label: { Label("delete_journal", systemImage: "trash") }
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.borderless)
-                    .padding(6)
+                } label: {
+                    Label("delete_journal", systemImage: "trash").labelStyle(.iconOnly)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
             }
         }
     }
@@ -200,6 +234,13 @@ private struct TimelineEntry: Identifiable {
     var stage: RecoveryStage? {
         if case .recovery(let stage) = kind { return stage }
         return nil
+    }
+
+    var isSession: Bool {
+        switch kind {
+        case .start, .restart: return true
+        default: return false
+        }
     }
 
     var journalID: UUID? {
@@ -253,12 +294,13 @@ private struct TimelineEntry: Identifiable {
     }
 }
 
-private struct JournalEditorView: View {
+struct JournalEditorView: View {
     @EnvironmentObject private var store: TrackerStore
     @Environment(\.dismiss) private var dismiss
     @State private var trackerID: UUID
     @State private var note = ""
     @State private var showsError = false
+    @State private var showsDiscard = false
 
     init(initial: UUID) { _trackerID = State(initialValue: initial) }
 
@@ -275,7 +317,9 @@ private struct JournalEditorView: View {
             .navigationTitle(L10n.text("add_journal"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("cancel") { if trimmed.isEmpty { dismiss() } else { showsDiscard = true } }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("save", action: save)
                         .disabled(trimmed.isEmpty || trimmed.utf16.count > 20_000)
@@ -283,6 +327,7 @@ private struct JournalEditorView: View {
                 }
             }
             .dataErrorAlert($showsError)
+            .discardConfirmation($showsDiscard, isDirty: !trimmed.isEmpty) { dismiss() }
         }
     }
 

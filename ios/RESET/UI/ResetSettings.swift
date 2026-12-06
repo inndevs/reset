@@ -3,10 +3,12 @@ import UniformTypeIdentifiers
 
 struct ResetSettingsView: View {
     @EnvironmentObject private var store: TrackerStore
+    @EnvironmentObject private var celebrated: CelebratedStore
     @AppStorage("reset.theme") private var theme: ResetAppearance = .system
     @AppStorage("reset.compact") private var compact = false
     @AppStorage("reset.seconds") private var seconds = false
     @AppStorage("reset.estimates") private var estimates = true
+    @AppStorage("reset.companion") private var companion = true
     @State private var showsExport = false
     @State private var showsImport = false
     @State private var showsRestore = false
@@ -26,6 +28,8 @@ struct ResetSettingsView: View {
                 Toggle("compact_dashboard", isOn: $compact)
                 Toggle("show_seconds", isOn: $seconds)
                 Toggle("show_estimates", isOn: $estimates)
+                Toggle(L10n.text("settings_companion", L10n.text("rilo_name")), isOn: $companion)
+                    .accessibilityIdentifier("settings.companion")
             }
             Section {
                 Link(destination: URL(string: "https://inndevs.com/#contact")!) {
@@ -40,7 +44,6 @@ struct ResetSettingsView: View {
                 if let privacyURL = URL(string: L10n.text("privacy_policy_url")) {
                     Link(destination: privacyURL) { Label("privacy_policy", systemImage: "hand.raised") }
                 }
-                Button("delete_local_data", systemImage: "trash", role: .destructive) { showsDelete = true }
             } header: {
                 Text("data_and_privacy")
             } footer: {
@@ -71,6 +74,9 @@ struct ResetSettingsView: View {
                 } label: {
                     Label("about", systemImage: "info.circle")
                 }
+            }
+            Section {
+                Button("delete_local_data", systemImage: "trash", role: .destructive) { showsDelete = true }
             }
         }
         .scrollContentBackground(.hidden)
@@ -144,6 +150,8 @@ struct ResetSettingsView: View {
             compact = false
             seconds = false
             estimates = true
+            companion = true
+            celebrated.clear()
             inform("data_deleted")
         } catch { inform("data_error") }
     }
@@ -161,10 +169,21 @@ struct ResetSettingsView: View {
 }
 
 private struct ResetAboutView: View {
+    @AppStorage("reset.companion") private var companion = true
+
     var body: some View {
         List {
-            if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
-                Section { Text(L10n.text("app_version", version)).foregroundStyle(.secondary) }
+            Section {
+                VStack(spacing: 6) {
+                    if companion {
+                        RiloView(mood: .calm, palette: .surface, interactive: true).frame(width: 96, height: 96)
+                    }
+                    if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+                        Text(L10n.text("app_version", version)).foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
             }
             Section("recovery_sources") {
                 ForEach(RecoveryCatalog.sources, id: \.url) { source in

@@ -80,7 +80,13 @@ private struct TrackerWidgetView: View {
 
     @ViewBuilder
     private func milestone(for tracker: WidgetTracker) -> some View {
-        if let next = tracker.nextMilestone(at: entry.date) {
+        if let reached = tracker.recentMilestone(at: entry.date) {
+            // For a day the widget stays on the milestone that was just reached.
+            ProgressView(value: 1) {
+                milestoneLabel(L10n.text("event_milestone", reached.title.isEmpty ? durationLabel(reached.duration) : reached.title))
+            }
+            .tint(WidgetPalette.mint)
+        } else if let next = tracker.nextMilestone(at: entry.date) {
             let previous = tracker.milestones.last { $0.duration < next.duration }?.duration ?? 0
             let start = tracker.startedAt.addingTimeInterval(previous)
             let end = tracker.startedAt.addingTimeInterval(next.duration)
@@ -188,10 +194,21 @@ private struct TrackerTime: View {
     let tracker: WidgetTracker
     let date: Date
 
+    @Environment(\.layoutDirection) private var direction
+
     var body: some View {
         Group {
             if tracker.startedAt <= date {
-                Text(tracker.startedAt, style: .timer)
+                let days = Int64((date.timeIntervalSince(tracker.startedAt) / 86_400).rounded(.down))
+                if days == 0 {
+                    Text(tracker.startedAt, style: .timer)
+                } else {
+                    // The timer style has no days: count them and let the rest of the day tick.
+                    let dayStart = tracker.startedAt.addingTimeInterval(Double(days) * 86_400)
+                    // Under one hour the timer reads M:SS; the prefix keeps it H:MM:SS.
+                    let hours = date < dayStart.addingTimeInterval(3_600) && direction == .leftToRight ? "0:" : ""
+                    Text(verbatim: L10n.text("widget_days", days) + " " + hours) + Text(dayStart, style: .timer)
+                }
             } else {
                 Text("0:00")
             }

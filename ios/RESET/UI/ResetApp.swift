@@ -1,14 +1,17 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 @main
 struct ResetApp: App {
     @StateObject private var store = TrackerStore(didChange: ResetWidgetSync.publish)
+    @StateObject private var celebrated = CelebratedStore()
     @AppStorage("reset.theme") private var theme: ResetAppearance = .system
 
     var body: some Scene {
         WindowGroup {
             ResetRoot()
                 .environmentObject(store)
+                .environmentObject(celebrated)
                 .tint(ResetColor.accent)
                 .preferredColorScheme(theme.colorScheme)
         }
@@ -42,11 +45,19 @@ private struct ResetRoot: View {
         var title: String { L10n.text("tab_\(rawValue)") }
     }
 
+    private struct EditorRequest: Identifiable {
+        let id = UUID()
+        let category: Category?
+    }
+
     @EnvironmentObject private var store: TrackerStore
+    @EnvironmentObject private var celebrated: CelebratedStore
+    @Environment(\.scenePhase) private var scenePhase
     @State private var section: Section = .dashboard
     @State private var path: [UUID] = []
-    @State private var showsEditor = false
+    @State private var editor: EditorRequest?
     @State private var showsReorder = false
+    private let minute = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -54,14 +65,7 @@ private struct ResetRoot: View {
                 if store.loadError == nil {
                     tabs
                 } else {
-                    ContentUnavailableView {
-                        Label("RESET", systemImage: "exclamationmark.triangle")
-                    } description: {
-                        Text("data_error")
-                    } actions: {
-                        Button("retry") { try? store.reload() }
-                            .buttonStyle(.borderedProminent)
-                    }
+                    LoadFailureView()
                 }
             }
             .background(ResetColor.background)
@@ -95,7 +99,7 @@ private struct ResetRoot: View {
                             }
                         }
                         Button {
-                            showsEditor = true
+                            editor = EditorRequest(category: nil)
                         } label: {
                             Label("add_tracker", systemImage: "plus")
                         }
@@ -104,21 +108,29 @@ private struct ResetRoot: View {
                 }
             }
         }
-        .sheet(isPresented: $showsEditor) {
-            TrackerEditorView(record: nil)
+        .sheet(item: $editor) { request in
+            TrackerEditorView(record: nil, category: request.category)
         }
         .sheet(isPresented: $showsReorder) {
             TrackerOrderView(records: store.activeRecords)
         }
         .onOpenURL(perform: openWidget)
+        // Milestones that are old news must not all celebrate at once after an update or a restore.
+        .onChange(of: store.records, initial: true) { settle() }
+        .onChange(of: scenePhase) { settle() }
+        .onReceive(minute) { _ in settle() }
+    }
+
+    private func settle() {
+        if store.loadError == nil { celebrated.settle(records: store.records) }
     }
 
     private var tabs: some View {
         TabView(selection: $section) {
-            DashboardView(addTracker: { showsEditor = true })
+            DashboardView(addTracker: { editor = EditorRequest(category: $0) })
                 .tabItem { Label("tab_dashboard", systemImage: "house") }
                 .tag(Section.dashboard)
-            StatisticsView()
+            StatisticsView(addTracker: { editor = EditorRequest(category: nil) })
                 .tabItem { Label("tab_statistics", systemImage: "chart.bar.xaxis") }
                 .tag(Section.statistics)
             TrackerTimelineView()
@@ -140,6 +152,52 @@ private struct ResetRoot: View {
                   store.activeRecords.contains(where: { $0.id == id }) {
             section = .dashboard
             path = [id]
+        }
+    }
+}
+
+/// Shown when the stored trackers cannot be read. Retrying alone would be a dead end, so a
+/// backup can be restored or the device data cleared; the unreadable file is kept beside the store.
+private struct LoadFailureView: View {
+    @EnvironmentObject private var store: TrackerStore
+    @EnvironmentObject private var celebrated: CelebratedStore
+    @State private var showsImport = false
+    @State private var showsDelete = false
+    @State private var failure: String?
+
+    var body: some View {
+        ContentUnavailableView {
+            Label("RESET", systemImage: "exclamationmark.triangle")
+        } description: {
+            Text("data_error")
+        } actions: {
+            Button("retry") { try? store.reload() }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("loadFailure.retry")
+            Button("import_json", systemImage: "square.and.arrow.down") { showsImport = true }
+                .accessibilityIdentifier("loadFailure.import")
+            Button("delete_local_data", systemImage: "trash", role: .destructive) { showsDelete = true }
+                .accessibilityIdentifier("loadFailure.delete")
+        }
+        .fileImporter(isPresented: $showsImport, allowedContentTypes: [.json, .plainText]) { result in
+            guard case .success(let url) = result else { return }
+            let hasAccess = url.startAccessingSecurityScopedResource()
+            defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
+            do {
+                try store.recover(with: Data(contentsOf: url))
+            } catch { failure = L10n.text("import_error") }
+        }
+        .alert("delete_local_data", isPresented: $showsDelete) {
+            Button("delete", role: .destructive) {
+                do {
+                    try store.recover()
+                    celebrated.clear()
+                } catch { failure = L10n.text("data_error") }
+            }
+            Button("cancel", role: .cancel) {}
+        } message: { Text("delete_description") }
+        .alert(failure ?? "", isPresented: .init(get: { failure != nil }, set: { if !$0 { failure = nil } })) {
+            Button("tracker_dialog_ok", role: .cancel) {}
         }
     }
 }

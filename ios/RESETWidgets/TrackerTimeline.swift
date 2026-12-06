@@ -24,21 +24,9 @@ struct TrackerEntry: TimelineEntry {
     }
 
     static func timeline(trackers: [WidgetTracker], at now: Date = .now) -> Timeline<Self> {
-        // SwiftUI updates the timer. Timeline entries refresh the labels when a stage or milestone changes.
+        // SwiftUI updates the timer. Timeline entries refresh the day count and the labels.
         let nextUpdate = now.addingTimeInterval(6 * 3_600)
-        let boundaries = trackers.flatMap { tracker in
-            let durations = tracker.milestones.map(\.duration)
-                + RecoveryCatalog.stages(for: tracker.category).map { Double($0.afterSeconds) }
-            return [tracker.startedAt] + durations.map { tracker.startedAt.addingTimeInterval($0) }
-        }
-        var dates = [now]
-        var lastDate = now
-        for boundary in boundaries.sorted() where boundary > lastDate && boundary < nextUpdate {
-            let date = max(boundary, lastDate.addingTimeInterval(300))
-            guard date < nextUpdate else { break }
-            dates.append(date)
-            lastDate = date
-        }
+        let dates = WidgetTracker.timelineDates(for: trackers, at: now)
         return Timeline(entries: dates.map { TrackerEntry(date: $0, trackers: trackers) }, policy: .after(nextUpdate))
     }
 }

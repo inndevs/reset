@@ -46,7 +46,7 @@ final class TrackerStore: ObservableObject {
                 return
             }
             let loaded = try BackupCodec.decode(data)
-            if customURL == nil { try excludeFromBackup(url.deletingLastPathComponent()) }
+            if customURL == nil { try? excludeFromBackup(url.deletingLastPathComponent()) }
             publish(loaded)
         } catch {
             loadError = TrackerStoreError.storageUnavailable
@@ -173,6 +173,24 @@ final class TrackerStore: ObservableObject {
         try save(BackupCodec.decode(data))
     }
 
+    /// The way out of a failed load: keeps the unreadable file beside the store, then starts from `backup` or from nothing.
+    func recover(with backup: Data? = nil, now: Date = .now) throws {
+        guard loadError != nil else { throw TrackerStoreError.invalidInput }
+        let restored = try backup.map(BackupCodec.decode) ?? []
+        do {
+            let url = try storageURL()
+            if FileManager.default.fileExists(atPath: url.path) {
+                let stamp = Int64((now.timeIntervalSince1970 * 1_000).rounded())
+                let kept = url.deletingLastPathComponent().appendingPathComponent("trackers.unreadable-\(stamp).json")
+                try? FileManager.default.removeItem(at: kept)
+                try FileManager.default.copyItem(at: url, to: kept)
+            }
+        } catch {
+            throw TrackerStoreError.storageUnavailable
+        }
+        try write(restored)
+    }
+
     func exportCSV() throws -> Data {
         try requireLoaded()
         return BackupCodec.sessionCSV(records)
@@ -201,6 +219,10 @@ final class TrackerStore: ObservableObject {
 
     private func save(_ updated: [TrackerRecord]) throws {
         try requireLoaded()
+        try write(updated)
+    }
+
+    private func write(_ updated: [TrackerRecord]) throws {
         let data = try BackupCodec.encode(updated)
         do {
             let url = try storageURL()

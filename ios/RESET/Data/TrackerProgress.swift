@@ -26,6 +26,12 @@ struct TrackerProgress {
     let savedTime: TimeInterval?
 }
 
+/// Abstinent stretches and restart marks inside a statistics window, each as a fraction of the window from its start (0) to now (1), oldest first.
+struct PeriodRibbon: Equatable {
+    let stretches: [ClosedRange<Double>]
+    let restarts: [Double]
+}
+
 struct TrackerStatistics {
     let currentSeconds: Int64
     let longestSeconds: Int64
@@ -82,7 +88,8 @@ extension TrackerRecord {
             let end = session.endedAt.map { min($0, now) } ?? now
             let elapsed = elapsedTime(from: max(session.startedAt, from), to: end)
             total += elapsed
-            longest = max(longest, elapsed)
+            // The longest period is the full length of any period overlapping the window, so it is never shorter than the current one.
+            if end > from { longest = max(longest, elapsedTime(from: session.startedAt, to: end)) }
             if let endedAt = session.endedAt, endedAt >= from, endedAt <= now {
                 resets += 1
             }
@@ -95,6 +102,31 @@ extension TrackerRecord {
             abstinenceFraction: documented > 0 ? percentage(total / documented) : nil, resetCount: resets,
             savedMoney: estimates.money, avoidedConsumption: estimates.consumption, savedTime: estimates.time
         )
+    }
+
+    /// The window matches `statistics`. Nil while it is empty, such as before a scheduled first start.
+    func ribbon(now: Date, period: StatisticsPeriod = .all, calendar: Calendar = .current) -> PeriodRibbon? {
+        guard let first = sessions.map(\.startedAt).min() else { return nil }
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        let from = period.cutoff(now, calendar: gregorian).map { max(first, $0) } ?? first
+        let span = elapsedTime(from: from, to: now)
+        guard span > 0 else { return nil }
+        func at(_ time: Date) -> Double { percentage(elapsedTime(from: from, to: time) / span) }
+        let ordered = sessions.sorted { $0.startedAt < $1.startedAt }
+        return PeriodRibbon(
+            stretches: ordered.compactMap { session in
+                let start = max(session.startedAt, from)
+                let end = session.endedAt.map { min($0, now) } ?? now
+                return end > start ? at(start)...at(end) : nil
+            },
+            restarts: ordered.compactMap(\.endedAt).filter { $0 >= from && $0 <= now }.map(at)
+        )
+    }
+
+    /// Whole seconds between two instants, rounded like every other duration of a record.
+    func wholeSeconds(from start: Date, to end: Date) -> Int64 {
+        wholeSeconds(elapsedTime(from: start, to: end))
     }
 
     private func estimates(for elapsed: TimeInterval) -> (money: Decimal?, consumption: Double?, time: TimeInterval?) {

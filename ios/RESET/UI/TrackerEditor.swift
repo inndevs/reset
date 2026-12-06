@@ -20,24 +20,55 @@ struct TrackerEditorView: View {
     @State private var milestoneEditor: MilestoneEdit?
     @State private var error: String?
     @State private var showsEstimates: Bool
+    @State private var showsDiscard = false
+    @State private var initial: Fields
 
-    init(record: TrackerRecord?) {
+    /// Everything the form edits, to tell whether closing it would lose input.
+    private struct Fields: Equatable {
+        var category: Category
+        var name, icon, color: String
+        var startedAt: Date
+        var targetAt: Date?
+        var dailyCost, currency, dailyUse, useUnit, dailyLostMinutes: String
+        var milestones: [MilestoneDraft]
+    }
+
+    private var fields: Fields {
+        Fields(category: category, name: name, icon: icon, color: color, startedAt: startedAt, targetAt: targetAt,
+               dailyCost: dailyCost, currency: currency, dailyUse: dailyUse, useUnit: useUnit,
+               dailyLostMinutes: dailyLostMinutes, milestones: milestones)
+    }
+
+    /// `category` preselects the category of a new tracker, such as from the first-run tiles.
+    init(record: TrackerRecord?, category: Category? = nil) {
         self.record = record
         let tracker = record?.tracker
-        let initialCategory = tracker?.category ?? .nicotine
-        _category = State(initialValue: initialCategory)
-        _name = State(initialValue: tracker?.name ?? initialCategory.label)
-        _icon = State(initialValue: tracker?.icon ?? initialCategory.iconKey)
-        _color = State(initialValue: tracker?.color ?? initialCategory.defaultColor)
-        _startedAt = State(initialValue: record?.activeSession?.startedAt ?? .now)
-        _targetAt = State(initialValue: tracker?.targetAt)
-        _dailyCost = State(initialValue: Self.costText(tracker?.dailyCost))
-        _currency = State(initialValue: tracker?.currency ?? Locale.current.currency?.identifier ?? "EUR")
-        _dailyUse = State(initialValue: Self.useText(tracker?.dailyConsumption))
-        _useUnit = State(initialValue: tracker?.consumptionUnit ?? "")
-        _dailyLostMinutes = State(initialValue: Self.minutesText(tracker?.dailyLostTime))
-        _milestones = State(initialValue: record?.milestones.sorted { $0.durationSeconds < $1.durationSeconds }
-            .map { MilestoneDraft(durationSeconds: $0.durationSeconds, title: $0.title) } ?? MilestoneDraft.defaults)
+        let initialCategory = tracker?.category ?? category ?? .nicotine
+        // Held as state: a rebuilt view would otherwise compare against a newer "now".
+        let fields = Fields(
+            category: initialCategory, name: tracker?.name ?? (initialCategory == .custom ? "" : initialCategory.label),
+            icon: tracker?.icon ?? initialCategory.iconKey, color: tracker?.color ?? initialCategory.defaultColor,
+            startedAt: record?.activeSession?.startedAt ?? .now, targetAt: tracker?.targetAt,
+            dailyCost: Self.costText(tracker?.dailyCost),
+            currency: tracker?.currency ?? Locale.current.currency?.identifier ?? "EUR",
+            dailyUse: Self.useText(tracker?.dailyConsumption), useUnit: tracker?.consumptionUnit ?? "",
+            dailyLostMinutes: Self.minutesText(tracker?.dailyLostTime),
+            milestones: record?.milestones.sorted { $0.durationSeconds < $1.durationSeconds }
+                .map { MilestoneDraft(durationSeconds: $0.durationSeconds, title: $0.title) } ?? MilestoneDraft.defaults
+        )
+        _initial = State(initialValue: fields)
+        _category = State(initialValue: fields.category)
+        _name = State(initialValue: fields.name)
+        _icon = State(initialValue: fields.icon)
+        _color = State(initialValue: fields.color)
+        _startedAt = State(initialValue: fields.startedAt)
+        _targetAt = State(initialValue: fields.targetAt)
+        _dailyCost = State(initialValue: fields.dailyCost)
+        _currency = State(initialValue: fields.currency)
+        _dailyUse = State(initialValue: fields.dailyUse)
+        _useUnit = State(initialValue: fields.useUnit)
+        _dailyLostMinutes = State(initialValue: fields.dailyLostMinutes)
+        _milestones = State(initialValue: fields.milestones)
         _editedName = State(initialValue: tracker != nil)
         _showsEstimates = State(initialValue: tracker?.dailyCost != nil || tracker?.dailyConsumption != nil || tracker?.dailyLostTime != nil)
     }
@@ -57,12 +88,15 @@ struct TrackerEditorView: View {
             .navigationTitle(L10n.text(record == nil ? "tracker_editor_add" : "tracker_editor_edit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("cancel") { if fields == initial { dismiss() } else { showsDiscard = true } }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("save", action: save)
                         .accessibilityIdentifier("trackerEditor.save")
                 }
             }
+            .discardConfirmation($showsDiscard, isDirty: fields != initial) { dismiss() }
             .alert("tracker_editor_save", isPresented: .init(get: { error != nil }, set: { if !$0 { error = nil } })) {
                 Button("tracker_dialog_ok", role: .cancel) { error = nil }
             } message: { Text(error ?? "") }

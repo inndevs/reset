@@ -2,14 +2,18 @@ import SwiftUI
 
 struct TrackerDetailView: View {
     @EnvironmentObject private var store: TrackerStore
+    @EnvironmentObject private var celebrated: CelebratedStore
     @Environment(\.dismiss) private var dismiss
     @AppStorage("reset.seconds") private var showSeconds = false
+    @AppStorage("reset.companion") private var companion = true
     let record: TrackerRecord
     @State private var showsEditor = false
     @State private var showsRestart = false
+    @State private var showsJournal = false
     @State private var showsArchive = false
     @State private var showsDelete = false
     @State private var showsError = false
+    @State private var run: CelebrationRun?
 
     private var tracker: Tracker { record.tracker }
     private var archived: Bool { tracker.archivedAt != nil }
@@ -17,13 +21,13 @@ struct TrackerDetailView: View {
 
     var body: some View {
         ResetScroll {
+            // One clock for the hero and everything below it, so a reached milestone flips everywhere at once.
             TimelineView(.periodic(from: .now, by: showSeconds ? 1 : 5)) { timeline in
-                hero(at: timeline.date)
-            }
-            if tracker.category == .alcohol { AlcoholWithdrawalNotice().resetCard() }
-            TimelineView(.periodic(from: .now, by: 30)) { timeline in
                 let progress = record.progress(now: timeline.date)
-                VStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 14) {
+                    hero(at: timeline.date, progress: progress)
+                    if tracker.category == .alcohol { AlcoholWithdrawalNotice().resetCard() }
+                    quickActions
                     RecoveryCard(category: tracker.category, elapsedSeconds: progress.elapsedSeconds)
                     milestones(progress: progress)
                     records(at: timeline.date)
@@ -55,9 +59,10 @@ struct TrackerDetailView: View {
         .sheet(isPresented: $showsEditor) { TrackerEditorView(record: record) }
         .sheet(isPresented: $showsRestart) {
             if let active = record.activeSession {
-                RestartPeriodView(trackerID: record.id, currentStart: active.startedAt)
+                RestartPeriodView(record: record, currentStart: active.startedAt)
             }
         }
+        .sheet(isPresented: $showsJournal) { JournalEditorView(initial: record.id) }
         .alert(archiveAction, isPresented: $showsArchive) {
             Button("cancel", role: .cancel) {}
             Button(archiveAction, role: archived ? nil : .destructive) {
@@ -79,8 +84,16 @@ struct TrackerDetailView: View {
         .dataErrorAlert($showsError)
     }
 
-    private func hero(at now: Date) -> some View {
-        let progress = record.progress(now: now)
+    private func hero(at now: Date, progress: TrackerProgress) -> some View {
+        let active = record.activeSession
+        // An archived tracker rests: no line, no celebration.
+        let cue = archived ? CompanionCue(kind: .steady, mood: .sleepy, line: nil)
+            : record.companionCue(now: now, celebratedSeconds: active.flatMap { celebrated.values[$0.id] } ?? 0)
+        let line = companion && (CueKind.restartFresh...CueKind.scheduled).contains(cue.kind) ? Companion.text(cue) : nil
+        let scene = HeroScene(
+            light: archived ? 0.3 : detailLight(elapsedSeconds: progress.elapsedSeconds, milestoneFraction: progress.milestoneFraction),
+            seed: record.id.stableSeed, horizon: 0.84, glowFromEnd: 56, live: !archived
+        )
         return VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
                 Image(systemName: tracker.symbol)
@@ -96,18 +109,26 @@ struct TrackerDetailView: View {
                         .font(.subheadline)
                         .foregroundStyle(ResetColor.heroMuted)
                 }
+                Spacer(minLength: 0)
+                if companion {
+                    RiloView(mood: cue.mood, celebrateKey: run?.key, quiet: run?.quiet ?? false, grounded: false)
+                        .frame(width: 56, height: 56)
+                }
             }
             StreakTimer(seconds: progress.elapsedSeconds, showSeconds: showSeconds)
+                // A new period swaps the digits plainly: nothing counts down.
+                .id(active?.id)
                 .accessibilityIdentifier("trackerDetail.timer")
-            if let active = record.activeSession {
+            if let active {
                 Text(L10n.text(active.startedAt > now ? "tracker_starts_at" : "tracker_started_at",
                                TrackerFormat.date(active.startedAt)))
                     .font(.footnote)
                     .foregroundStyle(ResetColor.heroMuted)
             }
+            if let line { RiloBubble(text: line, tail: .none) }
             if let next = progress.nextMilestone {
                 progressRow(label: L10n.text("tracker_next_milestone"), value: TrackerFormat.milestone(next),
-                            fraction: progress.milestoneFraction)
+                            fraction: progress.milestoneFraction, glow: true)
             } else if !record.milestones.isEmpty {
                 Label("tracker_all_milestones", systemImage: "checkmark.circle").font(.subheadline)
             }
@@ -115,34 +136,45 @@ struct TrackerDetailView: View {
                 if let fraction = progress.targetFraction {
                     progressRow(label: L10n.text("tracker_goal_progress"), value: fraction == 1
                                 ? L10n.text("tracker_goal_reached") : L10n.text("tracker_goal_date", goal.formatted(date: .abbreviated, time: .omitted)),
-                                fraction: fraction)
+                                fraction: fraction, glow: false)
                 } else {
                     Text("tracker_goal_before_start").font(.footnote).foregroundStyle(ResetColor.heroMuted)
                 }
             }
-            if record.activeSession != nil {
+        }
+        .heroStyle(scene: scene, burstKey: run.flatMap { $0.quiet ? nil : $0.key })
+        .celebrating(cue, run: $run)
+    }
+
+    @ViewBuilder private var quickActions: some View {
+        if record.activeSession != nil {
+            HStack(spacing: 10) {
+                Button {
+                    showsJournal = true
+                } label: {
+                    Label("add_journal", systemImage: "square.and.pencil").frame(maxWidth: .infinity, minHeight: 30, maxHeight: .infinity)
+                }
+                .accessibilityIdentifier("trackerDetail.addJournal")
                 Button {
                     showsRestart = true
                 } label: {
-                    Label("tracker_restart", systemImage: "arrow.clockwise")
-                        .font(.subheadline.weight(.semibold))
-                        .padding(.horizontal, 12).padding(.vertical, 10)
-                        .overlay { RoundedRectangle(cornerRadius: 13).strokeBorder(ResetColor.mint.opacity(0.6)) }
+                    Label("tracker_restart", systemImage: "arrow.clockwise").frame(maxWidth: .infinity, minHeight: 30, maxHeight: .infinity)
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(ResetColor.mint)
                 .accessibilityIdentifier("trackerDetail.newSession")
             }
+            .font(.subheadline.weight(.semibold))
+            .multilineTextAlignment(.center)
+            .buttonStyle(.bordered)
+            .buttonBorderShape(.roundedRectangle(radius: 14))
+            // Both as tall as the one whose label wraps.
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .heroStyle()
     }
 
-    private func progressRow(label: String, value: String, fraction: Double) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+    private func progressRow(label: String, value: String, fraction: Double, glow: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
             MetricLine(label: label, value: value, labelColor: ResetColor.heroMuted)
-            ProgressView(value: fraction)
-                .tint(ResetColor.mint)
-                .accessibilityLabel(Text(label))
+            ResetProgressBar(fraction: fraction, color: ResetColor.mint, track: ResetColor.mint.opacity(0.16), glow: glow, label: label)
         }
     }
 
@@ -183,8 +215,13 @@ struct TrackerDetailView: View {
         let stats = record.statistics(now: now)
         return VStack(alignment: .leading, spacing: 10) {
             Text("tracker_records").font(.headline).accessibilityAddTraits(.isHeader)
-            MetricLine(label: L10n.text("tracker_longest"), value: TrackerFormat.remaining(stats.longestSeconds))
-            MetricLine(label: L10n.text("tracker_total"), value: TrackerFormat.remaining(stats.totalSeconds))
+            // The running period is the longest one: a quiet mark, only once there is history to compare with.
+            let isLongest = stats.resetCount > 0 && stats.currentSeconds >= stats.longestSeconds
+            MetricLine(label: L10n.text("tracker_longest"), value: TrackerFormat.remaining(stats.longestSeconds),
+                       spokenValue: TrackerFormat.spokenRemaining(stats.longestSeconds),
+                       valueColor: isLongest ? ResetColor.trackerAccent(tracker.color) : nil)
+            MetricLine(label: L10n.text("tracker_total"), value: TrackerFormat.remaining(stats.totalSeconds),
+                       spokenValue: TrackerFormat.spokenRemaining(stats.totalSeconds))
             EstimateMetrics(tracker: tracker, money: stats.savedMoney, savedTime: stats.savedTime, consumption: stats.avoidedConsumption)
         }
         .resetCard()
@@ -230,19 +267,19 @@ private struct StreakTimer: View {
     struct Digit: Identifiable {
         let id: String
         let value: Int64
-        let plural: String
     }
 
     let seconds: Int64
     let showSeconds: Bool
     @Environment(\.dynamicTypeSize) private var dynamicType
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let parts = [
-            Digit(id: "tracker_day_digit", value: seconds / 86_400, plural: "tracker_days"),
-            Digit(id: "tracker_hour_digit", value: seconds / 3_600 % 24, plural: "tracker_hours"),
-            Digit(id: "tracker_minute_digit", value: seconds / 60 % 60, plural: "tracker_minutes"),
-            Digit(id: "tracker_second_digit", value: seconds % 60, plural: "tracker_seconds")
+            Digit(id: "tracker_day_digit", value: seconds / 86_400),
+            Digit(id: "tracker_hour_digit", value: seconds / 3_600 % 24),
+            Digit(id: "tracker_minute_digit", value: seconds / 60 % 60),
+            Digit(id: "tracker_second_digit", value: seconds % 60)
         ]
         let digits = showSeconds ? parts : Array(parts.prefix(3))
         let minimum = dynamicType.isAccessibilitySize ? 108.0 : 61.0
@@ -257,20 +294,24 @@ private struct StreakTimer: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(digits.map { L10n.text($0.plural, Int($0.value)) }.formatted(.list(type: .and))))
+        .accessibilityLabel(Text(TrackerFormat.spokenElapsed(seconds, showSeconds: showSeconds)))
     }
 
     private func cell(_ digit: Digit) -> some View {
-        VStack(spacing: 3) {
+        // Days, hours and minutes roll upward; seconds swap plainly.
+        let rolls = digit.id != "tracker_second_digit" && !reduceMotion
+        return VStack(spacing: 3) {
             Text(digit.value.formatted(.number.grouping(.never).precision(.integerLength(2...))))
                 .font(.title.weight(.semibold)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.5)
+                .contentTransition(rolls ? .numericText(countsDown: false) : .identity)
+                .animation(rolls ? .snappy(duration: 0.3) : nil, value: digit.value)
             Text(L10n.text(digit.id)).font(.caption2.weight(.semibold))
                 .foregroundStyle(ResetColor.heroMuted)
         }
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, 4).padding(.vertical, 9)
-        .background(ResetColor.heroMuted.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+        .padding(.horizontal, 4).padding(.vertical, 12)
+        .glassTile()
     }
 }
 
@@ -285,8 +326,8 @@ private struct RecoveryCard: View {
         if !progress.stages.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 Text("recovery_title").font(.headline).accessibilityAddTraits(.isHeader)
-                ProgressView(value: Double(progress.reachedCount), total: Double(progress.stages.count))
-                    .accessibilityLabel(Text("recovery_title"))
+                ResetProgressBar(fraction: Double(progress.reachedCount) / Double(progress.stages.count), color: ResetColor.accent,
+                                 label: L10n.text("recovery_title"))
                     .accessibilityValue(Text(L10n.text("reached_of_total", progress.reachedCount, progress.stages.count)))
                 Picker("recovery_title", selection: $area) {
                     Text("recovery_all").tag(nil as RecoveryArea?)
@@ -331,16 +372,35 @@ private struct RecoveryCard: View {
 private struct RestartPeriodView: View {
     @EnvironmentObject private var store: TrackerStore
     @Environment(\.dismiss) private var dismiss
-    let trackerID: UUID
+    @AppStorage("reset.companion") private var companion = true
+    let record: TrackerRecord
     let currentStart: Date
     @State private var usesNow = true
     @State private var customStart = Date.now
     @State private var note = ""
     @State private var error: String?
+    @State private var showsDiscard = false
 
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    VStack(spacing: 10) {
+                        if companion {
+                            RiloView(mood: .tender, palette: .surface, grounded: false)
+                                .frame(width: 56, height: 56)
+                        }
+                        Text("restart_kind").font(.headline).multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
+                }
+                Section("restart_kept_title") {
+                    let stats = record.statistics(now: .now)
+                    kept("restart_this_period", stats.currentSeconds)
+                    kept("tracker_total", stats.totalSeconds)
+                    kept("tracker_longest", stats.longestSeconds)
+                }
                 Section {
                     Toggle("tracker_restart_now", isOn: $usesNow)
                     if !usesNow { DatePicker("tracker_restart_timestamp", selection: $customStart, in: ...Date.now) }
@@ -353,14 +413,21 @@ private struct RestartPeriodView: View {
             .navigationTitle(L10n.text("tracker_restart"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("cancel") { if note.isEmpty { dismiss() } else { showsDiscard = true } }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("save", action: save)
                         .accessibilityIdentifier("newSession.save")
                         .disabled(note.utf16.count > 2_000)
                 }
             }
+            .discardConfirmation($showsDiscard, isDirty: !note.isEmpty) { dismiss() }
         }
+    }
+
+    private func kept(_ key: String, _ seconds: Int64) -> some View {
+        MetricLine(label: L10n.text(key), value: TrackerFormat.remaining(seconds), spokenValue: TrackerFormat.spokenRemaining(seconds))
     }
 
     private func save() {
@@ -372,7 +439,7 @@ private struct RestartPeriodView: View {
         }
         let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
-            try store.reset(trackerID, startedAt: start, note: trimmed.isEmpty ? nil : trimmed, now: now)
+            try store.reset(record.id, startedAt: start, note: trimmed.isEmpty ? nil : trimmed, now: now)
             dismiss()
         } catch { self.error = L10n.text("data_error") }
     }
@@ -382,21 +449,31 @@ struct MetricLine: View {
     let label: String
     let value: String
     var labelColor: Color = .secondary
+    /// What VoiceOver says instead of an abbreviated `value`.
+    var spokenValue: String? = nil
+    var valueColor: Color? = nil
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(label).foregroundStyle(labelColor)
                 Spacer(minLength: 0)
-                Text(value).fontWeight(.semibold)
+                valueText
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(label).foregroundStyle(labelColor)
-                Text(value).fontWeight(.semibold)
+                valueText
             }
         }
         .font(.subheadline)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(label))
+        .accessibilityValue(Text(spokenValue ?? value))
+    }
+
+    @ViewBuilder private var valueText: some View {
+        if let valueColor { Text(value).fontWeight(.semibold).foregroundStyle(valueColor) }
+        else { Text(value).fontWeight(.semibold) }
     }
 }
 
@@ -411,7 +488,8 @@ struct EstimateMetrics: View {
             MetricLine(label: L10n.text("stats_money"), value: TrackerFormat.money(money, currency: currency))
         }
         if let savedTime {
-            MetricLine(label: L10n.text("tracker_saved_time"), value: TrackerFormat.remaining(Int64(savedTime)))
+            MetricLine(label: L10n.text("tracker_saved_time"), value: TrackerFormat.remaining(Int64(savedTime)),
+                       spokenValue: TrackerFormat.spokenRemaining(Int64(savedTime)))
         }
         if let consumption {
             MetricLine(label: L10n.text("stats_consumption"), value: TrackerFormat.consumption(consumption, unit: tracker.consumptionUnit))

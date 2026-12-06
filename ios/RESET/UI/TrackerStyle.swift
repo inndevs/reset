@@ -8,6 +8,20 @@ enum ResetColor {
     static let mint = color(0xA2E8D0)
     static let heroInk = color(0xF4FBF6)
     static let heroMuted = color(0xBDD4C9)
+    static let heroSurface = color(0x122923)
+    static let heroNight = color(0x0D1F1A)
+    static let heroRidgeFar = color(0x1A4034)
+    static let heroRidgeNear = color(0x0F241E)
+    /// The one warm colour: Rilo's cheeks, the backdrop glow and celebration motes, never UI chrome.
+    static let heroDawn = color(0xF2C28F)
+    static let ink = adaptive(lighter: 0x172822, darker: 0xE4ECE7)
+    static let primaryContainer = adaptive(lighter: 0xCEEDDF, darker: 0x214C3D)
+    static let onPrimaryContainer = adaptive(lighter: 0x124534, darker: 0xD0F5E5)
+    static let secondaryContainer = adaptive(lighter: 0xDFEDE1, darker: 0x2C403B)
+    static let onSecondaryContainer = adaptive(lighter: 0x253F32, darker: 0xD4E9E2)
+    static let surfaceHighest = adaptive(lighter: 0xDCE5DA, darker: 0x304338)
+    static let accentTrack = adaptive(lighter: 0x0D5946, darker: 0xA2E8D0, lighterAlpha: 0.14, darkerAlpha: 0.16)
+    static let surfaceCheek = adaptive(lighter: 0xF2C28F, darker: 0xF2C28F, lighterAlpha: 0.8, darkerAlpha: 0.9)
     static let hero = LinearGradient(
         colors: [color(0x173B31), color(0x122923), color(0x244C3D)],
         startPoint: .topLeading, endPoint: .bottomTrailing
@@ -35,8 +49,17 @@ enum ResetColor {
         })
     }
 
-    private static func adaptive(lighter: UInt32, darker: UInt32) -> Color {
-        Color(uiColor: UIColor { rgb($0.userInterfaceStyle == .dark ? darker : lighter) })
+    /// `from` mixed toward `to` by `amount` between 0 and 1.
+    static func blend(_ from: UInt32, _ to: UInt32, _ amount: Double) -> Color {
+        let mixed = zip(components(from), components(to)).map { $0 + ($1 - $0) * min(max(amount, 0), 1) }
+        return Color(red: mixed[0], green: mixed[1], blue: mixed[2])
+    }
+
+    private static func adaptive(lighter: UInt32, darker: UInt32, lighterAlpha: Double = 1, darkerAlpha: Double = 1) -> Color {
+        Color(uiColor: UIColor { traits in
+            let dark = traits.userInterfaceStyle == .dark
+            return rgb(dark ? darker : lighter).withAlphaComponent(dark ? darkerAlpha : lighterAlpha)
+        })
     }
 
     private static func rgb(_ hex: UInt32) -> UIColor {
@@ -66,6 +89,15 @@ extension View {
             .background(ResetColor.card, in: RoundedRectangle(cornerRadius: 23))
             .overlay {
                 RoundedRectangle(cornerRadius: 23).strokeBorder(ResetColor.border)
+            }
+    }
+
+    /// For a sheet with unsaved input: a swipe cannot dismiss it, and Cancel asks before discarding.
+    func discardConfirmation(_ isPresented: Binding<Bool>, isDirty: Bool, discard: @escaping () -> Void) -> some View {
+        interactiveDismissDisabled(isDirty)
+            .alert("discard_title", isPresented: isPresented) {
+                Button("discard_confirm", role: .destructive, action: discard)
+                Button("discard_keep", role: .cancel) {}
             }
     }
 
@@ -169,6 +201,30 @@ enum TrackerFormat {
         let base = days > 0 ? L10n.text("elapsed_compact", days, hours, minutes)
             : L10n.text("elapsed_compact_hours", hours, minutes)
         return showSeconds ? L10n.text("elapsed_with_seconds", base, seconds % 60) : base
+    }
+
+    /// The elapsed time in full words for VoiceOver, such as "3 days, 4 hours and 12 minutes".
+    static func spokenElapsed(_ seconds: Int64, showSeconds: Bool = false) -> String {
+        let seconds = max(0, seconds)
+        let days = seconds / 86_400
+        let hours = seconds / 3_600 % 24
+        var parts: [String] = []
+        if days > 0 { parts.append(L10n.text("tracker_days", Int(days))) }
+        if days > 0 || hours > 0 { parts.append(L10n.text("tracker_hours", Int(hours))) }
+        parts.append(L10n.text("tracker_minutes", Int(seconds / 60 % 60)))
+        if showSeconds { parts.append(L10n.text("tracker_seconds", Int(seconds % 60))) }
+        return parts.formatted(.list(type: .and))
+    }
+
+    /// `remaining` in full words for VoiceOver: the same two leading units.
+    static func spokenRemaining(_ seconds: Int64) -> String {
+        let limit = max(0, seconds)
+        let parts: [String]
+        if limit >= 86_400 { parts = [L10n.text("tracker_days", Int(limit / 86_400)), L10n.text("tracker_hours", Int(limit / 3_600 % 24))] }
+        else if limit >= 3_600 { parts = [L10n.text("tracker_hours", Int(limit / 3_600)), L10n.text("tracker_minutes", Int(limit / 60 % 60))] }
+        else if limit >= 60 { parts = [L10n.text("tracker_minutes", Int(limit / 60))] }
+        else { parts = [L10n.text("tracker_seconds", Int(limit))] }
+        return parts.formatted(.list(type: .and))
     }
 
     static func duration(_ seconds: Int64) -> String {

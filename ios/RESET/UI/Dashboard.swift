@@ -1,16 +1,26 @@
 import SwiftUI
 
 struct DashboardView: View {
+    private struct NextUp {
+        let record: TrackerRecord
+        let milestone: Milestone
+        let remaining: Int64
+        let fraction: Double
+    }
+
     @EnvironmentObject private var store: TrackerStore
+    @EnvironmentObject private var celebrated: CelebratedStore
     @AppStorage("reset.compact") private var compact = false
     @AppStorage("reset.seconds") private var showSeconds = false
     @AppStorage("reset.estimates") private var showEstimates = true
-    let addTracker: () -> Void
+    @AppStorage("reset.companion") private var companion = true
+    @State private var run: CelebrationRun?
+    let addTracker: (Category?) -> Void
 
     var body: some View {
         ResetScroll {
             if store.activeRecords.isEmpty {
-                emptyDashboard
+                firstRun
             } else {
                 TimelineView(.periodic(from: .now, by: showSeconds ? 1 : 5)) { timeline in
                     dashboard(at: timeline.date)
@@ -19,64 +29,82 @@ struct DashboardView: View {
         }
     }
 
-    private var emptyDashboard: some View {
-        VStack(alignment: .leading, spacing: 15) {
-            Image("ResetMark")
-                .resizable().scaledToFit().frame(width: 56, height: 56)
-                .accessibilityHidden(true)
-            Text("dashboard_first_steps")
-                .font(.largeTitle.weight(.semibold))
-                .accessibilityAddTraits(.isHeader)
-            Button(action: addTracker) {
-                Label("add_tracker", systemImage: "plus")
-                    .font(.headline)
-                    .foregroundStyle(ResetColor.color(0x103D30))
-                    .padding(.horizontal, 15).padding(.vertical, 11)
-                    .background(ResetColor.mint, in: RoundedRectangle(cornerRadius: 13))
+    private var firstRun: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 16) {
+                if companion {
+                    HStack(spacing: 6) {
+                        RiloView(mood: .calm, greet: true, interactive: true)
+                            .frame(width: 96, height: 96)
+                        RiloBubble(text: L10n.text("rilo_hello", L10n.text("rilo_name")), tail: .start)
+                    }
+                } else {
+                    Image("ResetMark")
+                        .resizable().scaledToFit().frame(width: 56, height: 56)
+                        .accessibilityHidden(true)
+                }
+                Text("first_run_title")
+                    .font(.title2.weight(.bold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("dashboard.empty.addTracker")
+            .heroStyle(scene: HeroScene(light: 0.12, seed: 0, horizon: 0.72))
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
+                ForEach(Category.allCases) { category in
+                    Button {
+                        addTracker(category)
+                    } label: {
+                        HStack(spacing: 10) {
+                            let accent = ResetColor.trackerAccent(category.defaultColor)
+                            Image(systemName: category.symbol)
+                                .font(.callout.weight(.medium))
+                                .foregroundStyle(accent)
+                                .frame(width: 34, height: 34)
+                                .background(accent.opacity(0.13), in: RoundedRectangle(cornerRadius: 11))
+                                .accessibilityHidden(true)
+                            Text(category.label).font(.subheadline.weight(.semibold))
+                                .multilineTextAlignment(.leading)
+                            Spacer(minLength: 0)
+                        }
+                        .frame(minHeight: 52)
+                        .resetCard(padding: 10)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("dashboard.firstRun.\(category.iconKey)")
+                }
+            }
+            Label("first_run_private", systemImage: "lock")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 3)
         }
-        .heroStyle()
     }
 
     private func dashboard(at now: Date) -> some View {
         let rows = store.activeRecords.map { (record: $0, progress: $0.progress(now: now)) }
-        let nearest = rows.compactMap { row -> (TrackerRecord, Milestone, Int64, Double)? in
+        let nearest = rows.compactMap { row -> NextUp? in
             guard let next = row.progress.nextMilestone, let start = row.record.activeSession?.startedAt else { return nil }
             let due = start.addingTimeInterval(Double(next.durationSeconds))
-            let remaining = Int64(due.timeIntervalSince(now).rounded(.up))
-            return (row.record, next, remaining, row.progress.milestoneFraction)
-        }.min { $0.2 < $1.2 }
+            return NextUp(record: row.record, milestone: next, remaining: Int64(due.timeIntervalSince(now).rounded(.up)),
+                          fraction: row.progress.milestoneFraction)
+        }.min { $0.remaining < $1.remaining }
+        let cue = Companion.dashboardCue(records: store.activeRecords, now: now, celebrated: celebrated.values)
+        let reached = rows.reduce(0) { count, row in
+            count + (row.record.activeSession.map { $0.startedAt <= now } ?? false
+                     ? row.record.milestones.filter { $0.durationSeconds <= row.progress.elapsedSeconds }.count : 0)
+        }
 
         return LazyVStack(alignment: .leading, spacing: 14) {
-            if let (record, milestone, remaining, fraction) = nearest {
-                NavigationLink(value: record.id) {
-                    VStack(alignment: .leading, spacing: 11) {
-                        Text("dashboard_heading").font(.title2.weight(.semibold))
-                            .accessibilityAddTraits(.isHeader)
-                        Text(L10n.text("next_milestone_short", TrackerFormat.milestone(milestone)))
-                            .font(.title3.weight(.semibold))
-                        Text(L10n.text("recovery_stage_label", record.tracker.name,
-                                       L10n.text("time_left", TrackerFormat.remaining(remaining))))
-                            .font(.subheadline)
-                            .foregroundStyle(ResetColor.heroMuted)
-                        ProgressView(value: fraction)
-                            .tint(ResetColor.mint)
-                            .accessibilityLabel(Text("tracker_next_milestone"))
-                            .accessibilityValue(Text(fraction.formatted(.percent.precision(.fractionLength(0)))))
-                    }
-                    .heroStyle()
-                }
-                .buttonStyle(.plain)
-            }
-
+            hero(nearest, cue: cue, reached: reached, seed: (nearest?.record ?? rows.first?.record)?.id.stableSeed ?? 0)
             Text("your_trackers").font(.headline)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.horizontal, 3)
             ForEach(rows, id: \.record.id) { row in
+                let pending = row.record.activeSession.map {
+                    row.record.companionCue(now: now, celebratedSeconds: celebrated.values[$0.id] ?? 0).celebration != .none
+                } ?? false
                 NavigationLink(value: row.record.id) {
-                    trackerRow(row.record.tracker, progress: row.progress)
+                    trackerRow(row.record.tracker, progress: row.progress, pending: pending)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("dashboard.trackers.row")
@@ -84,12 +112,77 @@ struct DashboardView: View {
         }
     }
 
-    private func trackerRow(_ tracker: Tracker, progress: TrackerProgress) -> some View {
-        VStack(alignment: .leading, spacing: compact ? 7 : 12) {
+    private func hero(_ nearest: NextUp?, cue: CompanionCue, reached: Int, seed: Int) -> some View {
+        let line = companion && !compact ? Companion.text(cue) : nil
+        let other = cue.trackerId.flatMap { id in id == nearest?.record.id ? nil : store.activeRecords.first { $0.id == id } }
+        return VStack(alignment: .leading, spacing: 12) {
+            if let nearest {
+                NavigationLink(value: nearest.record.id) {
+                    heroTitle(nearest, cue: cue, reached: reached)
+                }
+                .buttonStyle(.plain)
+            } else {
+                heroTitle(nil, cue: cue, reached: reached)
+            }
+            if let line {
+                if let other {
+                    NavigationLink(value: other.id) { RiloBubble(text: line, leading: other.tracker.symbol) }
+                        .buttonStyle(.plain)
+                } else {
+                    RiloBubble(text: line)
+                }
+            }
+        }
+        .heroStyle(scene: HeroScene(light: nearest.map { 0.12 + 0.88 * $0.fraction } ?? 1, seed: seed),
+                   burstKey: run.flatMap { $0.quiet ? nil : $0.key })
+        .celebrating(cue, run: $run)
+    }
+
+    private func heroTitle(_ nearest: NextUp?, cue: CompanionCue, reached: Int) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                if let nearest {
+                    Text("next_up").font(.caption.weight(.semibold)).textCase(.uppercase).tracking(1)
+                        .foregroundStyle(ResetColor.mint)
+                    Text(L10n.text("time_left", TrackerFormat.remaining(nearest.remaining)))
+                        .font(.largeTitle.weight(.semibold)).monospacedDigit()
+                        .lineLimit(2).minimumScaleFactor(0.6)
+                        .accessibilityLabel(Text(L10n.text("time_left", TrackerFormat.spokenRemaining(nearest.remaining))))
+                        .accessibilityAddTraits(.isHeader)
+                    Text(L10n.text("recovery_stage_label", TrackerFormat.milestone(nearest.milestone), nearest.record.tracker.name))
+                        .font(.subheadline)
+                        .foregroundStyle(ResetColor.heroMuted)
+                } else {
+                    Text("dashboard_heading").font(.title.weight(.semibold))
+                        .accessibilityAddTraits(.isHeader)
+                    Label("all_milestones_done", systemImage: "checkmark.circle").font(.subheadline)
+                        .foregroundStyle(ResetColor.heroMuted)
+                }
+                if reached > 0 && !compact {
+                    Text(L10n.text("reached_milestone_count", reached))
+                        .font(.caption.weight(.medium))
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(ResetColor.heroInk.opacity(0.09), in: Capsule())
+                        .padding(.top, 4)
+                }
+            }
+            Spacer(minLength: 0)
+            RiloRing(fraction: nearest?.fraction, mood: cue.mood, size: compact ? 76 : 104, celebrateKey: run?.key,
+                     quiet: run?.quiet ?? false, glyph: nearest?.record.tracker.symbol)
+        }
+        .contentShape(Rectangle())
+    }
+
+    private func trackerRow(_ tracker: Tracker, progress: TrackerProgress, pending: Bool) -> some View {
+        let accent = ResetColor.trackerAccent(tracker.color)
+        return VStack(alignment: .leading, spacing: compact ? 7 : 12) {
             HStack(spacing: 11) {
                 TrackerBadge(tracker: tracker)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(tracker.name).font(.headline)
+                    HStack(spacing: 7) {
+                        Text(tracker.name).font(.headline)
+                        if pending { Circle().fill(accent).frame(width: 8, height: 8).accessibilityHidden(true) }
+                    }
                     if !compact && tracker.name != tracker.category.label {
                         Text(tracker.category.label).font(.caption).foregroundStyle(.secondary)
                     }
@@ -103,13 +196,12 @@ struct DashboardView: View {
                 .font(compact ? .title3.weight(.semibold) : .title.weight(.semibold))
                 .monospacedDigit()
                 .contentTransition(.numericText())
+                .accessibilityLabel(Text(TrackerFormat.spokenElapsed(progress.elapsedSeconds, showSeconds: showSeconds)))
             if let next = progress.nextMilestone {
                 Text(L10n.text("next_milestone_short", TrackerFormat.milestone(next)))
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(.secondary)
-                ProgressView(value: progress.milestoneFraction)
-                    .tint(ResetColor.trackerAccent(tracker.color))
-                    .accessibilityLabel(Text("tracker_next_milestone"))
+                ResetProgressBar(fraction: progress.milestoneFraction, color: accent, label: L10n.text("tracker_next_milestone"))
             } else if progress.milestoneFraction == 1 {
                 Label("all_milestones_done", systemImage: "checkmark.circle")
                     .font(.footnote)
@@ -119,6 +211,14 @@ struct DashboardView: View {
                 Text(L10n.text("goal_progress", goal.formatted(.percent.precision(.fractionLength(0)))))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+            }
+            if !compact, let stage = RecoveryCatalog.progress(for: tracker.category.rawValue, elapsedSeconds: progress.elapsedSeconds).latest {
+                Label(stage.title, systemImage: stage.area.symbol)
+                    .font(.caption.weight(.medium))
+                    .lineLimit(1)
+                    .foregroundStyle(stage.area.accent)
+                    .padding(.horizontal, 9).padding(.vertical, 5)
+                    .background(stage.area.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
             }
             if showEstimates && !compact {
                 estimates(tracker, progress: progress)
@@ -144,14 +244,5 @@ struct DashboardView: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
-    }
-}
-
-extension View {
-    func heroStyle() -> some View {
-        self.foregroundStyle(ResetColor.heroInk)
-            .padding(22)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(ResetColor.hero, in: RoundedRectangle(cornerRadius: 29))
     }
 }

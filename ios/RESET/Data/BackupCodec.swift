@@ -80,7 +80,8 @@ enum BackupCodec {
     }
 
     static func sessionCSV(_ records: [TrackerRecord]) -> Data {
-        var csv = "tracker_id,tracker_name,category,session_id,started_at,ended_at,note,archived_at\r\n"
+        // Excel reads a CSV without a byte order mark in the ANSI code page.
+        var csv = "\u{FEFF}tracker_id,tracker_name,category,session_id,started_at,ended_at,note,archived_at\r\n"
         for record in records {
             for session in record.sessions {
                 let columns = [
