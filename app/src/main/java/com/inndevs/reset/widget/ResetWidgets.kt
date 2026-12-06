@@ -12,9 +12,11 @@ import android.widget.RemoteViews
 import androidx.annotation.DrawableRes
 import androidx.annotation.PluralsRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
@@ -64,6 +66,7 @@ import com.inndevs.reset.MainActivity
 import com.inndevs.reset.R
 import com.inndevs.reset.data.ResetDatabase
 import com.inndevs.reset.data.RoomResetRepository
+import com.inndevs.reset.domain.Category
 import com.inndevs.reset.domain.Milestone
 import com.inndevs.reset.domain.RecoveryArea
 import com.inndevs.reset.domain.RecoveryStage
@@ -71,6 +74,7 @@ import com.inndevs.reset.domain.SECONDS_PER_DAY
 import com.inndevs.reset.domain.TrackerProgress
 import com.inndevs.reset.domain.TrackerRecord
 import com.inndevs.reset.domain.progress
+import com.inndevs.reset.domain.recentMilestone
 import com.inndevs.reset.domain.recoveryProgress
 import com.inndevs.reset.tracker.areaSymbol
 import com.inndevs.reset.tracker.glyphBitmap
@@ -100,6 +104,9 @@ private val widgetSecondary = secondaryTone.provider
 private val widgetAccent = AdaptiveColorProvider(day = Color(0xFF126752), night = Color(0xFFA2E8D0))
 private val widgetTrack = AdaptiveColorProvider(day = Color(0xFFCDDDD1), night = Color(0xFF355346))
 
+/** `SystemClock.elapsedRealtime()` read together with the `now` of the same refresh. */
+private val LocalRealtime = staticCompositionLocalOf<Long> { error("No widget clock") }
+
 internal abstract class ResetWidget : GlanceAppWidget() {
     // Exact sizes let every layout fill the cells the launcher actually assigns.
     override val sizeMode = SizeMode.Exact
@@ -112,9 +119,13 @@ internal abstract class ResetWidget : GlanceAppWidget() {
             val records by repository.records.collectAsState(initial)
             val refresh by WidgetUpdates.refreshVersion.collectAsState()
             val selected = currentState(widgetTrackerKey)
-            val now = remember(refresh, records, selected) { Instant.now() }
+            // Both clocks are read once per refresh. A resize recomposes with the same pair,
+            // so the ticking clock is not re-based on a stale `now`.
+            val stamp = remember(refresh, records, selected) { Instant.now() to SystemClock.elapsedRealtime() }
             val active = records.filter { it.tracker.archivedAt == null }
-            Render(active, selected, appWidgetId, now)
+            CompositionLocalProvider(LocalRealtime provides stamp.second) {
+                Render(active, selected, appWidgetId, stamp.first)
+            }
         }
     }
 
@@ -304,7 +315,7 @@ private fun TrackerLine(
     clockSize: Float,
 ) {
     Row(modifier, verticalAlignment = Alignment.Vertical.CenterVertically) {
-        ProgressGlyph(record, record.progress(now), ring)
+        ProgressGlyph(record, record.progress(now), ring, milestoneDay(record, now) != null)
         Spacer(GlanceModifier.width(inset))
         if (stacked) {
             Column(GlanceModifier.defaultWeight()) {
@@ -406,9 +417,10 @@ private fun TrackerStrip(
     val stageWidth = stageRoom(clockSize)
     val stages = if (stageWidth < STRIP_STAGE_MIN) null else
         stageViews(context, record, now, size.height.value - STRIP_STAGE_INSET * 2, stageWidth, scale)
+    val reached = milestoneDay(record, now) != null
     Row(modifier.padding(horizontal = padding), verticalAlignment = Alignment.Vertical.CenterVertically) {
         if (showRing) {
-            ProgressGlyph(record, progress, ring)
+            ProgressGlyph(record, progress, ring, reached)
             Spacer(GlanceModifier.width(9.dp))
         }
         Column(if (stages == null) GlanceModifier.defaultWeight() else GlanceModifier.width(clockWidth.dp)) {
@@ -454,6 +466,7 @@ private fun TrackerPanel(
     val ring = (size.height.value * 0.19f).coerceIn(24f, 40f).dp
     val width = size.width.value - horizontal.value * 2
     val hasMilestones = record.milestones.isNotEmpty()
+    val reached = milestoneDay(record, now)
 
     // Heights in dp. The clock keeps at least `floor` whatever else is shown.
     val wanted = clockSp(context, record, now, width, PANEL_CLOCK_MAX) * scale * LINE_HEIGHT
@@ -474,7 +487,7 @@ private fun TrackerPanel(
 
     Column(modifier.padding(horizontal = horizontal, vertical = vertical)) {
         Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Vertical.CenterVertically) {
-            ProgressGlyph(record, progress, ring)
+            ProgressGlyph(record, progress, ring, reached != null)
             Spacer(GlanceModifier.width(8.dp))
             Text(
                 record.tracker.name,
@@ -507,6 +520,7 @@ private fun TrackerPanel(
                 val next = progress.nextMilestone
                 Text(
                     when {
+                        reached != null -> context.getString(R.string.event_milestone, milestoneLabel(context, reached))
                         next != null -> context.getString(R.string.widget_next, milestoneLabel(context, next))
                         hasMilestones -> context.getString(R.string.widget_milestones_complete)
                         else -> context.getString(R.string.widget_no_milestones)
@@ -515,7 +529,7 @@ private fun TrackerPanel(
                     TextStyle(color = widgetSecondary, fontSize = 11.sp),
                     maxLines = 1
                 )
-                if (next != null) {
+                if (next != null && reached == null) {
                     Spacer(GlanceModifier.width(5.dp))
                     PercentLabel(progress)
                 }
@@ -646,23 +660,38 @@ private fun PercentLabel(progress: TrackerProgress) {
     )
 }
 
-/** The tracker icon inside a ring that fills toward the next milestone. */
+/**
+ * The milestone a widget marks for a day after it was reached. The first 72 hours of
+ * an alcohol period stay plain, as they do in the app.
+ */
+private fun milestoneDay(record: TrackerRecord, now: Instant): Milestone? {
+    val reached = record.recentMilestone(now) ?: return null
+    val start = record.activeSession?.startedAt ?: return null
+    val sober = record.tracker.category == Category.ALCOHOL && Duration.between(start, now).seconds < 72 * 3_600
+    return reached.takeUnless { sober }
+}
+
+/**
+ * The tracker icon inside a ring that fills toward the next milestone. On a milestone
+ * day ([reached]) the ring is full and holds the milestone mark instead.
+ */
 @Composable
-private fun ProgressGlyph(record: TrackerRecord, progress: TrackerProgress, size: Dp) {
+private fun ProgressGlyph(record: TrackerRecord, progress: TrackerProgress, size: Dp, reached: Boolean) {
     val context = LocalContext.current
     val side = pixels(context, size)
     val stroke = side * 0.105f
     val accent = accentColor(record)
-    val fraction = if (record.milestones.isEmpty()) 0f else progress.milestoneFraction
+    val fraction = when {
+        reached -> 1f
+        record.milestones.isEmpty() -> 0f
+        else -> progress.milestoneFraction
+    }
+    val symbol = if (reached) "milestone" else trackerSymbol(record.tracker.icon, record.tracker.category)
     val glyph = size * 0.56f
     Box(GlanceModifier.size(size), contentAlignment = Alignment.Center) {
         TintedBitmap(ringBitmap(side, stroke, 1f), size, widgetTrack)
         TintedBitmap(ringBitmap(side, stroke, fraction), size, accent)
-        TintedBitmap(
-            glyphBitmap(trackerSymbol(record.tracker.icon, record.tracker.category), pixels(context, glyph)),
-            glyph,
-            accent
-        )
+        TintedBitmap(glyphBitmap(symbol, pixels(context, glyph)), glyph, accent)
     }
 }
 
@@ -692,9 +721,10 @@ private fun ElapsedClock(record: TrackerRecord, now: Instant, fontSize: Float) {
     val duration = if (start <= now) Duration.between(start, now) else Duration.ZERO
     val days = duration.toDays()
     val remainderMillis = duration.minusDays(days).toMillis()
+    val realtime = LocalRealtime.current
     val elapsedClock = RemoteViews(context.packageName, R.layout.widget_elapsed_clock).apply {
         // Monotonic clock ticks in the launcher. No one-second app refresh is needed.
-        setChronometer(R.id.widget_elapsed, SystemClock.elapsedRealtime() - remainderMillis, null, start <= now)
+        setChronometer(R.id.widget_elapsed, realtime - remainderMillis, null, start <= now)
         setTextViewTextSize(R.id.widget_elapsed, TypedValue.COMPLEX_UNIT_SP, fontSize)
         setViewVisibility(R.id.widget_elapsed_day_count, if (days == 0L) View.GONE else View.VISIBLE)
         if (days > 0) {
