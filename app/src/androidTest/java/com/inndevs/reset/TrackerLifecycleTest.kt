@@ -174,7 +174,9 @@ class TrackerLifecycleTest {
             .putExtra(WidgetUpdates.EXTRA_TRACKER_ID, id.toString())
 
         ActivityScenario.launch<MainActivity>(intent).use {
-            waitForText(label(R.string.tracker_restart))
+            waitForText(name)
+            // A period that has not begun cannot be restarted.
+            compose.onNodeWithText(label(R.string.tracker_restart)).assertDoesNotExist()
             compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollToIndex))
                 .performScrollToNode(hasText(label(R.string.tracker_delete)))
             compose.onNodeWithText(label(R.string.tracker_delete)).performClick()
