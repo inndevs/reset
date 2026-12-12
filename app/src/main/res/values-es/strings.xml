@@ -67,6 +67,7 @@
     <string name="edit_completed">Seguimiento guardado.</string>
     <string name="session_restarted">Nuevo período iniciado. Se ha guardado tu historial.</string>
     <string name="data_deleted">Datos locales eliminados.</string>
+    <string name="retry">Reintentar</string>
     <string name="data_error">No se pudieron guardar o cargar tus datos. Inténtalo de nuevo.</string>
     <string name="export_error">No se pudo guardar el archivo de exportación.</string>
     <string name="import_error">No se pudo restaurar esta copia. Comprueba que sea una copia JSON válida de RESET.</string>

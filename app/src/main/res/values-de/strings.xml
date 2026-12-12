@@ -66,6 +66,7 @@
     <string name="edit_completed">Tracker gespeichert.</string>
     <string name="session_restarted">Neue Phase begonnen. Dein Verlauf ist gespeichert.</string>
     <string name="data_deleted">Lokale Daten gelöscht.</string>
+    <string name="retry">Erneut versuchen</string>
     <string name="data_error">Daten konnten nicht gespeichert oder geladen werden. Versuch es erneut.</string>
     <string name="export_error">Die Exportdatei konnte nicht geschrieben werden.</string>
     <string name="import_error">Die Sicherung konnte nicht wiederhergestellt werden. Prüfe, ob die Datei eine gültige RESET-JSON-Sicherung ist.</string>

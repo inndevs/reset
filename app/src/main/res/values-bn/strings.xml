@@ -66,6 +66,7 @@
     <string name="edit_completed">ট্র্যাকার সেভ হয়েছে।</string>
     <string name="session_restarted">নতুন পর্ব শুরু হয়েছে। আপনার ইতিহাস সেভ হয়েছে।</string>
     <string name="data_deleted">স্থানীয় ডেটা মুছে ফেলা হয়েছে।</string>
+    <string name="retry">আবার চেষ্টা করুন</string>
     <string name="data_error">ডেটা সেভ বা লোড করা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="export_error">রপ্তানি ফাইল লেখা যায়নি।</string>
     <string name="import_error">ব্যাকআপ পুনরুদ্ধার করা যায়নি। এটি বৈধ RESET JSON ব্যাকআপ কি না যাচাই করুন।</string>

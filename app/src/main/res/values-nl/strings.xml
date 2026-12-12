@@ -66,6 +66,7 @@
     <string name="edit_completed">Teller opgeslagen.</string>
     <string name="session_restarted">Nieuwe periode gestart. Je geschiedenis is bewaard.</string>
     <string name="data_deleted">Lokale gegevens verwijderd.</string>
+    <string name="retry">Opnieuw proberen</string>
     <string name="data_error">Opslaan of laden van je gegevens is mislukt. Probeer het opnieuw.</string>
     <string name="export_error">Het exportbestand kon niet worden opgeslagen.</string>
     <string name="import_error">Deze back-up kon niet worden hersteld. Controleer of het een geldige JSON-back-up van RESET is.</string>

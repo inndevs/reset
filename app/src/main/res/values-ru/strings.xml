@@ -66,6 +66,7 @@
     <string name="edit_completed">Счётчик сохранён.</string>
     <string name="session_restarted">Начался новый период. История сохранена.</string>
     <string name="data_deleted">Локальные данные удалены.</string>
+    <string name="retry">Повторить</string>
     <string name="data_error">Не удалось сохранить или загрузить данные. Попробуйте ещё раз.</string>
     <string name="export_error">Не удалось записать файл экспорта.</string>
     <string name="import_error">Не удалось восстановить копию. Убедитесь, что это резервная копия RESET в формате JSON.</string>

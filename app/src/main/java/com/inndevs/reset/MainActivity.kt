@@ -17,6 +17,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -158,7 +160,8 @@ private fun ResetApp(
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
     val current = Tab.entries.firstOrNull { it.route == backStack?.destination?.route }
-    val records by model.records.collectAsStateWithLifecycle()
+    val result by model.records.collectAsStateWithLifecycle()
+    val records = result?.getOrNull()
     val celebrated by model.celebrated.collectAsStateWithLifecycle()
     val busy by model.busy.collectAsStateWithLifecycle()
     val message by model.message.collectAsStateWithLifecycle()
@@ -282,7 +285,7 @@ private fun ResetApp(
                 popExitTransition = { fadeOut(tween(120)) + slideOutVertically(tween(180)) { it / 28 } },
             ) {
                 composable(Tab.Dashboard.route) {
-                    if (!loaded) CenteredLoading()
+                    if (!loaded) RecordStatus(result?.isFailure == true, model::retryLoad)
                     else Dashboard(
                         records = active,
                         now = clock.value,
@@ -296,11 +299,11 @@ private fun ResetApp(
                     )
                 }
                 composable(Tab.Statistics.route) {
-                    if (records == null) CenteredLoading()
+                    if (records == null) RecordStatus(result?.isFailure == true, model::retryLoad)
                     else StatisticsScreen(all, minuteNow, ::open, onAdd = { addTracker() })
                 }
                 composable(Tab.Timeline.route) {
-                    if (records == null) CenteredLoading()
+                    if (records == null) RecordStatus(result?.isFailure == true, model::retryLoad)
                     else TimelineScreen(
                         all, minuteNow, ::open,
                         onAddJournal = { id, note -> model.change(R.string.journal_saved) { addJournalEntry(id, note) } },
@@ -350,7 +353,7 @@ private fun ResetApp(
                     val id = parseId(entry.arguments?.getString("id"))
                     val selected = all.firstOrNull { it.tracker.id == id }
                     when {
-                        !loaded -> CenteredLoading()
+                        !loaded -> RecordStatus(result?.isFailure == true, model::retryLoad)
                         selected == null -> LaunchedEffect(Unit) { leave(entry) }
                         else -> TrackerDetail(
                             details = selected,
@@ -376,7 +379,7 @@ private fun ResetApp(
                     val id = parseId(entry.arguments?.getString("id"))
                     val selected = all.firstOrNull { it.tracker.id == id }
                     when {
-                        records == null -> CenteredLoading()
+                        records == null -> RecordStatus(result?.isFailure == true, model::retryLoad)
                         selected == null -> LaunchedEffect(Unit) { leave(entry) }
                         else -> TrackerEditor(
                             existing = selected,
@@ -396,7 +399,18 @@ private fun ResetApp(
 
 /** Loading is usually over before it is noticed, so the indicator waits a moment. */
 @Composable
-private fun CenteredLoading() {
+private fun RecordStatus(failed: Boolean, onRetry: () -> Unit) {
+    if (failed) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        ) {
+            Text(stringResource(R.string.data_error))
+            Button(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+        }
+        return
+    }
     var late by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         delay(300)

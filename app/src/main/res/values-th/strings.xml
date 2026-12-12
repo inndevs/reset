@@ -67,6 +67,7 @@
     <string name="edit_completed">บันทึกตัวติดตามแล้ว</string>
     <string name="session_restarted">เริ่มช่วงใหม่แล้ว ประวัติของคุณได้รับการบันทึกแล้ว</string>
     <string name="data_deleted">ลบข้อมูลในอุปกรณ์แล้ว</string>
+    <string name="retry">ลองอีกครั้ง</string>
     <string name="data_error">บันทึกหรือโหลดข้อมูลไม่ได้ โปรดลองอีกครั้ง</string>
     <string name="export_error">เขียนไฟล์ส่งออกไม่ได้</string>
     <string name="import_error">กู้คืนข้อมูลสำรองนี้ไม่ได้ โปรดตรวจสอบว่าเป็นไฟล์สำรอง JSON ของ RESET ที่ถูกต้อง</string>

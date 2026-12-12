@@ -66,6 +66,7 @@
     <string name="edit_completed">تم حفظ المتتبّع.</string>
     <string name="session_restarted">بدأت فترة جديدة. تم حفظ سجلك.</string>
     <string name="data_deleted">تم حذف البيانات المحلية.</string>
+    <string name="retry">إعادة المحاولة</string>
     <string name="data_error">تعذّر حفظ بياناتك أو تحميلها. حاول مرة أخرى.</string>
     <string name="export_error">تعذّر إنشاء ملف التصدير.</string>
     <string name="import_error">تعذّرت استعادة النسخة الاحتياطية. تحقّق من أنها نسخة RESET صالحة بصيغة JSON.</string>

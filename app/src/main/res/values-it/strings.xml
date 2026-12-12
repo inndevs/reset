@@ -67,6 +67,7 @@
     <string name="edit_completed">Monitoraggio salvato.</string>
     <string name="session_restarted">Nuovo periodo iniziato. La cronologia è stata salvata.</string>
     <string name="data_deleted">Dati locali eliminati.</string>
+    <string name="retry">Riprova</string>
     <string name="data_error">Impossibile salvare o caricare i dati. Riprova.</string>
     <string name="export_error">Impossibile scrivere il file di esportazione.</string>
     <string name="import_error">Impossibile ripristinare questo backup. Verifica che sia un backup JSON di RESET valido.</string>

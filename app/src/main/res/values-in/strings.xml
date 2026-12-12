@@ -66,6 +66,7 @@
     <string name="edit_completed">Pelacak disimpan.</string>
     <string name="session_restarted">Periode baru dimulai. Riwayat Anda tersimpan.</string>
     <string name="data_deleted">Data lokal dihapus.</string>
+    <string name="retry">Coba lagi</string>
     <string name="data_error">Data tidak dapat disimpan atau dimuat. Coba lagi.</string>
     <string name="export_error">File ekspor tidak dapat ditulis.</string>
     <string name="import_error">Cadangan tidak dapat dipulihkan. Pastikan file tersebut adalah cadangan JSON RESET yang valid.</string>

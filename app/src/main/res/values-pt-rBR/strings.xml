@@ -67,6 +67,7 @@
     <string name="edit_completed">Acompanhamento salvo.</string>
     <string name="session_restarted">Novo período iniciado. Seu histórico foi salvo.</string>
     <string name="data_deleted">Dados locais excluídos.</string>
+    <string name="retry">Tentar novamente</string>
     <string name="data_error">Não foi possível salvar ou carregar seus dados. Tente novamente.</string>
     <string name="export_error">Não foi possível gravar o arquivo exportado.</string>
     <string name="import_error">Não foi possível restaurar este backup. Verifique se é um backup JSON válido do RESET.</string>

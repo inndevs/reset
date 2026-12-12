@@ -66,6 +66,7 @@
     <string name="edit_completed">Sayaç kaydedildi.</string>
     <string name="session_restarted">Yeni dönem başladı. Geçmişin kaydedildi.</string>
     <string name="data_deleted">Yerel veriler silindi.</string>
+    <string name="retry">Tekrar dene</string>
     <string name="data_error">Verilerin kaydedilemedi veya yüklenemedi. Tekrar dene.</string>
     <string name="export_error">Dışa aktarma dosyası yazılamadı.</string>
     <string name="import_error">Yedek geri yüklenemedi. Geçerli bir RESET JSON yedeği olduğunu kontrol et.</string>

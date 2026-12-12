@@ -10,7 +10,9 @@ import java.math.BigDecimal
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -29,6 +31,24 @@ class RoomResetRepositoryTest {
     @After
     fun removeTestDatabase() {
         context.deleteDatabase(databaseName)
+    }
+
+    @Test
+    fun firstLaunchEmitsEmptyDashboardWithSecureDeletionEnabled() = runBlocking {
+        withDatabase { db ->
+            val records = withTimeout(5_000) { RoomResetRepository(db).records.first() }
+            assertTrue(records.isEmpty())
+            val writer = db.openHelper.writableDatabase
+            writer.beginTransaction()
+            try {
+                writer.query("PRAGMA secure_delete").use {
+                    assertTrue(it.moveToFirst())
+                    assertEquals(1, it.getInt(0))
+                }
+            } finally {
+                writer.endTransaction()
+            }
+        }
     }
 
     @Test

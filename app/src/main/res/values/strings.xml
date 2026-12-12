@@ -68,6 +68,7 @@
     <string name="edit_completed">Tracker saved.</string>
     <string name="session_restarted">New period started. Your history is saved.</string>
     <string name="data_deleted">Local data deleted.</string>
+    <string name="retry">Retry</string>
     <string name="data_error">Couldn’t save or load your data. Please try again.</string>
     <string name="export_error">Couldn’t write the export file.</string>
     <string name="import_error">Couldn’t restore this backup. Check that it is a valid RESET JSON backup.</string>

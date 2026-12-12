@@ -67,6 +67,7 @@
     <string name="edit_completed">已保存计时器。</string>
     <string name="session_restarted">已开始新一段记录，历史记录已保留。</string>
     <string name="data_deleted">已删除本地数据。</string>
+    <string name="retry">重试</string>
     <string name="data_error">无法保存或加载数据。请重试。</string>
     <string name="export_error">无法写入导出文件。</string>
     <string name="import_error">无法恢复此备份。请检查它是否为有效的 RESET JSON 备份。</string>

@@ -187,17 +187,14 @@ abstract class ResetDatabase : RoomDatabase() {
             databaseName,
         ).addCallback(object : Callback() {
             override fun onOpen(db: SupportSQLiteDatabase) {
-                // Zero deleted personal text on disk. The transaction pins the pragma to the write connection.
-                if (db.isExecPerConnectionSQLSupported) {
-                    db.execPerConnectionSQL("PRAGMA secure_delete = ON", null)
-                } else {
-                    db.beginTransaction()
-                    try {
-                        db.query("PRAGMA secure_delete = ON").use { it.moveToFirst() }
-                        db.setTransactionSuccessful()
-                    } finally {
-                        db.endTransaction()
-                    }
+                // secure_delete returns a row. Android 11 rejects it as per-connection SQL.
+                // Pin the query to the writer so deleted personal text is zeroed on disk.
+                db.beginTransaction()
+                try {
+                    db.query("PRAGMA secure_delete = ON").use { it.moveToFirst() }
+                    db.setTransactionSuccessful()
+                } finally {
+                    db.endTransaction()
                 }
             }
         }).build()

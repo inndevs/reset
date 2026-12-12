@@ -67,6 +67,7 @@
     <string name="edit_completed">トラッカーを保存しました。</string>
     <string name="session_restarted">新しい期間を開始しました。これまでの履歴は保存されています。</string>
     <string name="data_deleted">端末内のデータを削除しました。</string>
+    <string name="retry">再試行</string>
     <string name="data_error">データを保存または読み込めませんでした。もう一度お試しください。</string>
     <string name="export_error">エクスポートファイルに書き込めませんでした。</string>
     <string name="import_error">バックアップを復元できませんでした。有効な RESET の JSON バックアップか確認してください。</string>

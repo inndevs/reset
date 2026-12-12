@@ -66,6 +66,7 @@
     <string name="edit_completed">Лічильник збережено.</string>
     <string name="session_restarted">Розпочався новий період. Історію збережено.</string>
     <string name="data_deleted">Локальні дані видалено.</string>
+    <string name="retry">Спробувати ще раз</string>
     <string name="data_error">Не вдалося зберегти або завантажити дані. Спробуйте ще раз.</string>
     <string name="export_error">Не вдалося записати файл експорту.</string>
     <string name="import_error">Не вдалося відновити копію. Переконайтеся, що це резервна копія RESET у форматі JSON.</string>

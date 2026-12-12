@@ -66,6 +66,7 @@
     <string name="edit_completed">ट्रैकर सहेज लिया गया।</string>
     <string name="session_restarted">नई अवधि शुरू हुई। आपका इतिहास सहेज लिया गया है।</string>
     <string name="data_deleted">डिवाइस का डेटा मिटा दिया गया।</string>
+    <string name="retry">फिर से कोशिश करें</string>
     <string name="data_error">डेटा सहेजा या लोड नहीं किया जा सका। फिर कोशिश करें।</string>
     <string name="export_error">निर्यात फ़ाइल नहीं लिखी जा सकी।</string>
     <string name="import_error">बैकअप बहाल नहीं किया जा सका। जाँचें कि यह मान्य RESET JSON बैकअप है।</string>

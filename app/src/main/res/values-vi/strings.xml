@@ -67,6 +67,7 @@
     <string name="edit_completed">Đã lưu bộ theo dõi.</string>
     <string name="session_restarted">Đã bắt đầu đợt mới. Lịch sử của bạn đã được lưu.</string>
     <string name="data_deleted">Đã xóa dữ liệu trên thiết bị.</string>
+    <string name="retry">Thử lại</string>
     <string name="data_error">Không thể lưu hoặc tải dữ liệu. Vui lòng thử lại.</string>
     <string name="export_error">Không thể ghi tệp xuất.</string>
     <string name="import_error">Không thể khôi phục bản sao lưu này. Hãy kiểm tra xem đây có phải bản sao lưu JSON hợp lệ của RESET không.</string>

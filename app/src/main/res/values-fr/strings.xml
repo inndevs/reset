@@ -67,6 +67,7 @@
     <string name="edit_completed">Suivi enregistré.</string>
     <string name="session_restarted">Nouvelle période commencée. Votre historique a été enregistré.</string>
     <string name="data_deleted">Données locales supprimées.</string>
+    <string name="retry">Réessayer</string>
     <string name="data_error">Impossible d’enregistrer ou de charger vos données. Réessayez.</string>
     <string name="export_error">Impossible d’écrire le fichier d’exportation.</string>
     <string name="import_error">Impossible de restaurer cette sauvegarde. Vérifiez qu’il s’agit d’une sauvegarde JSON valide de RESET.</string>

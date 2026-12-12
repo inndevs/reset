@@ -67,6 +67,7 @@
     <string name="edit_completed">트래커를 저장했어요.</string>
     <string name="session_restarted">새 기간을 시작했어요. 이전 기록은 그대로 저장돼요.</string>
     <string name="data_deleted">기기 데이터를 삭제했어요.</string>
+    <string name="retry">다시 시도</string>
     <string name="data_error">데이터를 저장하거나 불러오지 못했어요. 다시 시도하세요.</string>
     <string name="export_error">내보낼 파일을 쓰지 못했어요.</string>
     <string name="import_error">이 백업을 복원하지 못했어요. 유효한 RESET JSON 백업인지 확인하세요.</string>

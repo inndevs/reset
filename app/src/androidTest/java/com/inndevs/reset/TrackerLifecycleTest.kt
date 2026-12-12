@@ -31,6 +31,7 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.UninstallModules
 import java.time.Instant
 import java.util.UUID
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -47,7 +48,7 @@ class TrackerLifecycleTest {
     private val database = Room.databaseBuilder(context, ResetDatabase::class.java, databaseName).build()
 
     @BindValue @JvmField
-    val repository: ResetRepository = RoomResetRepository(database)
+    var repository: ResetRepository = RoomResetRepository(database)
 
     @get:Rule(order = 0)
     val hilt = HiltAndroidRule(this)
@@ -59,6 +60,27 @@ class TrackerLifecycleTest {
     fun removeTestDatabase() {
         database.close()
         context.deleteDatabase(databaseName)
+    }
+
+    @Test
+    fun retryAfterFailedReadLoadsDashboardWithoutRestarting() {
+        val room = repository
+        var firstRead = true
+        repository = object : ResetRepository by room {
+            override val records = room.records.onStart {
+                if (firstRead) {
+                    firstRead = false
+                    throw android.database.sqlite.SQLiteException("First open failed")
+                }
+            }
+        }
+        hilt.inject()
+        ActivityScenario.launch(MainActivity::class.java).use {
+            waitForText(label(R.string.data_error))
+            compose.onNodeWithText(label(R.string.retry)).performClick()
+            waitForText(label(R.string.first_run_title))
+            compose.onNodeWithText(label(R.string.data_error)).assertDoesNotExist()
+        }
     }
 
     @Test
@@ -80,7 +102,8 @@ class TrackerLifecycleTest {
 
             waitForText(label(R.string.your_trackers))
             compose.onNode(trackerRow).performClick()
-            compose.onNodeWithText(label(R.string.tracker_restart)).performClick()
+            compose.onNodeWithText(label(R.string.tracker_restart)).performSemanticsAction(SemanticsActions.OnClick)
+            waitForText(label(R.string.tracker_restart_note))
             compose.onNodeWithText(label(R.string.tracker_restart_note)).performTextReplacement(note)
             compose.onNode(
                 hasText(label(R.string.tracker_restart)) and hasClickAction() and hasAnyAncestor(isDialog()),

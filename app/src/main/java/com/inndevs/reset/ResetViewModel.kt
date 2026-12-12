@@ -24,11 +24,13 @@ import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -77,9 +79,21 @@ class ResetViewModel @Inject constructor(
     private val repository: ResetRepository,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
+    private val retry = Channel<Unit>(Channel.CONFLATED)
     val records = repository.records
-        .catch { showMessage(R.string.data_error) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null as List<TrackerRecord>?)
+        .map<List<TrackerRecord>, Result<List<TrackerRecord>>?> { Result.success(it) }
+        .retryWhen { cause, _ ->
+            if (cause !is Exception || cause is CancellationException) throw cause
+            emit(Result.failure(cause))
+            retry.receive()
+            emit(null)
+            true
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun retryLoad() {
+        retry.trySend(Unit)
+    }
 
     private val preferences = context.resetPreferences.data.catch {
         if (it is IOException) emit(emptyPreferences()) else throw it

@@ -66,6 +66,7 @@
     <string name="edit_completed">Zapisano licznik.</string>
     <string name="session_restarted">Rozpoczęto nowy okres. Historia została zachowana.</string>
     <string name="data_deleted">Usunięto dane lokalne.</string>
+    <string name="retry">Spróbuj ponownie</string>
     <string name="data_error">Nie udało się zapisać lub wczytać danych. Spróbuj ponownie.</string>
     <string name="export_error">Nie udało się zapisać eksportowanego pliku.</string>
     <string name="import_error">Nie udało się przywrócić kopii. Sprawdź, czy plik jest prawidłową kopią zapasową RESET w formacie JSON.</string>
