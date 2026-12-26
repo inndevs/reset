@@ -7,16 +7,16 @@ plugins {
 }
 
 android {
-    namespace = "com.inndevs.reset"
+    namespace = "com.schneidermayer.reset"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.inndevs.reset"
+        applicationId = "com.schneidermayer.reset"
         minSdk = 26
         targetSdk = 36
         versionCode = 11
         versionName = "0.6.2"
-        testInstrumentationRunner = "com.inndevs.reset.ResetTestRunner"
+        testInstrumentationRunner = "com.schneidermayer.reset.ResetTestRunner"
     }
 
     bundle {

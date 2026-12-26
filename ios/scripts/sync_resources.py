@@ -91,8 +91,8 @@ def constant_seconds(expression):
 
 
 def recovery_file():
-    catalog = (ROOT / "domain/src/main/kotlin/com/inndevs/reset/domain/Recovery.kt").read_text()
-    strings = (ROOT / "app/src/main/java/com/inndevs/reset/tracker/RecoveryStrings.kt").read_text()
+    catalog = (ROOT / "domain/src/main/kotlin/com/schneidermayer/reset/domain/Recovery.kt").read_text()
+    strings = (ROOT / "app/src/main/java/com/schneidermayer/reset/tracker/RecoveryStrings.kt").read_text()
     source_section, stage_section = catalog.split("enum class RecoveryStage")
     stage_section = stage_section.split("data class RecoveryProgress")[0]
     source_pattern = re.compile(r'^    ([A-Z0-9_]+)\("([^"]+)", "([^"]+)"\),$', re.M)

@@ -29,15 +29,9 @@ RESET tracks abstinence from substances and habits. It works offline and keeps t
   </tr>
 </table>
 
-Google Play has RESET 0.4.1. For the current version, open the APK from the latest GitHub release on your device; later APK releases update it in place.
+Install RESET from Google Play, or open the APK from the latest GitHub release on your device. Later APK releases update an APK install in place, but not a Google Play install.
 
-## Moving to the new Android package
-
-Since 0.5.0 the Android app is `com.inndevs.reset`, which installs separately from earlier versions and from the app on Google Play.
-
-1. In the previous app, open **Settings → Data and privacy → Export JSON backup** and save the file.
-2. In the new app, open **Settings → Data and privacy → Import JSON backup** and select that file. Importing replaces the tracker data in the new app.
-3. Check your data before removing the previous app. Add your widgets again and redo your display settings.
+The APKs of 0.5.0 to 0.6.1 used another package name, `com.inndevs.reset`, so newer versions install next to them. To move, export a JSON backup under **Settings → Data and privacy**, import it in the new version, and then remove the old one.
 
 ## Using RESET
 

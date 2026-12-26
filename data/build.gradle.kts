@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.inndevs.reset.data"
+    namespace = "com.schneidermayer.reset.data"
     compileSdk = 36
     defaultConfig {
         minSdk = 26
