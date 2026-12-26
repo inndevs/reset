@@ -4,7 +4,7 @@
 
 RESET tracks abstinence from substances and habits. It works offline and keeps trackers, sessions, and journal entries on the device. The Android app is on Google Play; the native [iPhone app](ios/) builds from source.
 
-[**Google Play**](https://play.google.com/store/apps/details?id=com.inndevs.reset) · [Signed APK](https://github.com/inndevs/reset/releases/latest) · [Product website](https://inndevs.com/reset/) · Android 8.0+ · 20 languages
+[**Google Play**](https://play.google.com/store/apps/details?id=com.schneidermayer.reset) · [Signed APK](https://github.com/inndevs/reset/releases/latest) · [Product website](https://inndevs.com/reset/) · Android 8.0+ · 20 languages
 
 <table>
   <tr>
@@ -29,11 +29,11 @@ RESET tracks abstinence from substances and habits. It works offline and keeps t
   </tr>
 </table>
 
-Install RESET from Google Play, or open the APK from the latest GitHub release on your device. Later APK releases update an APK install in place, but not a Google Play install.
+Google Play has RESET 0.4.1. For the current version, open the APK from the latest GitHub release on your device; later APK releases update it in place.
 
 ## Moving to the new Android package
 
-Since 0.5.0 the Android app is `com.inndevs.reset`, which installs separately from [RESET 0.4.0 and earlier](https://play.google.com/store/apps/details?id=com.schneidermayer.reset).
+Since 0.5.0 the Android app is `com.inndevs.reset`, which installs separately from earlier versions and from the app on Google Play.
 
 1. In the previous app, open **Settings → Data and privacy → Export JSON backup** and save the file.
 2. In the new app, open **Settings → Data and privacy → Import JSON backup** and select that file. Importing replaces the tracker data in the new app.
